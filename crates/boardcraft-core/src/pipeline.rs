@@ -1,10 +1,68 @@
+//! Gate runners. Each runner records the outcome of its tool run on the project.
+//!
+//! Rules (fail-closed):
+//! - A tool run that does not complete records FAIL on its gate before the error is returned,
+//!   so an earlier PASS never outlives a failed re-run.
+//! - Only `run_spice_tran` can record PASS on the simulation gate, and only with limits that hold.
+//! - A walkthrough never stops at the first failing step; it reports every step.
+
 use crate::adapters::{self, kicad, spice};
 use crate::limits::check_tran_limits;
-use crate::manifest::{GateId, GateRecord, GateStatus};
+use crate::manifest::{BoardProject, GateId, GateRecord, GateStatus};
 use crate::paths::{pcb_path, resolve_project_root, schematic_path};
 use crate::store::BoardStore;
 use crate::{BoardError, Result};
 use chrono::Utc;
+use serde_json::{json, Value};
+use std::path::PathBuf;
+
+fn record(
+    store: &BoardStore,
+    p: &mut BoardProject,
+    gate: GateId,
+    status: GateStatus,
+    message: String,
+    log_path: Option<String>,
+) -> Result<()> {
+    p.set_gate(
+        gate,
+        GateRecord {
+            status,
+            message,
+            ran_at: Some(Utc::now()),
+            log_path,
+        },
+    );
+    store.upsert_project(p)
+}
+
+/// Record FAIL for a run that did not complete, then hand the error back.
+fn fail_and_return<T>(
+    store: &BoardStore,
+    p: &mut BoardProject,
+    gate: GateId,
+    what: &str,
+    err: BoardError,
+) -> Result<T> {
+    record(
+        store,
+        p,
+        gate,
+        GateStatus::Fail,
+        format!("{what} did not complete: {err}"),
+        None,
+    )?;
+    Err(err)
+}
+
+fn has_schematic(p: &BoardProject) -> bool {
+    !p.schematic_relpath.trim().is_empty()
+}
+
+fn project_schematic(p: &BoardProject) -> PathBuf {
+    let root = resolve_project_root(&p.root_path);
+    schematic_path(&root, &p.schematic_relpath)
+}
 
 pub fn refresh_toolchain(store: &BoardStore, project_id: &str) -> Result<()> {
     let mut p = store.get_project(project_id)?;
@@ -20,31 +78,32 @@ pub fn refresh_toolchain(store: &BoardStore, project_id: &str) -> Result<()> {
     } else {
         (GateStatus::Fail, "kicad-cli not found".to_string())
     };
-    p.set_gate(
-        GateId::ToolchainReady,
-        GateRecord {
-            status,
-            message: msg,
-            ran_at: Some(Utc::now()),
-            log_path: None,
-        },
-    );
-    store.upsert_project(&p)?;
-    Ok(())
+    record(store, &mut p, GateId::ToolchainReady, status, msg, None)
 }
 
-pub fn run_erc(store: &BoardStore, project_id: &str) -> Result<serde_json::Value> {
+pub fn run_erc(store: &BoardStore, project_id: &str) -> Result<Value> {
     let mut p = store.get_project(project_id)?;
-    let root = resolve_project_root(&p.root_path);
-    let sch = schematic_path(&root, &p.schematic_relpath);
+    if !has_schematic(&p) {
+        record(
+            store,
+            &mut p,
+            GateId::SchematicErc,
+            GateStatus::Skipped,
+            "no schematic in project (PCB-only)".into(),
+            None,
+        )?;
+        return Ok(json!({ "skipped": true, "reason": "no schematic in project" }));
+    }
+    let sch = project_schematic(&p);
     if !sch.is_file() {
-        return Err(BoardError::InvalidInput(format!(
-            "schematic not found: {}",
-            sch.display()
-        )));
+        let err = BoardError::InvalidInput(format!("schematic not found: {}", sch.display()));
+        return fail_and_return(store, &mut p, GateId::SchematicErc, "ERC", err);
     }
     let log_dir = adapters::runs_dir_for(project_id);
-    let outcome = kicad::run_erc(&sch, &log_dir)?;
+    let outcome = match kicad::run_erc(&sch, &log_dir) {
+        Ok(o) => o,
+        Err(e) => return fail_and_return(store, &mut p, GateId::SchematicErc, "ERC", e),
+    };
     let (status, msg) = if outcome.error_count == 0 {
         (
             GateStatus::Pass,
@@ -63,24 +122,28 @@ pub fn run_erc(store: &BoardStore, project_id: &str) -> Result<serde_json::Value
             ),
         )
     };
-    p.set_gate(
+    record(
+        store,
+        &mut p,
         GateId::SchematicErc,
-        GateRecord {
-            status,
-            message: msg,
-            ran_at: Some(Utc::now()),
-            log_path: Some(outcome.log_path.display().to_string()),
-        },
-    );
-    store.upsert_project(&p)?;
-    Ok(serde_json::json!({
+        status,
+        msg,
+        Some(outcome.log_path.display().to_string()),
+    )?;
+    Ok(json!({
+        "skipped": false,
         "error_count": outcome.error_count,
         "warning_count": outcome.warning_count,
         "report_path": outcome.report_path.display().to_string(),
     }))
 }
 
-pub fn run_spice_import(store: &BoardStore, project_id: &str) -> Result<serde_json::Value> {
+/// Import the schematic into a `.bsc`. This never records PASS: a clean import leaves the
+/// simulation gate at "unknown" until `run_spice_tran` has checked limits.
+///
+/// The `.bsc` is written next to the schematic (`<name>.boardcraft.bsc`) because bspice
+/// resolves model files (`.mod`, `.lib`) relative to the `.bsc`.
+pub fn run_spice_import(store: &BoardStore, project_id: &str) -> Result<Value> {
     let mut p = store.get_project(project_id)?;
     if p.toolchain.bspice.is_none() {
         p.toolchain = adapters::probe_toolchain()?;
@@ -88,115 +151,208 @@ pub fn run_spice_import(store: &BoardStore, project_id: &str) -> Result<serde_js
     if p.toolchain.bspice.is_none() {
         return Err(BoardError::Toolchain("bspice not installed".into()));
     }
-    let root = resolve_project_root(&p.root_path);
-    let sch = schematic_path(&root, &p.schematic_relpath);
+    if !has_schematic(&p) {
+        return Err(BoardError::InvalidInput(
+            "project has no schematic to import".into(),
+        ));
+    }
+    let sch = project_schematic(&p);
+    if !sch.is_file() {
+        let err = BoardError::InvalidInput(format!("schematic not found: {}", sch.display()));
+        return fail_and_return(
+            store,
+            &mut p,
+            GateId::SimulationTransient,
+            "spice import",
+            err,
+        );
+    }
+    let stem = sch
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or("schematic")
+        .to_string();
+    let bsc = sch.with_file_name(format!("{stem}.boardcraft.bsc"));
     let log_dir = adapters::runs_dir_for(project_id);
-    let bsc = log_dir.join("imported.bsc");
+    std::fs::create_dir_all(&log_dir)?;
     let report = log_dir.join("import_report.json");
-    let outcome = spice::run_import(&sch, &bsc, &report, &log_dir)?;
-    p.sim_import = Some(outcome.summary.clone());
+    let outcome = match spice::run_import(&sch, &bsc, &report, &log_dir) {
+        Ok(o) => o,
+        Err(e) => {
+            return fail_and_return(
+                store,
+                &mut p,
+                GateId::SimulationTransient,
+                "spice import",
+                e,
+            )
+        }
+    };
+    let s = outcome.summary.clone();
+    p.sim_import = Some(s.clone());
     p.spice_bsc_relpath = Some(bsc.display().to_string());
-    let (status, msg) = if outcome.summary.blocking {
+    let counts = format!(
+        "{} components: matched {}, unmatched {}, skipped {}, {} errors, {} warnings",
+        s.components, s.matched, s.unmatched, s.skipped, s.errors, s.warnings
+    );
+    let (status, msg) = if s.blocking {
+        (GateStatus::Fail, format!("import has errors ({counts})"))
+    } else if s.components == 0 {
         (
             GateStatus::Fail,
-            format!(
-                "import blocking errors (matched {} approx {} skipped {})",
-                outcome.summary.matched, outcome.summary.approximated, outcome.summary.skipped
-            ),
+            "import found 0 simulatable components; add simulation content or waive the simulation gate with a reason"
+                .to_string(),
         )
     } else {
         (
-            GateStatus::Pass,
-            format!(
-                "import ok: matched {} approx {} skipped {}",
-                outcome.summary.matched, outcome.summary.approximated, outcome.summary.skipped
-            ),
+            GateStatus::Unknown,
+            format!("import ok ({counts}); transient not run yet"),
         )
     };
-    p.set_gate(
+    record(
+        store,
+        &mut p,
         GateId::SimulationTransient,
-        GateRecord {
-            status,
-            message: msg,
-            ran_at: Some(Utc::now()),
-            log_path: Some(outcome.log_path.display().to_string()),
-        },
-    );
-    store.upsert_project(&p)?;
-    Ok(serde_json::json!({
+        status,
+        msg,
+        Some(outcome.log_path.display().to_string()),
+    )?;
+    Ok(json!({
         "bsc_path": outcome.bsc_path.display().to_string(),
         "report_path": outcome.report_path.display().to_string(),
-        "summary": outcome.summary,
+        "summary": s,
+        "gate": status.as_str(),
     }))
 }
 
-pub fn run_spice_tran(store: &BoardStore, project_id: &str) -> Result<serde_json::Value> {
-    let mut p = store.get_project(project_id)?;
-    if p.toolchain.bspice.is_none() {
-        return Err(BoardError::Toolchain("bspice not installed".into()));
-    }
+fn imported_bsc(p: &BoardProject) -> Result<PathBuf> {
     let bsc = p
         .spice_bsc_relpath
         .as_ref()
         .ok_or_else(|| BoardError::InvalidInput("run spice import first".into()))?;
-    let path = std::path::PathBuf::from(bsc);
+    Ok(PathBuf::from(bsc))
+}
+
+/// `bspice validate` on the imported circuit. Diagnostics with errors record FAIL.
+/// A clean validate does not record PASS.
+pub fn run_spice_validate(store: &BoardStore, project_id: &str) -> Result<Value> {
+    let mut p = store.get_project(project_id)?;
+    let path = imported_bsc(&p)?;
     let log_dir = adapters::runs_dir_for(project_id);
-    let outcome = spice::run_tran(&path, &log_dir)?;
-    let cli_ok = outcome.exit_code.unwrap_or(1) == 0;
-    let (limits_ok, limits_msg) = if cli_ok {
+    let outcome = match spice::run_validate(&path, &log_dir) {
+        Ok(o) => o,
+        Err(e) => {
+            return fail_and_return(
+                store,
+                &mut p,
+                GateId::SimulationTransient,
+                "spice validate",
+                e,
+            )
+        }
+    };
+    if !outcome.ok {
+        let first = outcome
+            .diags
+            .first_error
+            .clone()
+            .unwrap_or_else(|| format!("bspice validate exit {:?}", outcome.exit_code));
+        record(
+            store,
+            &mut p,
+            GateId::SimulationTransient,
+            GateStatus::Fail,
+            format!(
+                "validate: {} error(s); first: {first}",
+                outcome.diags.errors.max(1)
+            ),
+            Some(outcome.log_path.display().to_string()),
+        )?;
+    }
+    Ok(json!({
+        "valid": outcome.ok,
+        "errors": outcome.diags.errors,
+        "warnings": outcome.diags.warnings,
+        "first_error": outcome.diags.first_error,
+        "log_path": outcome.log_path.display().to_string(),
+    }))
+}
+
+/// Transient run plus limit check. The only place the simulation gate can become PASS.
+pub fn run_spice_tran(store: &BoardStore, project_id: &str) -> Result<Value> {
+    let mut p = store.get_project(project_id)?;
+    if p.toolchain.bspice.is_none() {
+        return Err(BoardError::Toolchain("bspice not installed".into()));
+    }
+    let path = imported_bsc(&p)?;
+    let stop = p
+        .sim_stop
+        .clone()
+        .unwrap_or_else(|| spice::DEFAULT_TRAN_STOP.to_string());
+    let log_dir = adapters::runs_dir_for(project_id);
+    let outcome = match spice::run_tran(&path, &stop, &log_dir) {
+        Ok(o) => o,
+        Err(e) => {
+            return fail_and_return(store, &mut p, GateId::SimulationTransient, "spice tran", e)
+        }
+    };
+    let (limits_ok, limits_msg) = if outcome.ok {
         check_tran_limits(&outcome.json_path, &p.sim_limits)?
     } else {
-        (false, "bspice tran failed".into())
+        (false, "bspice tran failed".to_string())
     };
-    let (status, msg) = if cli_ok && limits_ok {
-        (GateStatus::Pass, format!("tran ok; {}", limits_msg))
-    } else if cli_ok {
+    let (status, msg) = if outcome.ok && limits_ok {
+        (GateStatus::Pass, format!("tran {stop} ok; {limits_msg}"))
+    } else if outcome.ok {
         (
             GateStatus::Fail,
-            format!("tran finished; limits fail: {limits_msg}"),
+            format!("tran {stop} finished; limits fail: {limits_msg}"),
         )
     } else {
+        let first = outcome
+            .diags
+            .first_error
+            .clone()
+            .unwrap_or_else(|| "no diagnostic printed".to_string());
         (
             GateStatus::Fail,
             format!(
-                "bspice tran exit {}; see {}",
-                outcome.exit_code.unwrap_or(-1),
+                "bspice tran exit {:?}: {first}; see {}",
+                outcome.exit_code,
                 outcome.log_path.display()
             ),
         )
     };
-    p.set_gate(
+    record(
+        store,
+        &mut p,
         GateId::SimulationTransient,
-        GateRecord {
-            status,
-            message: msg,
-            ran_at: Some(Utc::now()),
-            log_path: Some(outcome.log_path.display().to_string()),
-        },
-    );
-    store.upsert_project(&p)?;
-    Ok(serde_json::json!({
+        status,
+        msg,
+        Some(outcome.log_path.display().to_string()),
+    )?;
+    Ok(json!({
         "tran_json": outcome.json_path.display().to_string(),
+        "stop": stop,
         "limits_ok": limits_ok,
         "limits_message": limits_msg,
         "exit_code": outcome.exit_code,
+        "gate": status.as_str(),
     }))
 }
 
-pub fn run_drc(store: &BoardStore, project_id: &str) -> Result<serde_json::Value> {
+pub fn run_drc(store: &BoardStore, project_id: &str) -> Result<Value> {
     let mut p = store.get_project(project_id)?;
     let Some(pcb_rel) = p.board_pcb_relpath.clone() else {
-        p.set_gate(
+        record(
+            store,
+            &mut p,
             GateId::LayoutDrc,
-            GateRecord {
-                status: GateStatus::Skipped,
-                message: "no board_pcb_relpath (schematic-only project)".into(),
-                ran_at: Some(Utc::now()),
-                log_path: None,
-            },
-        );
-        store.upsert_project(&p)?;
-        return Ok(serde_json::json!({
+            GateStatus::Skipped,
+            "no board_pcb_relpath (schematic-only project)".into(),
+            None,
+        )?;
+        return Ok(json!({
             "skipped": true,
             "reason": "no board_pcb_relpath",
         }));
@@ -204,18 +360,19 @@ pub fn run_drc(store: &BoardStore, project_id: &str) -> Result<serde_json::Value
     let root = resolve_project_root(&p.root_path);
     let pcb = pcb_path(&root, &pcb_rel);
     if !pcb.is_file() {
-        return Err(BoardError::InvalidInput(format!(
-            "PCB not found: {}",
-            pcb.display()
-        )));
+        let err = BoardError::InvalidInput(format!("PCB not found: {}", pcb.display()));
+        return fail_and_return(store, &mut p, GateId::LayoutDrc, "DRC", err);
     }
     let log_dir = adapters::runs_dir_for(project_id);
-    let outcome = kicad::run_drc(&pcb, &log_dir)?;
+    let outcome = match kicad::run_drc(&pcb, &log_dir) {
+        Ok(o) => o,
+        Err(e) => return fail_and_return(store, &mut p, GateId::LayoutDrc, "DRC", e),
+    };
     let (status, msg) = if outcome.error_count == 0 {
         (
             GateStatus::Pass,
             format!(
-                "DRC clean ({} warnings); report {}",
+                "DRC clean ({} warnings, 0 unconnected); report {}",
                 outcome.warning_count,
                 outcome.report_path.display()
             ),
@@ -224,30 +381,33 @@ pub fn run_drc(store: &BoardStore, project_id: &str) -> Result<serde_json::Value
         (
             GateStatus::Fail,
             format!(
-                "DRC: {} errors, {} warnings",
-                outcome.error_count, outcome.warning_count
+                "DRC: {} errors, {} warnings ({} unconnected, {} schematic parity)",
+                outcome.error_count,
+                outcome.warning_count,
+                outcome.unconnected_count,
+                outcome.parity_count
             ),
         )
     };
-    p.set_gate(
+    record(
+        store,
+        &mut p,
         GateId::LayoutDrc,
-        GateRecord {
-            status,
-            message: msg,
-            ran_at: Some(Utc::now()),
-            log_path: Some(outcome.log_path.display().to_string()),
-        },
-    );
-    store.upsert_project(&p)?;
-    Ok(serde_json::json!({
+        status,
+        msg,
+        Some(outcome.log_path.display().to_string()),
+    )?;
+    Ok(json!({
         "skipped": false,
         "error_count": outcome.error_count,
         "warning_count": outcome.warning_count,
+        "unconnected_count": outcome.unconnected_count,
+        "parity_count": outcome.parity_count,
         "report_path": outcome.report_path.display().to_string(),
     }))
 }
 
-pub fn run_gerbers(store: &BoardStore, project_id: &str) -> Result<serde_json::Value> {
+pub fn run_gerbers(store: &BoardStore, project_id: &str) -> Result<Value> {
     let mut p = store.get_project(project_id)?;
     match p.gate(GateId::LayoutDrc).status {
         GateStatus::Pass | GateStatus::Skipped => {}
@@ -258,142 +418,142 @@ pub fn run_gerbers(store: &BoardStore, project_id: &str) -> Result<serde_json::V
         }
     }
     let Some(pcb_rel) = p.board_pcb_relpath.clone() else {
-        p.set_gate(
+        record(
+            store,
+            &mut p,
             GateId::FabricationBom,
-            GateRecord {
-                status: GateStatus::Skipped,
-                message: "no PCB path for gerber export".into(),
-                ran_at: Some(Utc::now()),
-                log_path: None,
-            },
-        );
-        store.upsert_project(&p)?;
-        return Ok(serde_json::json!({ "skipped": true }));
+            GateStatus::Skipped,
+            "no PCB path for gerber export".into(),
+            None,
+        )?;
+        return Ok(json!({ "skipped": true }));
     };
     let root = resolve_project_root(&p.root_path);
     let pcb = pcb_path(&root, &pcb_rel);
     let log_dir = adapters::runs_dir_for(project_id);
     let out_dir = log_dir.join("gerbers");
-    let outcome = kicad::export_gerbers(&pcb, &out_dir, &log_dir)?;
-    let ok = outcome.exit_code.unwrap_or(1) == 0;
+    let outcome = match kicad::export_gerbers(&pcb, &out_dir, &log_dir) {
+        Ok(o) => o,
+        Err(e) => {
+            return fail_and_return(store, &mut p, GateId::FabricationBom, "gerber export", e)
+        }
+    };
+    let ok = outcome.exit_code == Some(0) && outcome.file_count > 0;
     let (status, msg) = if ok {
         (
             GateStatus::Pass,
-            format!("gerbers exported to {}", out_dir.display()),
+            format!(
+                "{} gerber files exported to {} (no drill, BOM or position files yet)",
+                outcome.file_count,
+                out_dir.display()
+            ),
         )
     } else {
         (
             GateStatus::Fail,
-            format!("gerber export failed; log {}", outcome.log_path.display()),
+            format!(
+                "gerber export failed (exit {:?}, {} files); log {}",
+                outcome.exit_code,
+                outcome.file_count,
+                outcome.log_path.display()
+            ),
         )
     };
     p.gerber_dir = Some(out_dir.display().to_string());
-    p.set_gate(
+    record(
+        store,
+        &mut p,
         GateId::FabricationBom,
-        GateRecord {
-            status,
-            message: msg,
-            ran_at: Some(Utc::now()),
-            log_path: Some(outcome.log_path.display().to_string()),
-        },
-    );
-    store.upsert_project(&p)?;
-    Ok(serde_json::json!({
+        status,
+        msg,
+        Some(outcome.log_path.display().to_string()),
+    )?;
+    Ok(json!({
         "gerber_dir": out_dir.display().to_string(),
+        "file_count": outcome.file_count,
         "ok": ok,
     }))
 }
 
-pub fn run_tier2_walkthrough(store: &BoardStore, project_id: &str) -> Result<serde_json::Value> {
-    refresh_toolchain(store, project_id)?;
-    let erc = run_erc(store, project_id)?;
-    let mut spice_import = serde_json::Value::Null;
-    let mut spice_tran = serde_json::Value::Null;
-    if store.get_project(project_id)?.toolchain.bspice.is_some() {
-        spice_import = run_spice_import(store, project_id)?;
-        let _ = run_spice_validate(store, project_id)?;
-        spice_tran = run_spice_tran(store, project_id)
-            .unwrap_or_else(|e| serde_json::json!({ "error": e.to_string() }));
-    }
-    let drc = run_drc(store, project_id)?;
-    let gerbers = run_gerbers(store, project_id)
-        .unwrap_or_else(|e| serde_json::json!({ "error": e.to_string() }));
+/// A step result, or `{ "error": ... }`. Walkthroughs report every step.
+fn step(r: Result<Value>) -> Value {
+    r.unwrap_or_else(|e| json!({ "error": e.to_string() }))
+}
+
+fn gates_json(store: &BoardStore, project_id: &str) -> Result<Value> {
     let gates = crate::gates::evaluate_all(&store.get_project(project_id)?);
-    Ok(serde_json::json!({
+    Ok(Value::Array(
+        gates
+            .iter()
+            .map(|e| {
+                json!({
+                    "gate": e.gate.as_str(),
+                    "status": e.status.as_str(),
+                    "message": e.message,
+                })
+            })
+            .collect(),
+    ))
+}
+
+/// Run the simulation steps unless the gate is waived, bspice is missing or there is
+/// no schematic. Returns `(import, validate, tran)`.
+fn simulation_steps(store: &BoardStore, project_id: &str, with_tran: bool) -> Result<[Value; 3]> {
+    let p = store.get_project(project_id)?;
+    if p.gate(GateId::SimulationTransient).status == GateStatus::Skipped {
+        let note = json!({ "skipped": true, "reason": "simulation gate is waived" });
+        return Ok([note.clone(), note.clone(), note]);
+    }
+    if p.toolchain.bspice.is_none() {
+        let note = json!({ "skipped": true, "reason": "bspice not installed" });
+        return Ok([note.clone(), note.clone(), note]);
+    }
+    let import = step(run_spice_import(store, project_id));
+    let import_ok =
+        import.get("error").is_none() && import.get("gate").and_then(Value::as_str) != Some("fail");
+    if !import_ok {
+        let note = json!({ "skipped": true, "reason": "import did not succeed" });
+        return Ok([import, note.clone(), note]);
+    }
+    let validate = step(run_spice_validate(store, project_id));
+    let valid = validate.get("valid").and_then(Value::as_bool) == Some(true);
+    let tran = if !with_tran {
+        json!({ "skipped": true, "reason": "tier 1 does not run the transient" })
+    } else if valid {
+        step(run_spice_tran(store, project_id))
+    } else {
+        json!({ "skipped": true, "reason": "validate did not succeed" })
+    };
+    Ok([import, validate, tran])
+}
+
+pub fn run_tier1_walkthrough(store: &BoardStore, project_id: &str) -> Result<Value> {
+    refresh_toolchain(store, project_id)?;
+    let erc = step(run_erc(store, project_id));
+    let [import, validate, _] = simulation_steps(store, project_id, false)?;
+    Ok(json!({
         "project_id": project_id,
         "erc": erc,
-        "spice_import": spice_import,
-        "spice_tran": spice_tran,
+        "spice_import": import,
+        "spice_validate": validate,
+        "gates": gates_json(store, project_id)?,
+    }))
+}
+
+pub fn run_tier2_walkthrough(store: &BoardStore, project_id: &str) -> Result<Value> {
+    refresh_toolchain(store, project_id)?;
+    let erc = step(run_erc(store, project_id));
+    let [import, validate, tran] = simulation_steps(store, project_id, true)?;
+    let drc = step(run_drc(store, project_id));
+    let gerbers = step(run_gerbers(store, project_id));
+    Ok(json!({
+        "project_id": project_id,
+        "erc": erc,
+        "spice_import": import,
+        "spice_validate": validate,
+        "spice_tran": tran,
         "drc": drc,
         "gerbers": gerbers,
-        "gates": gates.iter().map(|e| serde_json::json!({
-            "gate": e.gate.as_str(),
-            "status": e.status.as_str(),
-            "message": e.message,
-        })).collect::<Vec<_>>()
+        "gates": gates_json(store, project_id)?,
     }))
-}
-
-pub fn run_spice_validate(store: &BoardStore, project_id: &str) -> Result<serde_json::Value> {
-    let p = store.get_project(project_id)?;
-    let bsc = p
-        .spice_bsc_relpath
-        .as_ref()
-        .ok_or_else(|| BoardError::InvalidInput("run import first".into()))?;
-    let path = std::path::PathBuf::from(bsc);
-    let log_dir = adapters::runs_dir_for(project_id);
-    let (ok, log_path) = spice::run_validate(&path, &log_dir)?;
-    Ok(serde_json::json!({
-        "valid": ok,
-        "log_path": log_path.display().to_string(),
-    }))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::paths::fixture_demo_rectifier;
-    use crate::store::BoardStore;
-
-    #[test]
-    fn tier1_erc_walkthrough_when_kicad_available() {
-        if kicad::resolve_cli_path().is_none() {
-            return;
-        }
-        std::env::set_var(
-            "BOARDCRAFT_REPO_ROOT",
-            format!("{}/../..", env!("CARGO_MANIFEST_DIR")),
-        );
-        let fixture = fixture_demo_rectifier();
-        if !fixture.is_dir() {
-            return;
-        }
-        let Ok(store) = BoardStore::open_in_memory() else {
-            return;
-        };
-        let Ok(project) = store.load_embedded_demo() else {
-            return;
-        };
-        let id = project.id.clone();
-        if store.upsert_project(&project).is_err() {
-            return;
-        }
-        if refresh_toolchain(&store, &id).is_err() {
-            return;
-        }
-        if run_erc(&store, &id).is_err() {
-            return;
-        }
-        let Ok(p) = store.get_project(&id) else {
-            return;
-        };
-        let gates = crate::gates::evaluate_all(&p);
-        let erc_gate = gates.iter().find(|g| g.gate == GateId::SchematicErc);
-        if let Some(g) = erc_gate {
-            assert!(
-                matches!(g.status, GateStatus::Pass | GateStatus::Fail),
-                "ERC gate should reflect a completed run"
-            );
-        }
-    }
 }

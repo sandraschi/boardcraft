@@ -342,8 +342,13 @@ impl BoardCraftApp {
         ) {
             if let Some(import) = &project.sim_import {
                 ui.label(format!(
-                    "Import: matched {} approx {} skipped {} blocking={}",
-                    import.matched, import.approximated, import.skipped, import.blocking
+                    "Import: {} components, matched {} ({} low confidence), unmatched {}, skipped {}, errors {}",
+                    import.components,
+                    import.matched,
+                    import.low_confidence,
+                    import.unmatched,
+                    import.skipped,
+                    import.errors
                 ));
             }
             if let Some(bsc) = &project.spice_bsc_relpath {

@@ -82,12 +82,24 @@ pub struct SimLimit {
     pub unit: String,
 }
 
+/// Counts taken from a `bspice import --report` JSON file (BetterSPICE 1.0.0 keys:
+/// `components`, `matchedCount`, `unmatchedCount`, `skippedCount`, `errors`, `warnings`).
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct ImportReportSummary {
     pub matched: u32,
-    pub approximated: u32,
+    /// Matched rows whose `confidence` is below 1.0 (pin mapping by convention, not by name).
+    #[serde(default, alias = "approximated")]
+    pub low_confidence: u32,
     pub skipped: u32,
     pub blocking: bool,
+    #[serde(default)]
+    pub components: u32,
+    #[serde(default)]
+    pub unmatched: u32,
+    #[serde(default)]
+    pub errors: u32,
+    #[serde(default)]
+    pub warnings: u32,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -111,6 +123,9 @@ pub struct BoardProject {
     pub gerber_dir: Option<String>,
     pub gates: std::collections::BTreeMap<String, GateRecord>,
     pub sim_limits: Vec<SimLimit>,
+    /// Transient stop time passed to `bspice tran --stop` (SI suffix form, e.g. `10m`).
+    #[serde(default)]
+    pub sim_stop: Option<String>,
     pub sim_import: Option<ImportReportSummary>,
     pub toolchain: ToolchainSnapshot,
     pub is_demo: bool,

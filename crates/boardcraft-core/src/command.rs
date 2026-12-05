@@ -1,9 +1,11 @@
 use crate::adapters;
+use crate::adapters::spice::valid_stop;
 use crate::command_parse::{parse_gate, parse_gate_status};
 use crate::gates::{self, apply_demo_erc_pass, apply_demo_sim_import, apply_demo_toolchain_pass};
-use crate::manifest::{BoardProject, GateRecord};
+use crate::manifest::{BoardProject, GateId, GateRecord, GateStatus, SimLimit};
 use crate::pipeline;
 use crate::store::{BoardStore, EMBEDDED_DEMO_SEEDS};
+use crate::BoardError;
 use crate::Result;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -55,7 +57,23 @@ pub enum Command {
     RunTier2Walkthrough {
         project_id: String,
     },
+    /// Waive the simulation gate with a written reason (a human decision; not an MCP tool).
+    WaiveGate {
+        project_id: String,
+        gate: String,
+        reason: String,
+    },
+    /// Replace the transient limits (and optionally the stop time) of a project.
+    SetSimLimits {
+        project_id: String,
+        limits: Vec<SimLimit>,
+        #[serde(default)]
+        stop: Option<String>,
+    },
 }
+
+/// Shortest reason accepted for a waiver.
+pub const MIN_WAIVER_REASON_CHARS: usize = 12;
 
 pub fn dispatch(store: &BoardStore, cmd: Command) -> Result<Value> {
     match cmd {
@@ -146,30 +164,98 @@ pub fn dispatch(store: &BoardStore, cmd: Command) -> Result<Value> {
             pipeline::run_spice_validate(store, &project_id)
         }
         Command::RunTier1Walkthrough { project_id } => {
-            pipeline::refresh_toolchain(store, &project_id)?;
-            let erc = pipeline::run_erc(store, &project_id)?;
-            let mut spice_result = serde_json::Value::Null;
-            if store.get_project(&project_id)?.toolchain.bspice.is_some() {
-                spice_result = pipeline::run_spice_import(store, &project_id)?;
-                let _ = pipeline::run_spice_validate(store, &project_id)?;
-            }
-            let gates = gates::evaluate_all(&store.get_project(&project_id)?);
-            Ok(json!({
-                "project_id": project_id,
-                "erc": erc,
-                "spice_import": spice_result,
-                "gates": gates.iter().map(|e| json!({
-                    "gate": e.gate.as_str(),
-                    "status": e.status.as_str(),
-                    "message": e.message,
-                })).collect::<Vec<_>>()
-            }))
+            pipeline::run_tier1_walkthrough(store, &project_id)
         }
         Command::RunSpiceTran { project_id } => pipeline::run_spice_tran(store, &project_id),
         Command::RunDrc { project_id } => pipeline::run_drc(store, &project_id),
         Command::RunGerbers { project_id } => pipeline::run_gerbers(store, &project_id),
         Command::RunTier2Walkthrough { project_id } => {
             pipeline::run_tier2_walkthrough(store, &project_id)
+        }
+        Command::WaiveGate {
+            project_id,
+            gate,
+            reason,
+        } => {
+            let gate_id = parse_gate(&gate)?;
+            if gate_id != GateId::SimulationTransient {
+                return Err(BoardError::InvalidInput(
+                    "only simulation_transient can be waived".into(),
+                ));
+            }
+            let reason = reason.trim().to_string();
+            if reason.chars().count() < MIN_WAIVER_REASON_CHARS {
+                return Err(BoardError::InvalidInput(format!(
+                    "a waiver needs a reason of at least {MIN_WAIVER_REASON_CHARS} characters"
+                )));
+            }
+            let mut p = store.get_project(&project_id)?;
+            p.set_gate(
+                gate_id,
+                GateRecord {
+                    status: GateStatus::Skipped,
+                    message: format!("waived: {reason}"),
+                    ran_at: Some(chrono::Utc::now()),
+                    log_path: None,
+                },
+            );
+            store.upsert_project(&p)?;
+            Ok(json!({ "ok": true, "gate": gate_id.as_str(), "status": "skipped" }))
+        }
+        Command::SetSimLimits {
+            project_id,
+            limits,
+            stop,
+        } => {
+            for lim in &limits {
+                if lim.probe.trim().is_empty() {
+                    return Err(BoardError::InvalidInput("limit without a probe".into()));
+                }
+                if lim.min.is_none() && lim.max.is_none() {
+                    return Err(BoardError::InvalidInput(format!(
+                        "limit for {} has neither min nor max",
+                        lim.probe
+                    )));
+                }
+                if let (Some(min), Some(max)) = (lim.min, lim.max) {
+                    if min > max {
+                        return Err(BoardError::InvalidInput(format!(
+                            "limit for {} has min above max",
+                            lim.probe
+                        )));
+                    }
+                }
+            }
+            if let Some(s) = &stop {
+                if !valid_stop(s) {
+                    return Err(BoardError::InvalidInput(format!(
+                        "invalid stop time: {s:?} (expected e.g. 10m)"
+                    )));
+                }
+            }
+            let mut p = store.get_project(&project_id)?;
+            p.sim_limits = limits;
+            if stop.is_some() {
+                p.sim_stop = stop;
+            }
+            // New criteria: an earlier simulation PASS no longer stands.
+            if p.gate(GateId::SimulationTransient).status == GateStatus::Pass {
+                p.set_gate(
+                    GateId::SimulationTransient,
+                    GateRecord {
+                        status: GateStatus::Unknown,
+                        message: "limits changed; run the transient again".into(),
+                        ran_at: Some(chrono::Utc::now()),
+                        log_path: None,
+                    },
+                );
+            }
+            store.upsert_project(&p)?;
+            Ok(json!({
+                "ok": true,
+                "limits": p.sim_limits,
+                "stop": p.sim_stop,
+            }))
         }
     }
 }

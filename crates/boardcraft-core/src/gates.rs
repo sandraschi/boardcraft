@@ -17,6 +17,18 @@ pub fn evaluate_all(project: &BoardProject) -> Vec<GateEvaluation> {
 }
 
 pub fn evaluate_one(project: &BoardProject, gate: GateId) -> GateEvaluation {
+    // An explicit skip (waiver with a reason, or "not applicable" recorded by a runner)
+    // is shown as recorded; it does not depend on the gates before it.
+    if gate != GateId::ToolchainReady {
+        let record = project.gate(gate);
+        if record.status == GateStatus::Skipped {
+            return GateEvaluation {
+                gate,
+                status: GateStatus::Skipped,
+                message: record.message,
+            };
+        }
+    }
     let prereq = prerequisite_met(project, gate);
     if !prereq.met {
         return GateEvaluation {
@@ -55,7 +67,11 @@ pub fn evaluate_one(project: &BoardProject, gate: GateId) -> GateEvaluation {
         GateStatus::Unknown => GateEvaluation {
             gate,
             status: GateStatus::Unknown,
-            message: format!("{} not run yet", gate.as_str()),
+            message: if record.message.is_empty() {
+                format!("{} not run yet", gate.as_str())
+            } else {
+                record.message
+            },
         },
     }
 }
@@ -83,7 +99,7 @@ fn prerequisite_met(project: &BoardProject, gate: GateId) -> Prereq {
                     reason: "BetterSPICE (bspice) not found; set BSPICE_PATH for simulation".into(),
                 };
             }
-            gate_must_pass(
+            gate_pass_or_skipped(
                 project,
                 GateId::SchematicErc,
                 "ERC must pass before simulation",
@@ -94,10 +110,10 @@ fn prerequisite_met(project: &BoardProject, gate: GateId) -> Prereq {
             if !t.met {
                 return t;
             }
-            gate_must_pass(
+            gate_pass_or_skipped(
                 project,
                 GateId::SimulationTransient,
-                "transient simulation gate must pass before layout sign-off",
+                "simulation gate must pass, or be waived with a reason, before layout sign-off",
             )
         }
         GateId::FabricationBom => {
@@ -143,9 +159,10 @@ fn layout_ready_for_fab(project: &BoardProject) -> Prereq {
     }
 }
 
-fn gate_must_pass(project: &BoardProject, gate: GateId, msg: &str) -> Prereq {
+/// Met when the earlier gate passed or carries an explicit skip (waived / not applicable).
+fn gate_pass_or_skipped(project: &BoardProject, gate: GateId, msg: &str) -> Prereq {
     match project.gate(gate).status {
-        GateStatus::Pass => Prereq {
+        GateStatus::Pass | GateStatus::Skipped => Prereq {
             met: true,
             reason: String::new(),
         },
@@ -187,9 +204,13 @@ pub fn apply_demo_erc_pass(project: &mut BoardProject) {
 pub fn apply_demo_sim_import(project: &mut BoardProject) {
     project.sim_import = Some(ImportReportSummary {
         matched: 12,
-        approximated: 1,
+        low_confidence: 1,
         skipped: 0,
         blocking: false,
+        components: 12,
+        unmatched: 0,
+        errors: 0,
+        warnings: 0,
     });
     project.set_gate(
         GateId::SimulationTransient,
@@ -218,6 +239,7 @@ mod tests {
             gerber_dir: None,
             gates: std::collections::BTreeMap::new(),
             sim_limits: Vec::new(),
+            sim_stop: None,
             sim_import: None,
             toolchain: ToolchainSnapshot {
                 kicad_cli: None,
@@ -225,6 +247,84 @@ mod tests {
             },
             is_demo: true,
         }
+    }
+
+    #[test]
+    fn waived_simulation_unblocks_layout() {
+        let mut p = empty_project();
+        apply_demo_toolchain_pass(&mut p);
+        apply_demo_erc_pass(&mut p);
+        p.set_gate(
+            GateId::SimulationTransient,
+            GateRecord {
+                status: GateStatus::Skipped,
+                message: "waived: digital board, nothing to simulate".into(),
+                ran_at: None,
+                log_path: None,
+            },
+        );
+        let sim = evaluate_one(&p, GateId::SimulationTransient);
+        assert_eq!(sim.status, GateStatus::Skipped);
+        assert!(sim.message.starts_with("waived:"));
+        let layout = evaluate_one(&p, GateId::LayoutDrc);
+        assert_ne!(layout.status, GateStatus::Blocked);
+    }
+
+    #[test]
+    fn waiver_holds_without_bspice() {
+        let mut p = empty_project();
+        p.toolchain.kicad_cli = Some("kicad".into());
+        p.set_gate(
+            GateId::SimulationTransient,
+            GateRecord {
+                status: GateStatus::Skipped,
+                message: "waived: no analog content".into(),
+                ran_at: None,
+                log_path: None,
+            },
+        );
+        assert_eq!(
+            evaluate_one(&p, GateId::SimulationTransient).status,
+            GateStatus::Skipped
+        );
+    }
+
+    #[test]
+    fn skipped_erc_does_not_block_simulation() {
+        let mut p = empty_project();
+        apply_demo_toolchain_pass(&mut p);
+        p.set_gate(
+            GateId::SchematicErc,
+            GateRecord {
+                status: GateStatus::Skipped,
+                message: "no schematic in project (PCB-only)".into(),
+                ran_at: None,
+                log_path: None,
+            },
+        );
+        assert_ne!(
+            evaluate_one(&p, GateId::SimulationTransient).status,
+            GateStatus::Blocked
+        );
+    }
+
+    #[test]
+    fn unknown_gate_keeps_its_recorded_message() {
+        let mut p = empty_project();
+        apply_demo_toolchain_pass(&mut p);
+        apply_demo_erc_pass(&mut p);
+        p.set_gate(
+            GateId::SimulationTransient,
+            GateRecord {
+                status: GateStatus::Unknown,
+                message: "import ok; transient not run yet".into(),
+                ran_at: None,
+                log_path: None,
+            },
+        );
+        let sim = evaluate_one(&p, GateId::SimulationTransient);
+        assert_eq!(sim.status, GateStatus::Unknown);
+        assert!(sim.message.contains("transient not run yet"));
     }
 
     #[test]
@@ -319,9 +419,13 @@ mod tests {
         apply_demo_erc_pass(&mut p);
         p.sim_import = Some(ImportReportSummary {
             matched: 0,
-            approximated: 0,
+            low_confidence: 0,
             skipped: 5,
             blocking: true,
+            components: 5,
+            unmatched: 0,
+            errors: 1,
+            warnings: 0,
         });
         p.set_gate(
             GateId::SimulationTransient,

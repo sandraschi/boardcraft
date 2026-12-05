@@ -1,11 +1,21 @@
+//! KiCad (`kicad-cli`) subprocess adapter.
+//!
+//! Report shapes were checked against kicad-cli 10.0.3 (`erc.v1` / `drc.v1` JSON).
+//! Every runner is fail-closed: a report that was not written by this run, cannot be
+//! parsed or lacks the expected arrays is an error. Nothing defaults to "0 violations".
+
 use crate::adapters::process::run_logged;
 use crate::{BoardError, Result};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 
+/// Exit code of `kicad-cli ... --exit-code-violations` when violations exist.
+const EXIT_VIOLATIONS: i32 = 5;
+
 pub fn resolve_cli_path() -> Option<String> {
     if let Ok(p) = std::env::var("KICAD_CLI_PATH") {
-        if !p.trim().is_empty() {
+        let p = p.trim().to_string();
+        if !p.is_empty() && Path::new(&p).is_file() {
             return Some(p);
         }
     }
@@ -21,13 +31,25 @@ fn default_windows_install() -> Option<String> {
     }
     let base = Path::new(r"C:\Program Files\KiCad");
     let entries = std::fs::read_dir(base).ok()?;
-    for entry in entries.flatten() {
-        let candidate = entry.path().join("bin").join("kicad-cli.exe");
-        if candidate.is_file() {
-            return candidate.to_str().map(|s| s.to_string());
-        }
-    }
-    None
+    let mut candidates: Vec<PathBuf> = entries
+        .flatten()
+        .map(|e| e.path().join("bin").join("kicad-cli.exe"))
+        .filter(|c| c.is_file())
+        .collect();
+    // Version folders ("9.0", "10.0"): prefer the highest numeric version, not directory order.
+    candidates.sort_by(|a, b| version_key(a).total_cmp(&version_key(b)));
+    candidates
+        .pop()
+        .and_then(|c| c.to_str().map(|s| s.to_string()))
+}
+
+fn version_key(cli: &Path) -> f64 {
+    cli.parent()
+        .and_then(Path::parent)
+        .and_then(Path::file_name)
+        .and_then(|n| n.to_str())
+        .and_then(|n| n.parse::<f64>().ok())
+        .unwrap_or(0.0)
 }
 
 fn which_on_path(name: &str) -> Option<String> {
@@ -46,6 +68,56 @@ fn which_on_path(name: &str) -> Option<String> {
     None
 }
 
+fn cli() -> Result<String> {
+    resolve_cli_path()
+        .ok_or_else(|| BoardError::Toolchain("kicad-cli not found (set KICAD_CLI_PATH)".into()))
+}
+
+fn path_str<'a>(p: &'a Path, what: &str) -> Result<&'a str> {
+    p.to_str()
+        .ok_or_else(|| BoardError::InvalidInput(format!("{what} path is not valid UTF-8")))
+}
+
+fn has_extension(p: &Path, ext: &str) -> bool {
+    p.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case(ext))
+}
+
+/// Remove a report left by an earlier run so it cannot be read as this run's result.
+fn clear_stale(report: &Path) -> Result<()> {
+    if report.is_file() {
+        std::fs::remove_file(report)?;
+    }
+    Ok(())
+}
+
+fn check_exit(tool: &str, exit_code: Option<i32>, log_path: &Path) -> Result<()> {
+    match exit_code {
+        Some(0) | Some(EXIT_VIOLATIONS) => Ok(()),
+        other => Err(BoardError::Toolchain(format!(
+            "{tool} exited with {other:?}; see {}",
+            log_path.display()
+        ))),
+    }
+}
+
+fn require_report(
+    tool: &str,
+    report: &Path,
+    exit_code: Option<i32>,
+    log_path: &Path,
+) -> Result<()> {
+    if report.is_file() {
+        return Ok(());
+    }
+    Err(BoardError::Toolchain(format!(
+        "{tool} wrote no report (exit {exit_code:?}); see {}",
+        log_path.display()
+    )))
+}
+
+#[derive(Debug)]
 pub struct ErcOutcome {
     pub error_count: usize,
     pub warning_count: usize,
@@ -55,15 +127,18 @@ pub struct ErcOutcome {
 }
 
 pub fn run_erc(schematic: &Path, log_dir: &Path) -> Result<ErcOutcome> {
-    let cli = resolve_cli_path()
-        .ok_or_else(|| BoardError::Toolchain("kicad-cli not found (set KICAD_CLI_PATH)".into()))?;
+    if !has_extension(schematic, "kicad_sch") {
+        return Err(BoardError::InvalidInput(format!(
+            "ERC needs a .kicad_sch file, got {}",
+            schematic.display()
+        )));
+    }
+    let cli = cli()?;
+    std::fs::create_dir_all(log_dir)?;
     let report_path = log_dir.join("erc_report.json");
-    let sch_s = schematic
-        .to_str()
-        .ok_or_else(|| BoardError::InvalidInput("sch path".into()))?;
-    let report_s = report_path
-        .to_str()
-        .ok_or_else(|| BoardError::InvalidInput("report path".into()))?;
+    clear_stale(&report_path)?;
+    let sch_s = path_str(schematic, "schematic")?;
+    let report_s = path_str(&report_path, "ERC report")?;
     let args = [
         "sch",
         "erc",
@@ -74,63 +149,95 @@ pub fn run_erc(schematic: &Path, log_dir: &Path) -> Result<ErcOutcome> {
         report_s,
         "--severity-error",
         "--severity-warning",
+        "--exit-code-violations",
     ];
     let run = run_logged(Path::new(&cli), &args, log_dir)?;
-    let counts = parse_erc_json(&report_path).unwrap_or((0, 0));
+    require_report(
+        "kicad-cli sch erc",
+        &report_path,
+        run.exit_code,
+        &run.log_path,
+    )?;
+    check_exit("kicad-cli sch erc", run.exit_code, &run.log_path)?;
+    let (error_count, warning_count) = parse_erc_json(&report_path)?;
     Ok(ErcOutcome {
-        error_count: counts.0,
-        warning_count: counts.1,
+        error_count,
+        warning_count,
         report_path,
         log_path: run.log_path,
         exit_code: run.exit_code,
     })
 }
 
+/// Count one report item. Anything that is not explicitly a warning counts as an error.
+fn tally(items: &[Value], errors: &mut usize, warnings: &mut usize) {
+    for item in items {
+        let sev = item
+            .get("severity")
+            .and_then(Value::as_str)
+            .unwrap_or("error");
+        if sev == "warning" {
+            *warnings += 1;
+        } else {
+            *errors += 1;
+        }
+    }
+}
+
+/// `(errors, warnings)` from a kicad-cli ERC JSON report. The `sheets` array must exist.
 pub fn parse_erc_json(report_path: &Path) -> Result<(usize, usize)> {
     let text = std::fs::read_to_string(report_path)?;
     let v: Value = serde_json::from_str(&text)?;
+    let sheets = v.get("sheets").and_then(Value::as_array).ok_or_else(|| {
+        BoardError::Toolchain(format!(
+            "unrecognized ERC report (no `sheets` array) in {}",
+            report_path.display()
+        ))
+    })?;
     let mut errors = 0usize;
     let mut warnings = 0usize;
-    let sheets = v.get("sheets").and_then(Value::as_array);
-    if let Some(sheets) = sheets {
-        for sheet in sheets {
-            let violations = sheet.get("violations").and_then(Value::as_array);
-            if let Some(violations) = violations {
-                for item in violations {
-                    let sev = item
-                        .get("severity")
-                        .and_then(Value::as_str)
-                        .unwrap_or("error");
-                    if sev == "warning" {
-                        warnings += 1;
-                    } else {
-                        errors += 1;
-                    }
-                }
-            }
+    for sheet in sheets {
+        if let Some(violations) = sheet.get("violations").and_then(Value::as_array) {
+            tally(violations, &mut errors, &mut warnings);
         }
     }
     Ok((errors, warnings))
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct DrcCounts {
+    pub errors: usize,
+    pub warnings: usize,
+    /// Items of `unconnected_items` (unrouted nets); also included in `errors`/`warnings`.
+    pub unconnected: usize,
+    /// Items of `schematic_parity`; also included in `errors`/`warnings`.
+    pub parity: usize,
+}
+
+#[derive(Debug)]
 pub struct DrcOutcome {
     pub error_count: usize,
     pub warning_count: usize,
+    pub unconnected_count: usize,
+    pub parity_count: usize,
     pub report_path: PathBuf,
     pub log_path: PathBuf,
     pub exit_code: Option<i32>,
 }
 
 pub fn run_drc(pcb: &Path, log_dir: &Path) -> Result<DrcOutcome> {
-    let cli = resolve_cli_path()
-        .ok_or_else(|| BoardError::Toolchain("kicad-cli not found (set KICAD_CLI_PATH)".into()))?;
+    if !has_extension(pcb, "kicad_pcb") {
+        return Err(BoardError::InvalidInput(format!(
+            "DRC needs a .kicad_pcb file, got {}",
+            pcb.display()
+        )));
+    }
+    let cli = cli()?;
+    std::fs::create_dir_all(log_dir)?;
     let report_path = log_dir.join("drc_report.json");
-    let pcb_s = pcb
-        .to_str()
-        .ok_or_else(|| BoardError::InvalidInput("pcb path".into()))?;
-    let report_s = report_path
-        .to_str()
-        .ok_or_else(|| BoardError::InvalidInput("report path".into()))?;
+    clear_stale(&report_path)?;
+    let pcb_s = path_str(pcb, "PCB")?;
+    let report_s = path_str(&report_path, "DRC report")?;
     let args = [
         "pcb",
         "drc",
@@ -144,55 +251,65 @@ pub fn run_drc(pcb: &Path, log_dir: &Path) -> Result<DrcOutcome> {
         "--exit-code-violations",
     ];
     let run = run_logged(Path::new(&cli), &args, log_dir)?;
-    let counts = parse_drc_json(&report_path).unwrap_or((0, 0));
+    require_report(
+        "kicad-cli pcb drc",
+        &report_path,
+        run.exit_code,
+        &run.log_path,
+    )?;
+    check_exit("kicad-cli pcb drc", run.exit_code, &run.log_path)?;
+    let counts = parse_drc_json(&report_path)?;
     Ok(DrcOutcome {
-        error_count: counts.0,
-        warning_count: counts.1,
+        error_count: counts.errors,
+        warning_count: counts.warnings,
+        unconnected_count: counts.unconnected,
+        parity_count: counts.parity,
         report_path,
         log_path: run.log_path,
         exit_code: run.exit_code,
     })
 }
 
-pub fn parse_drc_json(report_path: &Path) -> Result<(usize, usize)> {
+/// Counts from a kicad-cli DRC JSON report (`drc.v1`): `violations`, `unconnected_items`
+/// and `schematic_parity`. The `violations` array must exist.
+pub fn parse_drc_json(report_path: &Path) -> Result<DrcCounts> {
     let text = std::fs::read_to_string(report_path)?;
     let v: Value = serde_json::from_str(&text)?;
-    let mut errors = 0usize;
-    let mut warnings = 0usize;
-    if let Some(violations) = v.get("violations").and_then(Value::as_array) {
-        for item in violations {
-            let sev = item
-                .get("severity")
-                .and_then(Value::as_str)
-                .unwrap_or("error");
-            if sev == "warning" {
-                warnings += 1;
-            } else {
-                errors += 1;
-            }
-        }
-    } else if let Some(unresolved) = v.get("unresolved").and_then(Value::as_array) {
-        errors += unresolved.len();
+    let violations = v
+        .get("violations")
+        .and_then(Value::as_array)
+        .ok_or_else(|| {
+            BoardError::Toolchain(format!(
+                "unrecognized DRC report (no `violations` array) in {}",
+                report_path.display()
+            ))
+        })?;
+    let mut counts = DrcCounts::default();
+    tally(violations, &mut counts.errors, &mut counts.warnings);
+    if let Some(items) = v.get("unconnected_items").and_then(Value::as_array) {
+        counts.unconnected = items.len();
+        tally(items, &mut counts.errors, &mut counts.warnings);
     }
-    Ok((errors, warnings))
+    if let Some(items) = v.get("schematic_parity").and_then(Value::as_array) {
+        counts.parity = items.len();
+        tally(items, &mut counts.errors, &mut counts.warnings);
+    }
+    Ok(counts)
 }
 
+#[derive(Debug)]
 pub struct GerberOutcome {
     pub output_dir: PathBuf,
+    pub file_count: usize,
     pub log_path: PathBuf,
     pub exit_code: Option<i32>,
 }
 
 pub fn export_gerbers(pcb: &Path, output_dir: &Path, log_dir: &Path) -> Result<GerberOutcome> {
-    let cli = resolve_cli_path()
-        .ok_or_else(|| BoardError::Toolchain("kicad-cli not found (set KICAD_CLI_PATH)".into()))?;
+    let cli = cli()?;
     std::fs::create_dir_all(output_dir)?;
-    let pcb_s = pcb
-        .to_str()
-        .ok_or_else(|| BoardError::InvalidInput("pcb path".into()))?;
-    let out_s = output_dir
-        .to_str()
-        .ok_or_else(|| BoardError::InvalidInput("gerber dir".into()))?;
+    let pcb_s = path_str(pcb, "PCB")?;
+    let out_s = path_str(output_dir, "gerber dir")?;
     let args = [
         "pcb",
         "export",
@@ -203,8 +320,12 @@ pub fn export_gerbers(pcb: &Path, output_dir: &Path, log_dir: &Path) -> Result<G
         "--board-plot-params",
     ];
     let run = run_logged(Path::new(&cli), &args, log_dir)?;
+    let file_count = std::fs::read_dir(output_dir)
+        .map(|entries| entries.flatten().filter(|e| e.path().is_file()).count())
+        .unwrap_or(0);
     Ok(GerberOutcome {
         output_dir: output_dir.to_path_buf(),
+        file_count,
         log_path: run.log_path,
         exit_code: run.exit_code,
     })
@@ -213,77 +334,113 @@ pub fn export_gerbers(pcb: &Path, output_dir: &Path, log_dir: &Path) -> Result<G
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::paths::fixture_demo_rectifier;
+
+    type TestResult = std::result::Result<(), Box<dyn std::error::Error>>;
+
+    fn write_tmp(dir: &str, name: &str, body: &str) -> std::io::Result<PathBuf> {
+        let dir = std::env::temp_dir().join(dir);
+        std::fs::create_dir_all(&dir)?;
+        let path = dir.join(name);
+        std::fs::write(&path, body)?;
+        Ok(path)
+    }
 
     #[test]
-    fn resolve_respects_env_override() {
-        std::env::set_var("KICAD_CLI_PATH", r"C:\KiCad\kicad-cli.exe");
+    fn env_override_must_point_at_a_file() {
+        std::env::set_var("KICAD_CLI_PATH", r"Z:\no\such\kicad-cli.exe");
         let p = resolve_cli_path();
         std::env::remove_var("KICAD_CLI_PATH");
-        assert_eq!(p.as_deref(), Some(r"C:\KiCad\kicad-cli.exe"));
+        assert_ne!(p.as_deref(), Some(r"Z:\no\such\kicad-cli.exe"));
     }
 
     #[test]
-    fn parse_erc_counts_severities() {
-        let dir = std::env::temp_dir().join("boardcraft-erc-parse3");
-        let path = dir.join("erc.json");
-        let _ = std::fs::create_dir_all(&dir);
-        std::fs::write(
-            &path,
+    fn parse_erc_counts_severities() -> TestResult {
+        let path = write_tmp(
+            "boardcraft-erc-sev",
+            "erc.json",
             r#"{"sheets":[{"violations":[{"severity":"error"},{"severity":"warning"}]}]}"#,
-        )
-        .ok();
-        if let Ok((e, w)) = parse_erc_json(&path) {
-            assert_eq!(e, 1);
-            assert_eq!(w, 1);
-        }
+        )?;
+        assert_eq!(parse_erc_json(&path)?, (1, 1));
+        Ok(())
     }
 
     #[test]
-    fn parse_drc_counts_violations() {
-        let dir = std::env::temp_dir().join("boardcraft-drc-parse");
-        let _ = std::fs::create_dir_all(&dir);
-        let path = dir.join("drc.json");
-        std::fs::write(
-            &path,
-            r#"{"violations":[{"severity":"error"},{"severity":"warning"}]}"#,
-        )
-        .ok();
-        if let Ok((e, w)) = parse_drc_json(&path) {
-            assert_eq!(e, 1);
-            assert_eq!(w, 1);
-        }
+    fn parse_erc_empty_sheets_is_zero() -> TestResult {
+        let path = write_tmp(
+            "boardcraft-erc-empty",
+            "erc.json",
+            r#"{"sheets":[{"violations":[]}]}"#,
+        )?;
+        assert_eq!(parse_erc_json(&path)?, (0, 0));
+        Ok(())
     }
 
     #[test]
-    fn parse_erc_empty_sheets_is_zero() {
-        let dir = std::env::temp_dir().join("boardcraft-erc-parse");
-        let _ = std::fs::create_dir_all(&dir);
-        let path = dir.join("erc.json");
-        std::fs::write(&path, r#"{"sheets":[{"violations":[]}]}"#).ok();
-        if let Ok((e, w)) = parse_erc_json(&path) {
-            assert_eq!(e, 0);
-            assert_eq!(w, 0);
-        }
+    fn erc_report_missing_is_an_error_not_zero() {
+        let path = std::env::temp_dir()
+            .join("boardcraft-erc-missing")
+            .join("nope.json");
+        assert!(parse_erc_json(&path).is_err());
     }
 
     #[test]
-    fn integration_erc_fixture_when_kicad_installed() {
-        let cli = resolve_cli_path();
-        if cli.is_none() {
-            return;
-        }
-        let sch = fixture_demo_rectifier().join("rectifier.kicad_sch");
-        if !sch.is_file() {
-            return;
-        }
-        let log_dir = std::env::temp_dir().join("boardcraft-tier1-erc");
-        let _ = std::fs::create_dir_all(&log_dir);
-        if let Ok(out) = run_erc(&sch, &log_dir) {
-            assert!(
-                out.report_path.is_file(),
-                "ERC should write a JSON report for the rectifier fixture"
-            );
-        }
+    fn erc_report_without_sheets_is_rejected() -> TestResult {
+        let path = write_tmp("boardcraft-erc-shape", "erc.json", r#"{"violations":[]}"#)?;
+        assert!(parse_erc_json(&path).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn erc_refuses_a_pcb_file() {
+        let pcb = Path::new("board.kicad_pcb");
+        let log_dir = std::env::temp_dir().join("boardcraft-erc-refuse");
+        let err = run_erc(pcb, &log_dir);
+        assert!(matches!(err, Err(BoardError::InvalidInput(_))));
+    }
+
+    #[test]
+    fn parse_drc_counts_violations() -> TestResult {
+        let path = write_tmp(
+            "boardcraft-drc-viol",
+            "drc.json",
+            r#"{"violations":[{"severity":"error"},{"severity":"warning"}],"unconnected_items":[],"schematic_parity":[]}"#,
+        )?;
+        let c = parse_drc_json(&path)?;
+        assert_eq!(
+            (c.errors, c.warnings, c.unconnected, c.parity),
+            (1, 1, 0, 0)
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn unrouted_nets_fail_drc_even_with_zero_violations() -> TestResult {
+        // Top-level keys as written by kicad-cli 10.0.3 (drc.v1).
+        let path = write_tmp(
+            "boardcraft-drc-unconnected",
+            "drc.json",
+            r#"{"$schema":"https://schemas.kicad.org/drc.v1.json","violations":[],"unconnected_items":[{"severity":"error","type":"unconnected_items"},{"severity":"error","type":"unconnected_items"}],"schematic_parity":[{"severity":"warning"}]}"#,
+        )?;
+        let c = parse_drc_json(&path)?;
+        assert_eq!(c.unconnected, 2);
+        assert_eq!(c.parity, 1);
+        assert_eq!(c.errors, 2);
+        assert_eq!(c.warnings, 1);
+        Ok(())
+    }
+
+    #[test]
+    fn drc_report_without_violations_array_is_rejected() -> TestResult {
+        let path = write_tmp("boardcraft-drc-shape", "drc.json", r#"{"unresolved":[]}"#)?;
+        assert!(parse_drc_json(&path).is_err());
+        Ok(())
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn version_folders_sort_numerically() {
+        let nine = Path::new(r"C:\Program Files\KiCad\9.0\bin\kicad-cli.exe");
+        let ten = Path::new(r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe");
+        assert!(version_key(ten) > version_key(nine));
     }
 }
