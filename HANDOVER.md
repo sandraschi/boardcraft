@@ -22,7 +22,7 @@ Demo projects after `load-demo`: `demo-psu-01` (rectifier ERC/spice), `demo-pcb-
 
 ## Not done
 
-- GitHub push (16 split commits on `master`; each batch capped at 10 files per fleet rule).
+- Remote: https://github.com/sandraschi/boardcraft (`master`, 17 commits).
 - Session-log admission name tick.
 - Real UI screenshots (placeholders in `assets/*.jpg`; see `scripts/capture-beta-screenshots.ps1`).
 - NSIS build run (`scripts\release.ps1`) not executed this session.
