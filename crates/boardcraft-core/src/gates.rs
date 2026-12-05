@@ -1,0 +1,334 @@
+use crate::manifest::{
+    BoardProject, GateId, GateRecord, GateStatus, ImportReportSummary, ToolchainSnapshot,
+};
+
+#[derive(Debug, Clone)]
+pub struct GateEvaluation {
+    pub gate: GateId,
+    pub status: GateStatus,
+    pub message: String,
+}
+
+pub fn evaluate_all(project: &BoardProject) -> Vec<GateEvaluation> {
+    GateId::PIPELINE
+        .iter()
+        .map(|g| evaluate_one(project, *g))
+        .collect()
+}
+
+pub fn evaluate_one(project: &BoardProject, gate: GateId) -> GateEvaluation {
+    let prereq = prerequisite_met(project, gate);
+    if !prereq.met {
+        return GateEvaluation {
+            gate,
+            status: GateStatus::Blocked,
+            message: prereq.reason,
+        };
+    }
+
+    let record = project.gate(gate);
+    match record.status {
+        GateStatus::Pass => GateEvaluation {
+            gate,
+            status: GateStatus::Pass,
+            message: if record.message.is_empty() {
+                format!("{} passed", gate.as_str())
+            } else {
+                record.message
+            },
+        },
+        GateStatus::Fail => GateEvaluation {
+            gate,
+            status: GateStatus::Fail,
+            message: record.message,
+        },
+        GateStatus::Skipped => GateEvaluation {
+            gate,
+            status: GateStatus::Skipped,
+            message: record.message,
+        },
+        GateStatus::Blocked => GateEvaluation {
+            gate,
+            status: GateStatus::Blocked,
+            message: record.message,
+        },
+        GateStatus::Unknown => GateEvaluation {
+            gate,
+            status: GateStatus::Unknown,
+            message: format!("{} not run yet", gate.as_str()),
+        },
+    }
+}
+
+struct Prereq {
+    met: bool,
+    reason: String,
+}
+
+fn prerequisite_met(project: &BoardProject, gate: GateId) -> Prereq {
+    match gate {
+        GateId::ToolchainReady => Prereq {
+            met: true,
+            reason: String::new(),
+        },
+        GateId::SchematicErc => toolchain_prereq(project),
+        GateId::SimulationTransient => {
+            let t = toolchain_prereq(project);
+            if !t.met {
+                return t;
+            }
+            if !spice_toolchain_ready(project) {
+                return Prereq {
+                    met: false,
+                    reason: "BetterSPICE (bspice) not found; set BSPICE_PATH for simulation".into(),
+                };
+            }
+            gate_must_pass(project, GateId::SchematicErc, "ERC must pass before simulation")
+        }
+        GateId::LayoutDrc => {
+            let t = toolchain_prereq(project);
+            if !t.met {
+                return t;
+            }
+            gate_must_pass(
+                project,
+                GateId::SimulationTransient,
+                "transient simulation gate must pass before layout sign-off",
+            )
+        }
+        GateId::FabricationBom => {
+            let t = toolchain_prereq(project);
+            if !t.met {
+                return t;
+            }
+            layout_ready_for_fab(project)
+        }
+    }
+}
+
+fn toolchain_prereq(project: &BoardProject) -> Prereq {
+    let snap = &project.toolchain;
+    if snap.kicad_cli.is_some() {
+        Prereq {
+            met: true,
+            reason: String::new(),
+        }
+    } else {
+        Prereq {
+            met: false,
+            reason: "KiCad CLI (kicad-cli) must be on PATH or set KICAD_CLI_PATH".into(),
+        }
+    }
+}
+
+pub fn spice_toolchain_ready(project: &BoardProject) -> bool {
+    project.toolchain.bspice.is_some()
+}
+
+fn layout_ready_for_fab(project: &BoardProject) -> Prereq {
+    match project.gate(GateId::LayoutDrc).status {
+        GateStatus::Pass | GateStatus::Skipped => Prereq {
+            met: true,
+            reason: String::new(),
+        },
+        _ => Prereq {
+            met: false,
+            reason: "DRC must pass (or be skipped for schematic-only) before fabrication export"
+                .into(),
+        },
+    }
+}
+
+fn gate_must_pass(project: &BoardProject, gate: GateId, msg: &str) -> Prereq {
+    match project.gate(gate).status {
+        GateStatus::Pass => Prereq {
+            met: true,
+            reason: String::new(),
+        },
+        _ => Prereq {
+            met: false,
+            reason: msg.to_string(),
+        },
+    }
+}
+
+pub fn apply_demo_toolchain_pass(project: &mut BoardProject) {
+    project.toolchain = ToolchainSnapshot {
+        kicad_cli: Some("demo-kicad-cli".into()),
+        bspice: Some("demo-bspice".into()),
+    };
+    project.set_gate(
+        GateId::ToolchainReady,
+        GateRecord {
+            status: GateStatus::Pass,
+            message: "demo toolchain".into(),
+            ran_at: Some(chrono::Utc::now()),
+            log_path: None,
+        },
+    );
+}
+
+pub fn apply_demo_erc_pass(project: &mut BoardProject) {
+    project.set_gate(
+        GateId::SchematicErc,
+        GateRecord {
+            status: GateStatus::Pass,
+            message: "demo ERC clean".into(),
+            ran_at: Some(chrono::Utc::now()),
+            log_path: None,
+        },
+    );
+}
+
+pub fn apply_demo_sim_import(project: &mut BoardProject) {
+    project.sim_import = Some(ImportReportSummary {
+        matched: 12,
+        approximated: 1,
+        skipped: 0,
+        blocking: false,
+    });
+    project.set_gate(
+        GateId::SimulationTransient,
+        GateRecord {
+            status: GateStatus::Pass,
+            message: "demo transient within limits".into(),
+            ran_at: Some(chrono::Utc::now()),
+            log_path: None,
+        },
+    );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::manifest::BoardProject;
+
+    fn empty_project() -> BoardProject {
+        BoardProject {
+            id: "p1".into(),
+            display_name: "test".into(),
+            root_path: "fixtures/demo".into(),
+            schematic_relpath: "divider.kicad_sch".into(),
+            board_pcb_relpath: None,
+            spice_bsc_relpath: None,
+            gerber_dir: None,
+            gates: std::collections::BTreeMap::new(),
+            sim_limits: Vec::new(),
+            sim_import: None,
+            toolchain: ToolchainSnapshot {
+                kicad_cli: None,
+                bspice: None,
+            },
+            is_demo: true,
+        }
+    }
+
+    #[test]
+    fn simulation_blocked_without_kicad() {
+        let p = empty_project();
+        let sim = evaluate_one(&p, GateId::SimulationTransient);
+        assert_eq!(sim.status, GateStatus::Blocked);
+    }
+
+    #[test]
+    fn simulation_blocked_without_bspice_when_kicad_ok() {
+        let mut p = empty_project();
+        p.toolchain.kicad_cli = Some("kicad".into());
+        apply_demo_erc_pass(&mut p);
+        let sim = evaluate_one(&p, GateId::SimulationTransient);
+        assert_eq!(sim.status, GateStatus::Blocked);
+    }
+
+    #[test]
+    fn simulation_blocked_without_erc() {
+        let mut p = empty_project();
+        apply_demo_toolchain_pass(&mut p);
+        let sim = evaluate_one(&p, GateId::SimulationTransient);
+        assert_eq!(sim.status, GateStatus::Blocked);
+    }
+
+    #[test]
+    fn fabrication_not_blocked_when_drc_skipped() {
+        let mut p = empty_project();
+        apply_demo_toolchain_pass(&mut p);
+        p.set_gate(
+            GateId::LayoutDrc,
+            GateRecord {
+                status: GateStatus::Skipped,
+                message: "schematic-only".into(),
+                ran_at: None,
+                log_path: None,
+            },
+        );
+        let fab = evaluate_one(&p, GateId::FabricationBom);
+        assert_ne!(fab.status, GateStatus::Blocked);
+    }
+
+    #[test]
+    fn layout_blocked_until_sim_passes() {
+        let mut p = empty_project();
+        apply_demo_toolchain_pass(&mut p);
+        apply_demo_erc_pass(&mut p);
+        let layout = evaluate_one(&p, GateId::LayoutDrc);
+        assert_eq!(layout.status, GateStatus::Blocked);
+    }
+
+    #[test]
+    fn full_demo_pipeline_passes() {
+        let mut p = empty_project();
+        apply_demo_toolchain_pass(&mut p);
+        apply_demo_erc_pass(&mut p);
+        apply_demo_sim_import(&mut p);
+        p.set_gate(
+            GateId::LayoutDrc,
+            GateRecord {
+                status: GateStatus::Pass,
+                message: "demo drc".into(),
+                ran_at: None,
+                log_path: None,
+            },
+        );
+        p.set_gate(
+            GateId::FabricationBom,
+            GateRecord {
+                status: GateStatus::Pass,
+                message: "demo bom".into(),
+                ran_at: None,
+                log_path: None,
+            },
+        );
+        for ev in evaluate_all(&p) {
+            assert_eq!(
+                ev.status,
+                GateStatus::Pass,
+                "gate {:?} failed: {}",
+                ev.gate,
+                ev.message
+            );
+        }
+    }
+
+    #[test]
+    fn import_blocking_would_fail_sim_gate_when_set() {
+        let mut p = empty_project();
+        apply_demo_toolchain_pass(&mut p);
+        apply_demo_erc_pass(&mut p);
+        p.sim_import = Some(ImportReportSummary {
+            matched: 0,
+            approximated: 0,
+            skipped: 5,
+            blocking: true,
+        });
+        p.set_gate(
+            GateId::SimulationTransient,
+            GateRecord {
+                status: GateStatus::Fail,
+                message: "import had blocking rows".into(),
+                ran_at: None,
+                log_path: None,
+            },
+        );
+        let sim = evaluate_one(&p, GateId::SimulationTransient);
+        assert_eq!(sim.status, GateStatus::Fail);
+    }
+}

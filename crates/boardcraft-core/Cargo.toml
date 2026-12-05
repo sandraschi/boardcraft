@@ -1,0 +1,18 @@
+[package]
+name = "boardcraft-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "BoardCraft L1: KiCad + SPICE gate orchestration"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+rusqlite.workspace = true
+chrono.workspace = true
+
+[lints]
+workspace = true
