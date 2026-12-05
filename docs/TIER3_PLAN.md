@@ -50,7 +50,7 @@ Normative layer map: [TIERED_PLAN.md](TIERED_PLAN.md) L4 Tier 3-5.
 - [x] **BetterSPICE tran animation** in Simulation workbench (`tran.json` scrub + play, limit bands).
 - [x] KiCad **GLB + STEP** export via `kicad-cli` and mesh preview (material colours from glTF).
 - [x] **Probe-linked highlight** on F.Cu / mesh (pulse + banner tied to Simulation scrub).
-- [ ] Net-aware probe placement on pads (parse copper, not centroid heuristics).
+- [x] Net-aware probe placement (pad net + footprint Reference vs `V(NET)` / `I(C1)`; centre fallback).
 
 Depends on running **Spice tran** on a project with bspice; use `demo-pcb-01` for layers and `demo-psu-01` after tran for waveforms.
 

@@ -19,6 +19,7 @@ pub fn render_board_viewport(
     explode: f32,
     yaw_deg: f32,
     probe: Option<&ProbeCursor>,
+    probe_local_mm: Option<[f32; 2]>,
     pulse: f32,
     step_path: Option<&std::path::Path>,
 ) -> egui::Response {
@@ -30,7 +31,15 @@ pub fn render_board_viewport(
                     ui.monospace(format!("STEP: {}", step.display()));
                 }
             }
-            return render_glb_mesh(ui, mesh, explode, yaw_deg, probe, pulse);
+            return render_glb_mesh(
+                ui,
+                mesh,
+                explode,
+                yaw_deg,
+                probe,
+                probe_local_mm,
+                pulse,
+            );
         }
     }
     ui.label("Exploded fab stack (colour layers); enable KiCad CLI for GLB + STEP export");
@@ -40,17 +49,20 @@ pub fn render_board_viewport(
         explode,
         yaw_deg,
         probe,
+        probe_local_mm,
         pulse,
         Some(F_CU_LAYER_INDEX),
     )
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn render_exploded_board(
     ui: &mut egui::Ui,
     model: &PcbStackModel,
     explode: f32,
     yaw_deg: f32,
     probe: Option<&ProbeCursor>,
+    probe_local_mm: Option<[f32; 2]>,
     pulse: f32,
     highlight_layer: Option<usize>,
 ) -> egui::Response {
@@ -72,11 +84,19 @@ pub fn render_exploded_board(
         let sin_y = yaw.sin();
         let gap = explode.max(0.0) * 8.0;
         let mut z_cursor = 0.0_f32;
-        let mut top_proj: Option<egui::Pos2> = None;
+        let z_fcu = {
+            let mut z = 0.0_f32;
+            for (idx, layer) in model.layers.iter().enumerate() {
+                if idx < F_CU_LAYER_INDEX {
+                    z += layer.thickness_mm + idx as f32 * gap;
+                }
+            }
+            z + F_CU_LAYER_INDEX as f32 * gap
+        };
         for (idx, layer) in model.layers.iter().enumerate() {
             let z = z_cursor + idx as f32 * gap;
             let hl = highlight_layer == Some(idx) && probe.is_some();
-            let top = draw_layer_slab(
+            let _top = draw_layer_slab(
                 &painter,
                 center,
                 model.width_mm,
@@ -91,13 +111,21 @@ pub fn render_exploded_board(
                 hl,
                 pulse,
             );
-            if idx == F_CU_LAYER_INDEX {
-                top_proj = Some(top);
-            }
             z_cursor += layer.thickness_mm;
         }
-        if let (Some(probe), Some(anchor)) = (probe, top_proj) {
-            draw_probe_highlight(&painter, rect, anchor, probe, pulse);
+        if let Some(probe) = probe {
+            let anchor = probe_local_mm.map(|local| {
+                project_board_point(local[0], local[1], z_fcu, center, scale, cos_y, sin_y)
+            });
+            let fallback = project_board_point(0.0, 0.0, z_fcu, center, scale, cos_y, sin_y);
+            draw_probe_highlight(
+                &painter,
+                rect,
+                anchor.unwrap_or(fallback),
+                probe,
+                pulse,
+                probe_local_mm.is_some(),
+            );
         }
     }
     response
@@ -109,6 +137,7 @@ pub fn render_glb_mesh(
     explode: f32,
     yaw_deg: f32,
     probe: Option<&ProbeCursor>,
+    probe_local_mm: Option<[f32; 2]>,
     pulse: f32,
 ) -> egui::Response {
     let (rect, response) = ui.allocate_exact_size(egui::vec2(520.0, 320.0), egui::Sense::drag());
@@ -159,16 +188,38 @@ pub fn render_glb_mesh(
         }
         if let Some(probe) = probe {
             let top_z = mesh.bounds_mm.max[2] * z_scale;
-            let xr = 0.0_f32 * cos_y - top_z * sin_y;
-            let zr = 0.0_f32 * sin_y + top_z * cos_y;
-            let anchor = egui::pos2(
-                center.x + xr * scale,
-                center.y + zr * scale * 0.35,
+            let local = probe_local_mm.unwrap_or([0.0, 0.0]);
+            let lx = local[0];
+            let ly = local[1];
+            let anchor = project_board_point(lx, ly, top_z, center, scale, cos_y, sin_y);
+            draw_probe_highlight(
+                &painter,
+                rect,
+                anchor,
+                probe,
+                pulse,
+                probe_local_mm.is_some(),
             );
-            draw_probe_highlight(&painter, rect, anchor, probe, pulse);
         }
     }
     response
+}
+
+fn project_board_point(
+    local_x: f32,
+    local_y: f32,
+    z_mm: f32,
+    center: egui::Pos2,
+    scale: f32,
+    cos_y: f32,
+    sin_y: f32,
+) -> egui::Pos2 {
+    let x = local_x * scale;
+    let y = local_y * scale;
+    let z = z_mm * scale * 0.35;
+    let xr = x * cos_y - z * sin_y;
+    let zr = x * sin_y + z * cos_y;
+    egui::pos2(center.x + xr, center.y - y + zr)
 }
 
 fn draw_probe_highlight(
@@ -177,6 +228,7 @@ fn draw_probe_highlight(
     anchor: egui::Pos2,
     probe: &ProbeCursor,
     pulse: f32,
+    on_net: bool,
 ) {
     let radius = 14.0 + pulse * 10.0;
     let ring = egui::Color32::from_rgba_unmultiplied(251, 191, 36, (120.0 + pulse * 120.0) as u8);
@@ -186,7 +238,11 @@ fn draw_probe_highlight(
         5.0,
         egui::Color32::from_rgb(254, 243, 199),
     );
-    let label = format!("{} = {:.4} {}", probe.probe, probe.value, probe.unit);
+    let suffix = if on_net { " @ pad" } else { " (board centre)" };
+    let label = format!(
+        "{} = {:.4} {}{}",
+        probe.probe, probe.value, probe.unit, suffix
+    );
     let banner = egui::Rect::from_min_size(
         egui::pos2(rect.left() + 8.0, rect.top() + 8.0),
         egui::vec2(rect.width() - 16.0, 22.0),

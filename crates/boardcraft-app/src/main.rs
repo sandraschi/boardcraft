@@ -8,8 +8,10 @@ mod sim_viz;
 use boardcraft_core::gates::evaluate_current;
 use boardcraft_core::{
     board_extents_from_pcb, default_db_path, default_tran_json_path, dispatch, load_board_mesh_glb,
-    load_tran_plot, paths::{pcb_path, resolve_project_root}, preview_paths, probe_cursor_at,
-    refresh_kicad_preview, stack_model_from_pcb, BoardMesh, BoardStore, Command, GateStatus,
+    load_tran_plot, pad_anchors_from_pcb_text, paths::{pcb_path, resolve_project_root},
+    board_frame_from_pcb_text, preview_paths, probe_cursor_at, probe_local_xy,
+    refresh_kicad_preview, stack_model_from_pcb, BoardFrame, BoardMesh, BoardStore, Command,
+    GateStatus, PadAnchor,
     HelpPanel, HelpTopic, PcbStackModel, ProbeCursor, TranPlot, APP_VERSION,
 };
 use board_viz::BoardViewMode;
@@ -115,6 +117,8 @@ struct BoardCraftApp {
     board_mesh: Option<BoardMesh>,
     board_view_mesh: bool,
     preview_step_path: Option<PathBuf>,
+    board_frame: Option<BoardFrame>,
+    pad_anchors: Vec<PadAnchor>,
     board_explode: f32,
     board_yaw_deg: f32,
     sim_scrub: f32,
@@ -157,6 +161,8 @@ impl BoardCraftApp {
             board_mesh: None,
             board_view_mesh: true,
             preview_step_path: None,
+            board_frame: None,
+            pad_anchors: Vec::new(),
             board_explode: 0.55,
             board_yaw_deg: 28.0,
             sim_scrub: 0.0,
@@ -219,6 +225,8 @@ impl BoardCraftApp {
             self.stack_model = None;
             self.board_mesh = None;
             self.preview_step_path = None;
+            self.board_frame = None;
+            self.pad_anchors.clear();
             return;
         };
         if self.viz_project_key.as_deref() == Some(pid.as_str()) {
@@ -231,9 +239,15 @@ impl BoardCraftApp {
         self.tran_plot = load_tran_plot(&tran_path).ok();
         self.board_mesh = None;
         self.preview_step_path = None;
+        self.board_frame = None;
+        self.pad_anchors.clear();
         if let Some(pcb_rel) = &project.board_pcb_relpath {
             let root = resolve_project_root(&project.root_path);
             let pcb = pcb_path(&root, pcb_rel);
+            if let Ok(text) = std::fs::read_to_string(&pcb) {
+                self.board_frame = board_frame_from_pcb_text(&text);
+                self.pad_anchors = pad_anchors_from_pcb_text(&text);
+            }
             self.stack_model = board_extents_from_pcb(&pcb)
                 .map(|e| stack_model_from_pcb(e.width_mm, e.height_mm, e.thickness_mm));
             if refresh_kicad_preview(&pcb, &pid).is_ok() {
@@ -500,6 +514,11 @@ impl BoardCraftApp {
                     BoardViewMode::ExplodedLayers
                 };
                 let probe = self.active_probe(&project.sim_limits);
+                let probe_local = probe.as_ref().and_then(|p| {
+                    self.board_frame.as_ref().and_then(|frame| {
+                        probe_local_xy(&p.probe, frame, &self.pad_anchors)
+                    })
+                });
                 let pulse = self.probe_pulse();
                 let step = self.preview_step_path.as_deref();
                 let response = board_viz::render_board_viewport(
@@ -510,6 +529,7 @@ impl BoardCraftApp {
                     self.board_explode,
                     self.board_yaw_deg,
                     probe.as_ref(),
+                    probe_local,
                     pulse,
                     step,
                 );
