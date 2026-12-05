@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Saschirob PDU dogfood: `fixtures/saschirob_pdu`, seed `saschirob-pdu-01`, sync script, `docs/SASCHIROB_DOGFOOD.md`.
+
 ## 0.2.0 - 2026-12-05
 
 - Tier 2 gate pipeline: spice tran + limits, DRC, gerber export

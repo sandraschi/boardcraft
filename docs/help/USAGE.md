@@ -7,6 +7,7 @@
 | `KICAD_CLI_PATH` | Full path to `kicad-cli` if not on PATH |
 | `BSPICE_PATH` | Full path to `bspice.exe` |
 | `BOARDCRAFT_REPO_ROOT` | Resolve relative fixture and seed paths |
+| `SASCHIROB_REPO_ROOT` | Optional canonical PDU path when `root_path` is `fleet:saschirob-pdu` |
 | `BOARDCRAFT_READ_ROOT` / `BOARDCRAFT_WRITE_ROOT` | MCP automation sandboxes (required for `mcp` subcommand) |
 
 ## Desktop app (Tier 2 shell)

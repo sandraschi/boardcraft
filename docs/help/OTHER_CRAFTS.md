@@ -23,6 +23,16 @@ Use kicad-mcp when an agent must **edit** schematics or boards over KiCad IPC. U
 
 Digital breadboard and logic learning; not a substitute for analog SPICE or KiCad fab.
 
+## rust-saschirob-mcp and RobotCraft (Saschirob PDU dogfood)
+
+Open A3-class **power and controller** electronics for the Saschirob humanoid:
+
+- Canonical KiCad: `rust-saschirob-mcp/electronics/saschirob-pdu/`
+- BoardCraft demo id: `saschirob-pdu-01` (fixture mirror + ERC gates)
+- Full write-up: [SASCHIROB_DOGFOOD.md](../SASCHIROB_DOGFOOD.md)
+
+RobotCraft stays mechanical (URDF, fabrication STL/DXF). Saschirob MCP stays bus firmware and demo oracles. No Rust dependency between repos.
+
 ## craft-launcher (planned Tier 3)
 
 BoardCraft will register beside other `*craft` apps in the fleet launcher with a shared Help and skills index.

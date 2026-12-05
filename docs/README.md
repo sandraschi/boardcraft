@@ -13,6 +13,7 @@ Multilevel stack aligned with `docs/TIERED_PLAN.md` layer map. Start here if you
 | **L2 Domain** | [ARCHITECTURE.md](ARCHITECTURE.md) | Core engineers | Crates, adapters, subprocess boundary |
 | **L2 Domain** | [TIERED_PLAN.md](TIERED_PLAN.md) | Implementers | Tier 0-6 execution checklist |
 | **L3 Integration** | [help/USAGE.md](help/USAGE.md) | DevOps, agents | Env vars, kicad-cli, bspice, MCP roots |
+| **L3 Dogfood** | [SASCHIROB_DOGFOOD.md](SASCHIROB_DOGFOOD.md) | Robotics | Saschirob PDU KiCad in two-repo layout |
 | **L5 Beta** | [STORYTOLD_BETA_TODO.md](STORYTOLD_BETA_TODO.md) | Release | Screenshots, installer, admission |
 | **L6 Risk** | [help/PITFALLS.md](help/PITFALLS.md) | Everyone | KiCad hybrid, licences, import honesty |
 
