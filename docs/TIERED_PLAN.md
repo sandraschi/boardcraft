@@ -124,23 +124,25 @@ LogicCraft (learn gates) -> BoardCraft (simulate analog, KiCad fab) -> MakerCraf
 - [x] HELP.md Tier 1; Settings toolchain panel (partial)
 - [x] 20+ domain tests (unit + kicad integration when installed)
 
-### Tier 2 - Beta candidate (2026-12-05 in progress)
+### Tier 2 - Beta candidate (shipped v0.2.0)
 
 - [x] Multilevel docs hub (`docs/README.md`, `docs/help/*`, Tier 2 `HELP.md`)
 - [x] Help Center in GUI (embedded `docs/help/` + `HELP.md`)
 - [x] `bspice tran` + `sim_limits` check (best-effort JSON)
 - [x] `kicad-cli pcb drc` + gerber export when `board_pcb_relpath` set
 - [x] 8-menu shell, sidebar workbenches, chat stub (no model)
-- [x] `tier2` CLI/MCP walkthrough; v0.2.0 crate version
-- [ ] Dark/Light/Bench screenshots for Storytold
-- [ ] NSIS installer via vendored `release.ps1`
-- [ ] 50+ tests; PCB fixture for live DRC/gerber proof
+- [x] `tier2` CLI/MCP walkthrough; GitHub release with NSIS installer
+- [x] 60+ tests; PCB fixture for live DRC/gerber proof
+- [ ] Dark/Light/Bench screenshots for Storytold (still mock assets)
 
-### Tier 3 - Fleet mesh
+### Tier 3 - Fleet mesh (v0.3.0 target)
 
-- kicad-mcp HTTP delegate for IPC edits
-- MCP resources: `skill://boardcraft/*` (workflow, buying-guide, vienna-makerspaces cross-link)
-- craft-launcher card + craft-ai-mcp registration
+See [TIER3_PLAN.md](TIER3_PLAN.md).
+
+- [x] `ImportKiCadProject` under automation read root (CLI, MCP, Insert dialog)
+- [ ] kicad-mcp HTTP delegate for IPC edits
+- [ ] MCP resources: `skill://boardcraft/*` (workflow, buying-guide, vienna-makerspaces cross-link)
+- [ ] craft-launcher card + craft-ai-mcp registration
 
 ### Tier 4 - Board viewport
 
