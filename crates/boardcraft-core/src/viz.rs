@@ -164,7 +164,11 @@ pub fn colorful_layer_stack(board_thickness_mm: f32) -> Vec<StackLayer> {
     ]
 }
 
-pub fn stack_model_from_pcb(width_mm: f32, height_mm: f32, board_thickness_mm: f32) -> PcbStackModel {
+pub fn stack_model_from_pcb(
+    width_mm: f32,
+    height_mm: f32,
+    board_thickness_mm: f32,
+) -> PcbStackModel {
     PcbStackModel {
         width_mm: width_mm.max(20.0),
         height_mm: height_mm.max(20.0),

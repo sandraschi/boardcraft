@@ -1,5 +1,5 @@
-use boardcraft_core::{limit_bands, probe_cursor_at, sample_tran_at, TranPlot};
 use boardcraft_core::manifest::SimLimit;
+use boardcraft_core::{limit_bands, probe_cursor_at, sample_tran_at, TranPlot};
 use eframe::egui;
 
 const PLOT_COLORS: [egui::Color32; 4] = [
@@ -130,12 +130,18 @@ fn draw_waveforms(
 
     for (si, series) in plot.series.iter().enumerate() {
         let color = PLOT_COLORS[si % PLOT_COLORS.len()];
-        let points = decimated_points(&plot.t, &series.values, t_min, t_max, ymin, ymax, inner, 220);
+        let points = decimated_points(
+            &plot.t,
+            &series.values,
+            t_min,
+            t_max,
+            ymin,
+            ymax,
+            inner,
+            220,
+        );
         if points.len() >= 2 {
-            painter.add(egui::Shape::line(
-                points,
-                egui::Stroke::new(1.5, color),
-            ));
+            painter.add(egui::Shape::line(points, egui::Stroke::new(1.5, color)));
         }
     }
 
@@ -149,7 +155,10 @@ fn draw_waveforms(
         egui::Stroke::new(2.0, egui::Color32::from_rgb(248, 113, 113)),
     );
     painter.line_segment(
-        [egui::pos2(inner.left(), inner.bottom()), egui::pos2(inner.right(), inner.bottom())],
+        [
+            egui::pos2(inner.left(), inner.bottom()),
+            egui::pos2(inner.right(), inner.bottom()),
+        ],
         egui::Stroke::new(1.0, egui::Color32::DARK_GRAY),
     );
 }

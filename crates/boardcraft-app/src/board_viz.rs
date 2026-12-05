@@ -31,15 +31,7 @@ pub fn render_board_viewport(
                     ui.monospace(format!("STEP: {}", step.display()));
                 }
             }
-            return render_glb_mesh(
-                ui,
-                mesh,
-                explode,
-                yaw_deg,
-                probe,
-                probe_local_mm,
-                pulse,
-            );
+            return render_glb_mesh(ui, mesh, explode, yaw_deg, probe, probe_local_mm, pulse);
         }
     }
     ui.label("Exploded fab stack (colour layers); enable KiCad CLI for GLB + STEP export");
@@ -77,8 +69,8 @@ pub fn render_exploded_board(
         let painter = ui.painter_at(rect);
         painter.rect_filled(rect, 4.0, egui::Color32::from_rgb(15, 23, 42));
         let center = rect.center();
-        let scale = (rect.width() * 0.42 / model.width_mm)
-            .min(rect.height() * 0.35 / model.height_mm);
+        let scale =
+            (rect.width() * 0.42 / model.width_mm).min(rect.height() * 0.35 / model.height_mm);
         let yaw = yaw_deg.to_radians();
         let cos_y = yaw.cos();
         let sin_y = yaw.sin();
@@ -166,7 +158,11 @@ pub fn render_glb_mesh(
         ranked.sort_by(|a, b| a.0.total_cmp(&b.0));
         for (_, i) in ranked {
             let tri = mesh.triangles[i];
-            let col = mesh.triangle_colors.get(i).copied().unwrap_or([200, 150, 60]);
+            let col = mesh
+                .triangle_colors
+                .get(i)
+                .copied()
+                .unwrap_or([200, 150, 60]);
             let pts: Vec<egui::Pos2> = tri
                 .iter()
                 .map(|v| {
@@ -233,11 +229,7 @@ fn draw_probe_highlight(
     let radius = 14.0 + pulse * 10.0;
     let ring = egui::Color32::from_rgba_unmultiplied(251, 191, 36, (120.0 + pulse * 120.0) as u8);
     painter.circle_stroke(anchor, radius, egui::Stroke::new(2.5, ring));
-    painter.circle_filled(
-        anchor,
-        5.0,
-        egui::Color32::from_rgb(254, 243, 199),
-    );
+    painter.circle_filled(anchor, 5.0, egui::Color32::from_rgb(254, 243, 199));
     let suffix = if on_net { " @ pad" } else { " (board centre)" };
     let label = format!(
         "{} = {:.4} {}{}",

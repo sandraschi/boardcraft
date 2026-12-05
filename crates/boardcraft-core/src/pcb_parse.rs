@@ -67,18 +67,12 @@ pub fn probe_local_xy(probe: &str, frame: &BoardFrame, anchors: &[PadAnchor]) ->
     for anchor in anchors {
         if let Some(ref net) = anchor.net {
             if net_matches(&token, net) {
-                return Some([
-                    anchor.x_mm - frame.center_x,
-                    anchor.y_mm - frame.center_y,
-                ]);
+                return Some([anchor.x_mm - frame.center_x, anchor.y_mm - frame.center_y]);
             }
         }
         if let Some(ref reference) = anchor.reference {
             if ref_matches(&token, reference) {
-                return Some([
-                    anchor.x_mm - frame.center_x,
-                    anchor.y_mm - frame.center_y,
-                ]);
+                return Some([anchor.x_mm - frame.center_x, anchor.y_mm - frame.center_y]);
             }
         }
     }
@@ -99,9 +93,7 @@ fn probe_token(probe: &str) -> String {
 }
 
 fn normalize_net_key(s: &str) -> String {
-    s.trim()
-        .to_ascii_lowercase()
-        .replace(['-', ' '], "_")
+    s.trim().to_ascii_lowercase().replace(['-', ' '], "_")
 }
 
 fn net_matches(token: &str, net: &str) -> bool {

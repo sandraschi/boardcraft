@@ -1,8 +1,8 @@
 use crate::adapters;
 use crate::adapters::spice::valid_stop;
-use crate::import_kicad;
 use crate::command_parse::{parse_gate, parse_gate_status};
 use crate::gates::{self, apply_demo_erc_pass, apply_demo_sim_import, apply_demo_toolchain_pass};
+use crate::import_kicad;
 use crate::manifest::{BoardProject, GateId, GateRecord, GateStatus, SimLimit};
 use crate::pipeline;
 use crate::store::{BoardStore, EMBEDDED_DEMO_SEEDS};
@@ -317,9 +317,8 @@ pub fn dispatch(store: &BoardStore, cmd: Command) -> Result<Value> {
             display_name,
             read_root,
         } => {
-            let read = import_kicad::resolve_read_root(
-                read_root.as_deref().map(std::path::Path::new),
-            )?;
+            let read =
+                import_kicad::resolve_read_root(read_root.as_deref().map(std::path::Path::new))?;
             let pro = std::path::Path::new(&kicad_pro_path);
             let project = import_kicad::build_project(&read, pro, &project_id, display_name)?;
             store.upsert_project(&project)?;

@@ -15,9 +15,9 @@ pub mod paths;
 pub mod pcb_parse;
 pub mod pcb_preview;
 pub mod pipeline;
-pub mod viz;
 pub mod staleness;
 pub mod store;
+pub mod viz;
 
 pub use command::{dispatch, seed_demo_gates, Command};
 pub use error::{BoardError, Result};
@@ -31,11 +31,11 @@ pub use pcb_preview::{
     board_extents_from_pcb, preview_paths, refresh_kicad_preview, BoardExtents, PcbPreviewPaths,
 };
 pub use pipeline::{refresh_toolchain, run_erc, run_spice_import, run_spice_validate};
+pub use store::BoardStore;
 pub use viz::{
-    colorful_layer_stack, default_tran_json_path, load_tran_plot, limit_bands, sample_tran_at,
+    colorful_layer_stack, default_tran_json_path, limit_bands, load_tran_plot, sample_tran_at,
     stack_model_from_pcb, PcbStackModel, Rgb8, StackLayer, TranPlot, TranSeries,
 };
-pub use store::BoardStore;
 
 use std::path::PathBuf;
 
