@@ -9,6 +9,9 @@
   `boardcraft_gate_history`.
 - Changed: validate and transient results are tied to the files the last import read.
 - Dependency: `sha2` 0.11.
+- Saschirob PDU rev 0.2: `power_arch` has its first real circuit, the battery voltage sense
+  divider. `saschirob-pdu-01` is the first demo that is PASS through simulation (layout and
+  fabrication are skipped: no PCB yet). Seeded limit: `V(VBAT_SENSE)` 2.25 V to 2.40 V.
 
 ## 0.2.1 - 2026-12-05
 

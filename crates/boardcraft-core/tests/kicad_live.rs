@@ -178,11 +178,12 @@ fn live_pcb_demo_drc_mirrors_the_report() -> TestResult {
 }
 
 #[test]
-fn live_saschirob_pdu_erc_completes() -> TestResult {
-    if !live("live_saschirob_pdu_erc_completes") {
+fn live_saschirob_pdu_is_green_through_simulation() -> TestResult {
+    if !live("live_saschirob_pdu_is_green_through_simulation") {
         return Ok(());
     }
     kicad::resolve_cli_path().ok_or("kicad-cli not found")?;
+    spice::resolve_cli_path().ok_or("bspice not found")?;
     let store = store_with_demos()?;
     let id = "saschirob-pdu-01";
     dispatch(
@@ -198,6 +199,65 @@ fn live_saschirob_pdu_erc_completes() -> TestResult {
         },
     )?;
     assert_eq!(erc.get("skipped").and_then(|s| s.as_bool()), Some(false));
-    assert!(erc.get("error_count").and_then(|n| n.as_u64()).is_some());
+    assert_eq!(erc.get("error_count").and_then(|n| n.as_u64()), Some(0));
+
+    // The whole walkthrough with the limits from the seed: V(VBAT_SENSE) 2.25 V .. 2.40 V.
+    let walk = dispatch(
+        &store,
+        Command::RunTier2Walkthrough {
+            project_id: id.to_string(),
+        },
+    )?;
+    let gates = walk
+        .get("gates")
+        .and_then(|g| g.as_array())
+        .ok_or("no gates in walkthrough")?;
+    let status = |name: &str| {
+        gates
+            .iter()
+            .find(|g| g.get("gate").and_then(|n| n.as_str()) == Some(name))
+            .and_then(|g| g.get("status"))
+            .and_then(|s| s.as_str())
+            .map(|s| s.to_string())
+    };
+    assert_eq!(status("toolchain_ready").as_deref(), Some("pass"), "{walk}");
+    assert_eq!(status("schematic_erc").as_deref(), Some("pass"), "{walk}");
+    assert_eq!(
+        status("simulation_transient").as_deref(),
+        Some("pass"),
+        "{walk}"
+    );
+    // No PCB yet: layout and fabrication are skipped, not passed.
+    assert_eq!(status("layout_drc").as_deref(), Some("skipped"), "{walk}");
+    assert_eq!(
+        status("fabrication_bom").as_deref(),
+        Some("skipped"),
+        "{walk}"
+    );
+
+    // A limit the divider cannot meet must fail the gate.
+    dispatch(
+        &store,
+        Command::SetSimLimits {
+            project_id: id.to_string(),
+            limits: vec![SimLimit {
+                probe: "V(VBAT_SENSE)".into(),
+                min: Some(2.4),
+                max: Some(2.5),
+                unit: "V".into(),
+            }],
+            stop: None,
+        },
+    )?;
+    dispatch(
+        &store,
+        Command::RunSpiceTran {
+            project_id: id.to_string(),
+        },
+    )?;
+    assert_eq!(
+        gate(&store, id, GateId::SimulationTransient)?,
+        GateStatus::Fail
+    );
     Ok(())
 }

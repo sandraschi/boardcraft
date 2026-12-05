@@ -7,7 +7,10 @@
   "spice_bsc_relpath": null,
   "gerber_dir": null,
   "gates": {},
-  "sim_limits": [],
+  "sim_limits": [
+    { "probe": "V(VBAT_SENSE)", "min": 2.25, "max": 2.4, "unit": "V" }
+  ],
+  "sim_stop": "10m",
   "sim_import": null,
   "toolchain": { "kicad_cli": null, "bspice": null },
   "is_demo": true
