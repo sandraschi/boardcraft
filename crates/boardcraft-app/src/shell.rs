@@ -70,6 +70,7 @@ pub struct MenuActions {
     pub licenses: bool,
     pub about: bool,
     pub command_palette: bool,
+    pub import_kicad: bool,
     pub theme: Option<ThemeChoice>,
     pub locale: Option<AppLocale>,
 }
@@ -111,7 +112,10 @@ pub fn menu_bar(ui: &mut egui::Ui, actions: &mut MenuActions) {
             }
         });
         ui.menu_button("Insert", |ui| {
-            ui.label("Import KiCad project (Tier 3)");
+            if ui.button("Import KiCad project…").clicked() {
+                actions.import_kicad = true;
+                ui.close();
+            }
         });
         ui.menu_button("Modify", |ui| {
             ui.label("Edit sim limits (Tier 2 partial)");

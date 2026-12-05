@@ -100,6 +100,15 @@ enum SubCmd {
         #[arg(long, help = "Transient stop time, e.g. 10m")]
         stop: Option<String>,
     },
+    /// Register a KiCad project from a .kicad_pro path under --automation-read-root
+    ImportKiCad {
+        #[arg(long)]
+        project_id: String,
+        #[arg(long, help = "Path to .kicad_pro or project directory")]
+        kicad_pro: PathBuf,
+        #[arg(long)]
+        display_name: Option<String>,
+    },
 }
 
 fn parse_limits(text: &str) -> Result<Vec<boardcraft_core::manifest::SimLimit>, String> {
@@ -108,6 +117,7 @@ fn parse_limits(text: &str) -> Result<Vec<boardcraft_core::manifest::SimLimit>, 
 
 struct Host {
     store: BoardStore,
+    read_root: PathBuf,
 }
 
 impl ToolHost for Host {
@@ -236,6 +246,19 @@ impl ToolHost for Host {
                 }),
             ),
             tool_schema(
+                "boardcraft_import_kicad",
+                "Register a KiCad project from a .kicad_pro path under the MCP automation read root",
+                json!({
+                    "type": "object",
+                    "properties": {
+                        "project_id": pid.clone(),
+                        "kicad_pro_path": { "type": "string", "description": "Absolute or read-root-relative path to .kicad_pro" },
+                        "display_name": { "type": "string" }
+                    },
+                    "required": ["project_id", "kicad_pro_path"]
+                }),
+            ),
+            tool_schema(
                 "boardcraft_set_sim_limits",
                 "Replace the transient limits of a project. Each limit names a signal as bspice prints it (e.g. V(OUT)) with min and/or max. An earlier simulation pass is reset.",
                 json!({
@@ -314,6 +337,21 @@ impl ToolHost for Host {
                     .and_then(Value::as_u64)
                     .map(|n| u32::try_from(n).unwrap_or(u32::MAX)),
             },
+            "boardcraft_import_kicad" => {
+                let path = args
+                    .get("kicad_pro_path")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| "kicad_pro_path required".to_string())?;
+                Command::ImportKiCadProject {
+                    project_id: project_id()?,
+                    kicad_pro_path: path.to_string(),
+                    display_name: args
+                        .get("display_name")
+                        .and_then(Value::as_str)
+                        .map(|s| s.to_string()),
+                    read_root: Some(self.read_root.display().to_string()),
+                }
+            }
             "boardcraft_set_sim_limits" => {
                 let limits = args
                     .get("limits")
@@ -365,7 +403,11 @@ fn main() {
                 eprintln!("mcp requires --automation-read-root and --automation-write-root");
                 std::process::exit(2);
             }
-            let mut host = Host { store };
+            let Some(read_root) = cli.automation_read_root else {
+                eprintln!("mcp requires --automation-read-root and --automation-write-root");
+                std::process::exit(2);
+            };
+            let mut host = Host { store, read_root };
             if let Err(e) = run_mcp_stdio(&mut host) {
                 eprintln!("{e}");
                 std::process::exit(1);
@@ -431,6 +473,26 @@ fn main() {
                 reason,
             },
         )),
+        SubCmd::ImportKiCad {
+            project_id,
+            kicad_pro,
+            display_name,
+        } => {
+            let read_root = cli
+                .automation_read_root
+                .as_ref()
+                .map(|p| p.display().to_string())
+                .or_else(|| std::env::var("BOARDCRAFT_REPO_ROOT").ok());
+            print_json(dispatch(
+                &store,
+                Command::ImportKiCadProject {
+                    project_id,
+                    kicad_pro_path: kicad_pro.display().to_string(),
+                    display_name,
+                    read_root,
+                },
+            ))
+        }
         SubCmd::SetSimLimits {
             project_id,
             limits,

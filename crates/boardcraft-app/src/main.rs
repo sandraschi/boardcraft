@@ -97,6 +97,9 @@ struct BoardCraftApp {
     licenses_open: bool,
     shortcuts_open: bool,
     command_palette_open: bool,
+    import_open: bool,
+    import_project_id: String,
+    import_kicad_pro: String,
     locale: AppLocale,
     chat_input: String,
     chat_log: String,
@@ -114,7 +117,7 @@ impl BoardCraftApp {
             store,
             selected_project,
             gate_text: String::new(),
-            status_line: format!("BoardCraft v{APP_VERSION} (Tier 2)"),
+            status_line: format!("BoardCraft v{APP_VERSION} (Tier 3)"),
             toolchain_text: String::new(),
             last_action: String::new(),
             workbench: Workbench::Gates,
@@ -125,6 +128,9 @@ impl BoardCraftApp {
             licenses_open: false,
             shortcuts_open: false,
             command_palette_open: false,
+            import_open: false,
+            import_project_id: String::new(),
+            import_kicad_pro: String::new(),
             locale: AppLocale::English,
             chat_input: String::new(),
             chat_log: "Assistant: select a model in Tier 3; chat sends are disabled until then.\n"
@@ -242,6 +248,9 @@ impl BoardCraftApp {
         }
         if actions.command_palette {
             self.command_palette_open = true;
+        }
+        if actions.import_kicad {
+            self.import_open = true;
         }
         if let Some(loc) = actions.locale {
             self.locale = loc;
@@ -437,6 +446,42 @@ impl BoardCraftApp {
             }
         });
     }
+
+    fn render_import_dialog(&mut self, ctx: &egui::Context) {
+        if !self.import_open {
+            return;
+        }
+        let mut register = false;
+        egui::Window::new("Import KiCad project")
+            .open(&mut self.import_open)
+            .collapsible(false)
+            .show(ctx, |ui| {
+                ui.label("Path to .kicad_pro (must sit under BOARDCRAFT_REPO_ROOT or automation read root):");
+                ui.text_edit_singleline(&mut self.import_kicad_pro);
+                ui.label("Project id (lowercase, e.g. my-psu-01):");
+                ui.text_edit_singleline(&mut self.import_project_id);
+                if ui.button("Register").clicked() {
+                    register = true;
+                }
+            });
+        if register {
+            let read_root = std::env::var("BOARDCRAFT_REPO_ROOT").ok();
+            let project_id = self.import_project_id.trim().to_string();
+            let kicad_pro_path = self.import_kicad_pro.trim().to_string();
+            self.run_cmd(Command::ImportKiCadProject {
+                project_id: project_id.clone(),
+                kicad_pro_path,
+                display_name: None,
+                read_root,
+            });
+            if let Ok(list) = self.store.list_projects() {
+                if list.iter().any(|p| p.id == project_id) {
+                    self.selected_project = Some(project_id);
+                }
+            }
+            self.import_open = false;
+        }
+    }
 }
 
 impl eframe::App for BoardCraftApp {
@@ -486,6 +531,7 @@ impl eframe::App for BoardCraftApp {
         help_ui::render_licenses(ui.ctx(), &mut self.licenses_open);
         help_ui::render_shortcuts(ui.ctx(), &mut self.shortcuts_open);
         help_ui::render_command_palette(ui.ctx(), &mut self.command_palette_open);
+        self.render_import_dialog(ui.ctx());
     }
 }
 
