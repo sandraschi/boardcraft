@@ -48,8 +48,9 @@ Normative layer map: [TIERED_PLAN.md](TIERED_PLAN.md) L4 Tier 3-5.
 
 - [x] **Exploded colourful layer stack** in Board workbench (isometric slabs, explode + yaw; sizes from `.kicad_pcb` Edge.Cuts).
 - [x] **BetterSPICE tran animation** in Simulation workbench (`tran.json` scrub + play, limit bands).
-- [ ] KiCad **STEP / 3D mesh** import (real copper artwork, not stylized slabs).
-- [ ] Link board highlight to active probe from the waveform cursor.
+- [x] KiCad **GLB + STEP** export via `kicad-cli` and mesh preview (material colours from glTF).
+- [x] **Probe-linked highlight** on F.Cu / mesh (pulse + banner tied to Simulation scrub).
+- [ ] Net-aware probe placement on pads (parse copper, not centroid heuristics).
 
 Depends on running **Spice tran** on a project with bspice; use `demo-pcb-01` for layers and `demo-psu-01` after tran for waveforms.
 
