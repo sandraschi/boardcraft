@@ -1,0 +1,12 @@
+/target/
+**/target/
+dist/
+*.exe
+*.pdb
+*.db
+*.sqlite
+*.sqlite3
+.env
+*.bak
+*.bak.*
+.DS_Store
