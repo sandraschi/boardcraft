@@ -7,6 +7,7 @@ use std::sync::Mutex;
 pub const EMBEDDED_DEMO_SEEDS: &[&str] = &[
     include_str!("../../../seed/demo_project.json"),
     include_str!("../../../seed/demo_pcb_project.json"),
+    include_str!("../../../seed/saschirob_pdu_project.json"),
 ];
 
 pub struct BoardStore {

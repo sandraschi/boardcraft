@@ -30,7 +30,31 @@ fn list_projects_includes_demos() {
         return;
     };
     let n = v.get("projects").and_then(|p| p.as_array()).map(|a| a.len());
-    assert!(n.unwrap_or(0) >= 2);
+    assert!(n.unwrap_or(0) >= 3);
+}
+
+#[test]
+fn get_saschirob_pdu_demo() {
+    let Some(store) = mem_store_with_demos() else {
+        return;
+    };
+    let Some(v) = dispatch(
+        &store,
+        Command::GetProject {
+            project_id: "saschirob-pdu-01".into(),
+        },
+    )
+    .ok() else {
+        return;
+    };
+    assert_eq!(
+        v.get("root_path").and_then(|s| s.as_str()),
+        Some("fixtures/saschirob_pdu")
+    );
+    assert_eq!(
+        v.get("schematic_relpath").and_then(|s| s.as_str()),
+        Some("saschirob-pdu.kicad_sch")
+    );
 }
 
 #[test]
