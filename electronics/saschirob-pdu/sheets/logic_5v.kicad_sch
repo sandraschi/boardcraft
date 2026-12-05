@@ -1,0 +1,19 @@
+(kicad_sch
+	(version 20250114)
+	(generator "boardcraft-saschirob-dogfood")
+	(uuid "b0c0a3d0-0001-4000-8000-000000000104")
+	(paper "A4")
+	(title_block
+		(title "PDU logic_5v")
+		(date "2026-12-05")
+		(rev "0.1")
+		(comment 1 "5.1V: MCU, USB hub, LiDAR, IMU, head visor loads")
+		(comment 2 "Pi-class companion on separate 19V feed (see power_arch)")
+	)
+	(sheet_instances
+		(path "/logic_5v/"
+			(page "5")
+		)
+	)
+	(embedded_fonts no)
+)
