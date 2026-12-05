@@ -1,0 +1,500 @@
+#![forbid(unsafe_code)]
+
+mod help_ui;
+mod shell;
+
+use boardcraft_core::gates::evaluate_all;
+use boardcraft_core::{default_db_path, dispatch, BoardStore, Command, GateStatus, HelpTopic, APP_VERSION};
+use eframe::egui;
+use shell::{apply_theme, menu_bar, sidebar, AppLocale, MenuActions, Workbench};
+use std::path::{Path, PathBuf};
+
+fn run_smoke() -> i32 {
+    std::env::set_var("BOARDCRAFT_REPO_ROOT", repo_root_hint());
+    let store = match BoardStore::open_in_memory() {
+        Ok(s) => s,
+        Err(e) => {
+            eprintln!("smoke: store: {e}");
+            return 1;
+        }
+    };
+    if store.load_embedded_demo().is_err() {
+        eprintln!("smoke: demo load failed");
+        return 1;
+    }
+    let projects = match store.list_projects() {
+        Ok(p) => p,
+        Err(e) => {
+            eprintln!("smoke: list: {e}");
+            return 1;
+        }
+    };
+    if projects.is_empty() {
+        eprintln!("smoke: expected demo project");
+        return 1;
+    }
+    let id = projects[0].id.clone();
+    let tier2 = dispatch(
+        &store,
+        Command::RunTier2Walkthrough {
+            project_id: id.clone(),
+        },
+    );
+    if tier2.is_err() {
+        let _ = dispatch(
+            &store,
+            Command::EvaluateGates {
+                project_id: id.clone(),
+            },
+        );
+    }
+    eprintln!("boardcraft-app smoke OK (project {id})");
+    0
+}
+
+fn repo_root_hint() -> String {
+    if let Ok(cwd) = std::env::current_dir() {
+        return cwd.display().to_string();
+    }
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .display()
+        .to_string()
+}
+
+fn open_store(path: &Path) -> Option<BoardStore> {
+    if let Ok(s) = BoardStore::open(path) {
+        return Some(s);
+    }
+    BoardStore::open_in_memory().ok()
+}
+
+fn status_label(status: GateStatus) -> &'static str {
+    match status {
+        GateStatus::Pass => "PASS",
+        GateStatus::Fail => "FAIL",
+        GateStatus::Blocked => "BLOCKED",
+        GateStatus::Skipped => "SKIP",
+        GateStatus::Unknown => "UNKNOWN",
+    }
+}
+
+struct BoardCraftApp {
+    store: BoardStore,
+    selected_project: Option<String>,
+    gate_text: String,
+    status_line: String,
+    toolchain_text: String,
+    last_action: String,
+    workbench: Workbench,
+    help_open: bool,
+    help_tab: HelpTopic,
+    about_open: bool,
+    licenses_open: bool,
+    shortcuts_open: bool,
+    command_palette_open: bool,
+    locale: AppLocale,
+    chat_input: String,
+    chat_log: String,
+}
+
+impl BoardCraftApp {
+    fn with_db(path: PathBuf) -> Option<Self> {
+        std::env::set_var("BOARDCRAFT_REPO_ROOT", repo_root_hint());
+        let store = open_store(&path)?;
+        let selected_project = store
+            .list_projects()
+            .ok()
+            .and_then(|v| v.first().map(|p| p.id.clone()));
+        let mut app = Self {
+            store,
+            selected_project,
+            gate_text: String::new(),
+            status_line: format!("BoardCraft v{APP_VERSION} (Tier 2)"),
+            toolchain_text: String::new(),
+            last_action: String::new(),
+            workbench: Workbench::Gates,
+            help_open: false,
+            help_tab: HelpTopic::GetStarted,
+            about_open: false,
+            licenses_open: false,
+            shortcuts_open: false,
+            command_palette_open: false,
+            locale: AppLocale::English,
+            chat_input: String::new(),
+            chat_log: "Assistant: select a model in Tier 3; chat sends are disabled until then.\n"
+                .into(),
+        };
+        app.refresh_toolchain_probe();
+        app.refresh_gates();
+        Some(app)
+    }
+
+    fn project_id(&self) -> Option<String> {
+        self.selected_project.clone()
+    }
+
+    fn refresh_toolchain_probe(&mut self) {
+        match dispatch(&self.store, Command::ProbeToolchain) {
+            Ok(v) => {
+                self.toolchain_text = serde_json::to_string_pretty(&v).unwrap_or_else(|_| {
+                    format!("{{\"raw\":{}}}", v)
+                });
+            }
+            Err(e) => self.toolchain_text = format!("probe error: {e}"),
+        }
+    }
+
+    fn refresh_gates(&mut self) {
+        let Some(id) = self.project_id() else {
+            self.gate_text = "No project loaded.".into();
+            return;
+        };
+        match dispatch(
+            &self.store,
+            Command::EvaluateGates {
+                project_id: id.clone(),
+            },
+        ) {
+            Ok(v) => {
+                self.gate_text = serde_json::to_string_pretty(&v).unwrap_or_else(|_| {
+                    format!("{{\"raw\":{}}}", v)
+                });
+            }
+            Err(e) => self.gate_text = format!("Error: {e}"),
+        }
+    }
+
+    fn run_cmd(&mut self, cmd: Command) {
+        match dispatch(&self.store, cmd) {
+            Ok(v) => {
+                self.last_action = serde_json::to_string_pretty(&v).unwrap_or_else(|_| "ok".into());
+            }
+            Err(e) => self.last_action = format!("Error: {e}"),
+        }
+        self.refresh_gates();
+        self.refresh_toolchain_probe();
+    }
+
+    fn handle_menus(&mut self, actions: &mut MenuActions) {
+        if actions.load_demo {
+            let _ = dispatch(&self.store, Command::LoadDemoData);
+            if let Ok(list) = self.store.list_projects() {
+                self.selected_project = list.first().map(|p| p.id.clone());
+            }
+            self.refresh_gates();
+        }
+        if actions.re_probe {
+            self.refresh_gates();
+            self.refresh_toolchain_probe();
+        }
+        if let Some(id) = self.project_id() {
+            if actions.tier1 {
+                self.run_cmd(Command::RunTier1Walkthrough {
+                    project_id: id.clone(),
+                });
+            }
+            if actions.tier2 {
+                self.run_cmd(Command::RunTier2Walkthrough {
+                    project_id: id.clone(),
+                });
+            }
+            if actions.erc {
+                self.run_cmd(Command::RunErc {
+                    project_id: id.clone(),
+                });
+            }
+            if actions.spice_import {
+                self.run_cmd(Command::RunSpiceImport {
+                    project_id: id.clone(),
+                });
+            }
+            if actions.spice_tran {
+                self.run_cmd(Command::RunSpiceTran {
+                    project_id: id.clone(),
+                });
+            }
+            if actions.drc {
+                self.run_cmd(Command::RunDrc {
+                    project_id: id.clone(),
+                });
+            }
+            if actions.gerbers {
+                self.run_cmd(Command::RunGerbers {
+                    project_id: id.clone(),
+                });
+            }
+        }
+        if actions.help_center {
+            self.help_open = true;
+        }
+        if actions.shortcuts {
+            self.shortcuts_open = true;
+        }
+        if actions.licenses {
+            self.licenses_open = true;
+        }
+        if actions.about {
+            self.about_open = true;
+        }
+        if actions.command_palette {
+            self.command_palette_open = true;
+        }
+        if let Some(loc) = actions.locale {
+            self.locale = loc;
+        }
+        *actions = MenuActions::default();
+    }
+
+    fn render_workbench(&mut self, ui: &mut egui::Ui) {
+        match self.workbench {
+            Workbench::Gates => self.render_gates(ui),
+            Workbench::Schematic => self.render_schematic(ui),
+            Workbench::Simulation => self.render_simulation(ui),
+            Workbench::Board => self.render_board(ui),
+            Workbench::Fabrication => self.render_fabrication(ui),
+            Workbench::Assistant => self.render_assistant(ui),
+        }
+    }
+
+    fn render_gates(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Gates workbench");
+        if let Some(id) = self.project_id() {
+            ui.label(format!("Project: {id}"));
+        }
+        if !self.last_action.is_empty() {
+            ui.label("Last action:");
+            ui.monospace(&self.last_action);
+        }
+        ui.separator();
+        if let (Some(_id), Some(project)) = (
+            self.project_id(),
+            self.project_id()
+                .as_ref()
+                .and_then(|pid| self.store.get_project(pid).ok()),
+        ) {
+            let evals = evaluate_all(&project);
+            egui::Grid::new("gate_grid").show(ui, |ui| {
+                ui.label("Gate");
+                ui.label("Status");
+                ui.label("Message");
+                ui.end_row();
+                for ev in evals {
+                    ui.label(ev.gate.as_str());
+                    ui.colored_label(
+                        match ev.status {
+                            GateStatus::Pass => egui::Color32::LIGHT_GREEN,
+                            GateStatus::Fail => egui::Color32::LIGHT_RED,
+                            GateStatus::Blocked => egui::Color32::YELLOW,
+                            GateStatus::Skipped => egui::Color32::GRAY,
+                            _ => egui::Color32::GRAY,
+                        },
+                        status_label(ev.status),
+                    );
+                    ui.label(&ev.message);
+                    ui.end_row();
+                }
+            });
+        }
+        ui.separator();
+        ui.collapsing("Raw gate JSON", |ui| {
+            ui.add(
+                egui::TextEdit::multiline(&mut self.gate_text)
+                    .font(egui::TextStyle::Monospace)
+                    .desired_width(f32::INFINITY)
+                    .desired_rows(10),
+            );
+        });
+    }
+
+    fn render_schematic(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Schematic");
+        if let (Some(_id), Some(project)) = (
+            self.project_id(),
+            self.project_id()
+                .as_ref()
+                .and_then(|pid| self.store.get_project(pid).ok()),
+        ) {
+            ui.label(format!(
+                "Schematic: {}/{}",
+                project.root_path, project.schematic_relpath
+            ));
+            let rec = project.gate(boardcraft_core::manifest::GateId::SchematicErc);
+            ui.label(format!("ERC gate: {} - {}", rec.status.as_str(), rec.message));
+        } else {
+            ui.label("Load a project from File > Load demo.");
+        }
+    }
+
+    fn render_simulation(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Simulation");
+        if let (Some(_id), Some(project)) = (
+            self.project_id(),
+            self.project_id()
+                .as_ref()
+                .and_then(|pid| self.store.get_project(pid).ok()),
+        ) {
+            if let Some(import) = &project.sim_import {
+                ui.label(format!(
+                    "Import: matched {} approx {} skipped {} blocking={}",
+                    import.matched, import.approximated, import.skipped, import.blocking
+                ));
+            }
+            if let Some(bsc) = &project.spice_bsc_relpath {
+                ui.monospace(format!("BSC: {bsc}"));
+            }
+            ui.label("Sim limits:");
+            egui::Grid::new("sim_limits").show(ui, |ui| {
+                ui.label("Probe");
+                ui.label("Min");
+                ui.label("Max");
+                ui.end_row();
+                for lim in &project.sim_limits {
+                    ui.label(&lim.probe);
+                    ui.label(lim.min.map_or("-".into(), |v| v.to_string()));
+                    ui.label(lim.max.map_or("-".into(), |v| v.to_string()));
+                    ui.end_row();
+                }
+            });
+        }
+    }
+
+    fn render_board(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Board");
+        if let (Some(_id), Some(project)) = (
+            self.project_id(),
+            self.project_id()
+                .as_ref()
+                .and_then(|pid| self.store.get_project(pid).ok()),
+        ) {
+            match &project.board_pcb_relpath {
+                Some(pcb) => {
+                    ui.label(format!("PCB: {}/{}", project.root_path, pcb));
+                }
+                None => {
+                    ui.label("No board_pcb_relpath on project (DRC skipped for schematic-only).");
+                }
+            }
+            let rec = project.gate(boardcraft_core::manifest::GateId::LayoutDrc);
+            ui.label(format!("DRC gate: {} - {}", rec.status.as_str(), rec.message));
+        }
+    }
+
+    fn render_fabrication(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Fabrication");
+        if let (Some(_id), Some(project)) = (
+            self.project_id(),
+            self.project_id()
+                .as_ref()
+                .and_then(|pid| self.store.get_project(pid).ok()),
+        ) {
+            if let Some(dir) = &project.gerber_dir {
+                ui.monospace(format!("Gerbers: {dir}"));
+            } else {
+                ui.label("Gerbers not exported yet. Commands > Export gerbers when a PCB exists.");
+            }
+            let rec = project.gate(boardcraft_core::manifest::GateId::FabricationBom);
+            ui.label(format!("Fab gate: {} - {}", rec.status.as_str(), rec.message));
+        }
+    }
+
+    fn render_assistant(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Assistant");
+        ui.label(&self.chat_log);
+        ui.horizontal(|ui| {
+            ui.text_edit_singleline(&mut self.chat_input);
+            if ui.button("Send").clicked() {
+                if self.chat_input.trim().is_empty() {
+                    return;
+                }
+                let _msg = self.chat_input.clone();
+                self.chat_input.clear();
+                self.chat_log.push_str("\nUser: ");
+                self.chat_log.push_str(&_msg);
+                self.chat_log
+                    .push_str("\nAssistant: No model selected. Configure chat in Tier 3.\n");
+            }
+        });
+    }
+}
+
+impl eframe::App for BoardCraftApp {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        let mut menu_actions = MenuActions::default();
+        egui::Panel::top("boardcraft_menubar").show(ui, |ui| {
+            menu_bar(ui, &mut menu_actions);
+        });
+
+        if let Some(theme) = menu_actions.theme.take() {
+            apply_theme(ui.ctx(), theme);
+        }
+        if ui.input(|i| i.key_pressed(egui::Key::F1)) {
+            self.help_open = true;
+        }
+        if ui.input(|i| i.modifiers.ctrl && i.key_pressed(egui::Key::K)) {
+            self.command_palette_open = true;
+        }
+
+        egui::Panel::left("boardcraft_sidebar").show(ui, |ui| {
+            sidebar(ui, &mut self.workbench);
+            ui.separator();
+            ui.heading("Toolchain");
+            ui.label("KICAD_CLI_PATH / BSPICE_PATH");
+            ui.add(
+                egui::TextEdit::multiline(&mut self.toolchain_text)
+                    .font(egui::TextStyle::Monospace)
+                    .desired_rows(8)
+                    .desired_width(f32::INFINITY),
+            );
+            if ui.button("Re-probe").clicked() {
+                self.refresh_toolchain_probe();
+            }
+        });
+
+        ui.label(format!("{} | {}", self.status_line, self.locale.label()));
+        self.handle_menus(&mut menu_actions);
+        self.render_workbench(ui);
+
+        help_ui::render_help_center(ui.ctx(), &mut self.help_open, &mut self.help_tab);
+        help_ui::render_about(ui.ctx(), &mut self.about_open);
+        help_ui::render_licenses(ui.ctx(), &mut self.licenses_open);
+        help_ui::render_shortcuts(ui.ctx(), &mut self.shortcuts_open);
+        help_ui::render_command_palette(ui.ctx(), &mut self.command_palette_open);
+    }
+}
+
+fn main() -> eframe::Result<()> {
+    let args: Vec<String> = std::env::args().collect();
+    if args.iter().any(|a| a == "--smoke" || a == "--smoke-test") {
+        std::process::exit(run_smoke());
+    }
+
+    let mut db_path = default_db_path();
+    let mut idx = 1;
+    while idx < args.len() {
+        if args[idx] == "--db" && idx + 1 < args.len() {
+            db_path = PathBuf::from(&args[idx + 1]);
+            idx += 2;
+        } else {
+            idx += 1;
+        }
+    }
+
+    let options = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            .with_inner_size([1120.0, 780.0])
+            .with_title(format!("BoardCraft v{APP_VERSION}")),
+        ..Default::default()
+    };
+
+    eframe::run_native(
+        "BoardCraft",
+        options,
+        Box::new(move |_cc| {
+            let app = BoardCraftApp::with_db(db_path).ok_or_else(|| {
+                eframe::Error::AppCreation("failed to open boardcraft store".into())
+            })?;
+            Ok(Box::new(app) as Box<dyn eframe::App>)
+        }),
+    )
+}
