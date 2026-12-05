@@ -44,15 +44,14 @@ Normative layer map: [TIERED_PLAN.md](TIERED_PLAN.md) L4 Tier 3-5.
 - [ ] Replace mock `assets/*.jpg` with captured Gates / Simulation / Settings shots
 - [ ] One demo that goes **green** end to end for reviewer video
 
-## Later - Board viewport (Tier 4+, Sandra vision)
+## Board viewport (Tier 4, in progress)
 
-After a PCB is fully designed and simulation gates are green:
+- [x] **Exploded colourful layer stack** in Board workbench (isometric slabs, explode + yaw; sizes from `.kicad_pcb` Edge.Cuts).
+- [x] **BetterSPICE tran animation** in Simulation workbench (`tran.json` scrub + play, limit bands).
+- [ ] KiCad **STEP / 3D mesh** import (real copper artwork, not stylized slabs).
+- [ ] Link board highlight to active probe from the waveform cursor.
 
-- **3D board view** in the Board workbench: STEP or KiCad 3D export, per-layer **exploded** stack with distinct colors (copper, mask, silk, substrate).
-- **BetterSPICE animation**: tie `bspice tran` JSON to a time slider or looped waveform overlay (probe colors matching limit bands on the schematic or a mini scope pane).
-- Depends on Phase B green PDU (or another in-house fixture), not KiCad GPL demo boards.
-
-Track in [TIERED_PLAN.md](TIERED_PLAN.md) Tier 4 when scheduling; no code until import + one green project exist.
+Depends on running **Spice tran** on a project with bspice; use `demo-pcb-01` for layers and `demo-psu-01` after tran for waveforms.
 
 ## Verify each phase
 
