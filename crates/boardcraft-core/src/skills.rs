@@ -28,8 +28,7 @@ mod tests {
 
     #[test]
     fn operator_skill_non_empty() {
-        assert!(skill_by_name("boardcraft-operator").is_some_and(|s| {
-            s.skill_md.contains("boardcraft_run_tier2")
-        }));
+        assert!(skill_by_name("boardcraft-operator")
+            .is_some_and(|s| { s.skill_md.contains("boardcraft_run_tier2") }));
     }
 }
