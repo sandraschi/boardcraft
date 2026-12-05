@@ -7,6 +7,7 @@ mod command_parse;
 pub mod error;
 pub mod gates;
 pub mod help;
+pub mod import_kicad;
 pub mod limits;
 pub mod manifest;
 pub mod paths;

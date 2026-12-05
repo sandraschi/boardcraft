@@ -1,5 +1,6 @@
 use crate::adapters;
 use crate::adapters::spice::valid_stop;
+use crate::import_kicad;
 use crate::command_parse::{parse_gate, parse_gate_status};
 use crate::gates::{self, apply_demo_erc_pass, apply_demo_sim_import, apply_demo_toolchain_pass};
 use crate::manifest::{BoardProject, GateId, GateRecord, GateStatus, SimLimit};
@@ -78,6 +79,15 @@ pub enum Command {
         #[serde(default)]
         stop: Option<String>,
     },
+    /// Register a KiCad project directory from a `.kicad_pro` path under the automation read root.
+    ImportKiCadProject {
+        project_id: String,
+        kicad_pro_path: String,
+        #[serde(default)]
+        display_name: Option<String>,
+        #[serde(default)]
+        read_root: Option<String>,
+    },
 }
 
 /// Shortest reason accepted for a waiver.
@@ -95,7 +105,8 @@ pub fn dispatch(store: &BoardStore, cmd: Command) -> Result<Value> {
                 "app": "boardcraft",
                 "version": env!("CARGO_PKG_VERSION"),
                 "project_count": projects.len(),
-                "tier": "2",
+                "tier": "3",
+                "tier_focus": "open project + fleet mesh (kicad-mcp delegate, skills)",
             }))
         }
         Command::ListProjects => {
@@ -300,6 +311,27 @@ pub fn dispatch(store: &BoardStore, cmd: Command) -> Result<Value> {
                 "stop": p.sim_stop,
             }))
         }
+        Command::ImportKiCadProject {
+            project_id,
+            kicad_pro_path,
+            display_name,
+            read_root,
+        } => {
+            let read = import_kicad::resolve_read_root(
+                read_root.as_deref().map(std::path::Path::new),
+            )?;
+            let pro = std::path::Path::new(&kicad_pro_path);
+            let project = import_kicad::build_project(&read, pro, &project_id, display_name)?;
+            store.upsert_project(&project)?;
+            Ok(json!({
+                "ok": true,
+                "project_id": project.id,
+                "display_name": project.display_name,
+                "root_path": project.root_path,
+                "schematic_relpath": project.schematic_relpath,
+                "board_pcb_relpath": project.board_pcb_relpath,
+            }))
+        }
     }
 }
 
@@ -323,7 +355,7 @@ mod tests {
         if let Ok(store) = store {
             let v = dispatch(&store, Command::Status);
             if let Ok(v) = v {
-                assert_eq!(v.get("tier").and_then(|t| t.as_str()), Some("2"));
+                assert_eq!(v.get("tier").and_then(|t| t.as_str()), Some("3"));
             }
         }
     }

@@ -11,14 +11,14 @@ fn mem_store_with_demos() -> Option<BoardStore> {
 }
 
 #[test]
-fn status_tier_two() {
+fn status_tier_three() {
     let Some(store) = BoardStore::open_in_memory().ok() else {
         return;
     };
     let Some(v) = dispatch(&store, Command::Status).ok() else {
         return;
     };
-    assert_eq!(v.get("tier").and_then(|t| t.as_str()), Some("2"));
+    assert_eq!(v.get("tier").and_then(|t| t.as_str()), Some("3"));
 }
 
 #[test]
@@ -358,6 +358,34 @@ fn get_missing_project_errors() {
         },
     )
     .is_err());
+}
+
+#[test]
+fn import_kicad_rectifier_fixture() {
+    let repo = format!("{}/../..", env!("CARGO_MANIFEST_DIR"));
+    std::env::set_var("BOARDCRAFT_REPO_ROOT", &repo);
+    let Some(store) = BoardStore::open_in_memory().ok() else {
+        return;
+    };
+    let pro = format!("{repo}/fixtures/demo_rectifier/rectifier.kicad_pro");
+    let Some(v) = dispatch(
+        &store,
+        Command::ImportKiCadProject {
+            project_id: "imported-rect-01".into(),
+            kicad_pro_path: pro,
+            display_name: Some("Imported rectifier".into()),
+            read_root: Some(repo),
+        },
+    )
+    .ok() else {
+        return;
+    };
+    assert_eq!(v.get("ok").and_then(|b| b.as_bool()), Some(true));
+    let Some(p) = store.get_project("imported-rect-01").ok() else {
+        return;
+    };
+    assert_eq!(p.schematic_relpath, "rectifier.kicad_sch");
+    assert!(!p.is_demo);
 }
 
 #[test]
