@@ -1,5 +1,7 @@
 # Saschirob controller board dogfood
 
+See **[help/FLEET_MAP.md](help/FLEET_MAP.md)** and **[saschirob/README.md](saschirob/README.md)** for the stack diagram.
+
 BoardCraft proves electrical sign-off for **Saschirob** open-hardware electronics. Nori A3 keeps production PCBs private; this is the open, gated alternative. Robot/sim/fab narrative lives in **robotcraft**; archived MCP code is a **read-only checkout** on disk only.
 
 ## Canonical layout (edit here)

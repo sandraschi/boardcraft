@@ -5,7 +5,53 @@ pub const USAGE: &str = include_str!("../../../docs/help/USAGE.md");
 pub const GATES: &str = include_str!("../../../docs/help/GATES.md");
 pub const PITFALLS: &str = include_str!("../../../docs/help/PITFALLS.md");
 pub const OTHER_CRAFTS: &str = include_str!("../../../docs/help/OTHER_CRAFTS.md");
+pub const FLEET_MAP: &str = include_str!("../../../docs/help/FLEET_MAP.md");
+pub const SASCHIROB_DOGFOOD: &str = include_str!("../../../docs/SASCHIROB_DOGFOOD.md");
 pub const HELP_MD: &str = include_str!("../../../HELP.md");
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HelpPanel {
+    Operator,
+    Ecosystem,
+    Reference,
+}
+
+impl HelpPanel {
+    pub const ALL: &[HelpPanel] = &[
+        HelpPanel::Operator,
+        HelpPanel::Ecosystem,
+        HelpPanel::Reference,
+    ];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            HelpPanel::Operator => "Operator",
+            HelpPanel::Ecosystem => "Ecosystem",
+            HelpPanel::Reference => "Reference",
+        }
+    }
+
+    pub fn topics(self) -> &'static [HelpTopic] {
+        match self {
+            HelpPanel::Operator => &[
+                HelpTopic::GetStarted,
+                HelpTopic::Usage,
+                HelpTopic::Gates,
+                HelpTopic::Pitfalls,
+            ],
+            HelpPanel::Ecosystem => &[
+                HelpTopic::FleetMap,
+                HelpTopic::SaschirobDogfood,
+                HelpTopic::OtherCrafts,
+            ],
+            HelpPanel::Reference => &[HelpTopic::FullManual],
+        }
+    }
+
+    pub fn default_topic(self) -> HelpTopic {
+        self.topics()[0]
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HelpTopic {
@@ -13,6 +59,8 @@ pub enum HelpTopic {
     Usage,
     Gates,
     Pitfalls,
+    FleetMap,
+    SaschirobDogfood,
     OtherCrafts,
     FullManual,
 }
@@ -23,16 +71,33 @@ impl HelpTopic {
         HelpTopic::Usage,
         HelpTopic::Gates,
         HelpTopic::Pitfalls,
+        HelpTopic::FleetMap,
+        HelpTopic::SaschirobDogfood,
         HelpTopic::OtherCrafts,
         HelpTopic::FullManual,
     ];
 
+    pub fn panel(self) -> HelpPanel {
+        match self {
+            HelpTopic::GetStarted
+            | HelpTopic::Usage
+            | HelpTopic::Gates
+            | HelpTopic::Pitfalls => HelpPanel::Operator,
+            HelpTopic::FleetMap | HelpTopic::SaschirobDogfood | HelpTopic::OtherCrafts => {
+                HelpPanel::Ecosystem
+            }
+            HelpTopic::FullManual => HelpPanel::Reference,
+        }
+    }
+
     pub fn label(self) -> &'static str {
         match self {
             HelpTopic::GetStarted => "Get Started",
-            HelpTopic::Usage => "Usage (GUI/CLI/MCP)",
+            HelpTopic::Usage => "Usage",
             HelpTopic::Gates => "Gates",
             HelpTopic::Pitfalls => "Pitfalls",
+            HelpTopic::FleetMap => "Fleet map",
+            HelpTopic::SaschirobDogfood => "Saschirob PDU",
             HelpTopic::OtherCrafts => "Other Crafts",
             HelpTopic::FullManual => "HELP.md",
         }
@@ -44,6 +109,8 @@ impl HelpTopic {
             HelpTopic::Usage => USAGE,
             HelpTopic::Gates => GATES,
             HelpTopic::Pitfalls => PITFALLS,
+            HelpTopic::FleetMap => FLEET_MAP,
+            HelpTopic::SaschirobDogfood => SASCHIROB_DOGFOOD,
             HelpTopic::OtherCrafts => OTHER_CRAFTS,
             HelpTopic::FullManual => HELP_MD,
         }
@@ -84,6 +151,14 @@ mod tests {
         let mut labels = std::collections::HashSet::new();
         for topic in HelpTopic::ALL {
             assert!(labels.insert(topic.label()));
+        }
+    }
+
+    #[test]
+    fn every_topic_in_a_panel() {
+        for topic in HelpTopic::ALL {
+            let panel = topic.panel();
+            assert!(panel.topics().contains(topic), "{topic:?}");
         }
     }
 }

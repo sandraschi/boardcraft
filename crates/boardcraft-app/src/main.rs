@@ -4,7 +4,9 @@ mod help_ui;
 mod shell;
 
 use boardcraft_core::gates::evaluate_all;
-use boardcraft_core::{default_db_path, dispatch, BoardStore, Command, GateStatus, HelpTopic, APP_VERSION};
+use boardcraft_core::{
+    default_db_path, dispatch, BoardStore, Command, GateStatus, HelpPanel, HelpTopic, APP_VERSION,
+};
 use eframe::egui;
 use shell::{apply_theme, menu_bar, sidebar, AppLocale, MenuActions, Workbench};
 use std::path::{Path, PathBuf};
@@ -88,6 +90,7 @@ struct BoardCraftApp {
     last_action: String,
     workbench: Workbench,
     help_open: bool,
+    help_panel: HelpPanel,
     help_tab: HelpTopic,
     about_open: bool,
     licenses_open: bool,
@@ -115,6 +118,7 @@ impl BoardCraftApp {
             last_action: String::new(),
             workbench: Workbench::Gates,
             help_open: false,
+            help_panel: HelpPanel::Operator,
             help_tab: HelpTopic::GetStarted,
             about_open: false,
             licenses_open: false,
@@ -455,7 +459,12 @@ impl eframe::App for BoardCraftApp {
         self.handle_menus(&mut menu_actions);
         self.render_workbench(ui);
 
-        help_ui::render_help_center(ui.ctx(), &mut self.help_open, &mut self.help_tab);
+        help_ui::render_help_center(
+            ui.ctx(),
+            &mut self.help_open,
+            &mut self.help_panel,
+            &mut self.help_tab,
+        );
         help_ui::render_about(ui.ctx(), &mut self.about_open);
         help_ui::render_licenses(ui.ctx(), &mut self.licenses_open);
         help_ui::render_shortcuts(ui.ctx(), &mut self.shortcuts_open);

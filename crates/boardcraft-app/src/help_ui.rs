@@ -1,16 +1,36 @@
-use boardcraft_core::{HelpTopic, ABOUT_TEXT, LICENSES_TEXT, APP_VERSION};
+use boardcraft_core::{HelpPanel, HelpTopic, ABOUT_TEXT, APP_VERSION, LICENSES_TEXT};
 use eframe::egui;
 
-pub fn render_help_center(ctx: &egui::Context, open: &mut bool, tab: &mut HelpTopic) {
+pub fn render_help_center(
+    ctx: &egui::Context,
+    open: &mut bool,
+    panel: &mut HelpPanel,
+    tab: &mut HelpTopic,
+) {
     if !*open {
         return;
     }
+    if !panel.topics().contains(tab) {
+        *tab = panel.default_topic();
+    }
     egui::Window::new("BoardCraft Help Center")
         .open(open)
-        .default_size([720.0, 560.0])
+        .default_size([760.0, 580.0])
         .show(ctx, |ui| {
+            ui.horizontal(|ui| {
+                ui.label("Panel:");
+                for candidate in HelpPanel::ALL {
+                    let selected = *panel == *candidate;
+                    if ui.selectable_label(selected, candidate.label()).clicked() {
+                        *panel = *candidate;
+                        *tab = candidate.default_topic();
+                    }
+                }
+            });
+            ui.separator();
             ui.horizontal_wrapped(|ui| {
-                for topic in HelpTopic::ALL {
+                ui.label("Topic:");
+                for topic in panel.topics() {
                     let selected = *tab == *topic;
                     if ui.selectable_label(selected, topic.label()).clicked() {
                         *tab = *topic;
@@ -18,13 +38,20 @@ pub fn render_help_center(ctx: &egui::Context, open: &mut bool, tab: &mut HelpTo
                 }
             });
             ui.separator();
+            ui.label(format!(
+                "{} — {}",
+                panel.label(),
+                tab.label()
+            ));
+            ui.separator();
             egui::ScrollArea::vertical()
-                .id_salt("boardcraft_help_scroll")
+                .id_salt(("boardcraft_help_scroll", panel.label(), tab.label()))
                 .show(ui, |ui| {
                     ui.add(
                         egui::TextEdit::multiline(&mut topic_scratch(*tab))
                             .desired_width(f32::INFINITY)
-                            .interactive(false),
+                            .interactive(false)
+                            .font(egui::TextStyle::Monospace),
                     );
                 });
         });

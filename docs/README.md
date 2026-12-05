@@ -14,21 +14,25 @@ Multilevel stack aligned with `docs/TIERED_PLAN.md` layer map. Start here if you
 | **L2 Domain** | [TIERED_PLAN.md](TIERED_PLAN.md) | Implementers | Tier 0-6 execution checklist |
 | **L3 Integration** | [help/USAGE.md](help/USAGE.md) | DevOps, agents | Env vars, kicad-cli, bspice, MCP roots |
 | **L3 Dogfood** | [SASCHIROB_DOGFOOD.md](SASCHIROB_DOGFOOD.md) | Robotics | Saschirob PDU KiCad in two-repo layout |
+| **L3 Dogfood** | [saschirob/README.md](saschirob/README.md) | Robotics | Sub-hub + short stack diagram |
+| **L3 Ecosystem** | [help/FLEET_MAP.md](help/FLEET_MAP.md) | Integrators | Full fleet map (ASCII + mermaid) |
 | **L5 Beta** | [STORYTOLD_BETA_TODO.md](STORYTOLD_BETA_TODO.md) | Release | Screenshots, installer, admission |
 | **L6 Risk** | [help/PITFALLS.md](help/PITFALLS.md) | Everyone | KiCad hybrid, licences, import honesty |
 
 ## In-app Help Center (Tier 2+)
 
-The egui app **Help** menu opens the same topics as files under `docs/help/`, embedded at build time via `boardcraft-core::help`.
+The egui **Help Center** uses a **horizontal panel row** (Operator | Ecosystem | Reference), then topic tabs. Sources are embedded at build time via `boardcraft-core::help`.
 
-| Tab | Source file |
-|-----|-------------|
-| Get Started | `docs/help/GET_STARTED.md` |
-| Usage | `docs/help/USAGE.md` |
-| Gates | `docs/help/GATES.md` |
-| Pitfalls | `docs/help/PITFALLS.md` |
-| Other Crafts | `docs/help/OTHER_CRAFTS.md` |
-| Full manual | `HELP.md` |
+| Panel | Topic | Source file |
+|-------|-------|-------------|
+| Operator | Get Started | `docs/help/GET_STARTED.md` |
+| Operator | Usage | `docs/help/USAGE.md` |
+| Operator | Gates | `docs/help/GATES.md` |
+| Operator | Pitfalls | `docs/help/PITFALLS.md` |
+| Ecosystem | Fleet map | `docs/help/FLEET_MAP.md` |
+| Ecosystem | Saschirob PDU | `docs/SASCHIROB_DOGFOOD.md` |
+| Ecosystem | Other Crafts | `docs/help/OTHER_CRAFTS.md` |
+| Reference | HELP.md | `HELP.md` |
 
 ## Repo map
 
