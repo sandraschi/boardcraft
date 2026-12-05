@@ -7,7 +7,11 @@ use serde_json::{json, Value};
 use std::path::PathBuf;
 
 #[derive(Parser)]
-#[command(name = "boardcraft-mcp", version, about = "BoardCraft CLI and MCP stdio")]
+#[command(
+    name = "boardcraft-mcp",
+    version,
+    about = "BoardCraft CLI and MCP stdio"
+)]
 struct Cli {
     #[arg(long, global = true)]
     db: Option<PathBuf>,
@@ -265,22 +269,20 @@ fn main() {
         SubCmd::RefreshToolchain { project_id } => {
             print_json(dispatch(&store, Command::RefreshToolchain { project_id }))
         }
-        SubCmd::RunErc { project_id } => print_json(dispatch(&store, Command::RunErc { project_id })),
+        SubCmd::RunErc { project_id } => {
+            print_json(dispatch(&store, Command::RunErc { project_id }))
+        }
         SubCmd::RunSpiceImport { project_id } => {
             print_json(dispatch(&store, Command::RunSpiceImport { project_id }))
         }
-        SubCmd::Tier1 { project_id } => {
-            print_json(dispatch(
-                &store,
-                Command::RunTier1Walkthrough { project_id },
-            ))
-        }
-        SubCmd::Tier2 { project_id } => {
-            print_json(dispatch(
-                &store,
-                Command::RunTier2Walkthrough { project_id },
-            ))
-        }
+        SubCmd::Tier1 { project_id } => print_json(dispatch(
+            &store,
+            Command::RunTier1Walkthrough { project_id },
+        )),
+        SubCmd::Tier2 { project_id } => print_json(dispatch(
+            &store,
+            Command::RunTier2Walkthrough { project_id },
+        )),
         SubCmd::RunSpiceTran { project_id } => {
             print_json(dispatch(&store, Command::RunSpiceTran { project_id }))
         }

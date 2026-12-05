@@ -26,7 +26,9 @@ pub fn run_logged(program: &Path, args: &[&str], log_dir: &Path) -> Result<CmdRu
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .output()
-        .map_err(|e| BoardError::Toolchain(format!("failed to spawn {}: {e}", program.display())))?;
+        .map_err(|e| {
+            BoardError::Toolchain(format!("failed to spawn {}: {e}", program.display()))
+        })?;
 
     write_log(&log_path, program, args, &output)?;
 

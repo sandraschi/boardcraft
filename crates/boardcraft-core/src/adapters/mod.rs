@@ -18,9 +18,7 @@ pub fn runs_dir_for(project_id: &str) -> std::path::PathBuf {
         .map(std::path::PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(std::path::PathBuf::from))
         .unwrap_or_else(|| std::path::PathBuf::from("."));
-    base.join("boardcraft")
-        .join("runs")
-        .join(project_id)
+    base.join("boardcraft").join("runs").join(project_id)
 }
 
 pub fn refresh_toolchain_on_disk(_log_dir: &Path) -> Result<ToolchainSnapshot> {

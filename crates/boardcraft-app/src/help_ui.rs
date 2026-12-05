@@ -38,11 +38,7 @@ pub fn render_help_center(
                 }
             });
             ui.separator();
-            ui.label(format!(
-                "{} — {}",
-                panel.label(),
-                tab.label()
-            ));
+            ui.label(format!("{} — {}", panel.label(), tab.label()));
             ui.separator();
             egui::ScrollArea::vertical()
                 .id_salt(("boardcraft_help_scroll", panel.label(), tab.label()))

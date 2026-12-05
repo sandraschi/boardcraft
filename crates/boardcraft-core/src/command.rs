@@ -1,8 +1,8 @@
 use crate::adapters;
 use crate::command_parse::{parse_gate, parse_gate_status};
 use crate::gates::{self, apply_demo_erc_pass, apply_demo_sim_import, apply_demo_toolchain_pass};
-use crate::pipeline;
 use crate::manifest::{BoardProject, GateRecord};
+use crate::pipeline;
 use crate::store::{BoardStore, EMBEDDED_DEMO_SEEDS};
 use crate::Result;
 use serde::{Deserialize, Serialize};
@@ -13,26 +13,48 @@ use serde_json::{json, Value};
 pub enum Command {
     Status,
     ListProjects,
-    GetProject { project_id: String },
+    GetProject {
+        project_id: String,
+    },
     LoadDemoData,
     ClearDemoData,
     ProbeToolchain,
-    EvaluateGates { project_id: String },
+    EvaluateGates {
+        project_id: String,
+    },
     MarkGate {
         project_id: String,
         gate: String,
         status: String,
         message: String,
     },
-    RefreshToolchain { project_id: String },
-    RunErc { project_id: String },
-    RunSpiceImport { project_id: String },
-    RunSpiceValidate { project_id: String },
-    RunTier1Walkthrough { project_id: String },
-    RunSpiceTran { project_id: String },
-    RunDrc { project_id: String },
-    RunGerbers { project_id: String },
-    RunTier2Walkthrough { project_id: String },
+    RefreshToolchain {
+        project_id: String,
+    },
+    RunErc {
+        project_id: String,
+    },
+    RunSpiceImport {
+        project_id: String,
+    },
+    RunSpiceValidate {
+        project_id: String,
+    },
+    RunTier1Walkthrough {
+        project_id: String,
+    },
+    RunSpiceTran {
+        project_id: String,
+    },
+    RunDrc {
+        project_id: String,
+    },
+    RunGerbers {
+        project_id: String,
+    },
+    RunTier2Walkthrough {
+        project_id: String,
+    },
 }
 
 pub fn dispatch(store: &BoardStore, cmd: Command) -> Result<Value> {
@@ -120,7 +142,9 @@ pub fn dispatch(store: &BoardStore, cmd: Command) -> Result<Value> {
         }
         Command::RunErc { project_id } => pipeline::run_erc(store, &project_id),
         Command::RunSpiceImport { project_id } => pipeline::run_spice_import(store, &project_id),
-        Command::RunSpiceValidate { project_id } => pipeline::run_spice_validate(store, &project_id),
+        Command::RunSpiceValidate { project_id } => {
+            pipeline::run_spice_validate(store, &project_id)
+        }
         Command::RunTier1Walkthrough { project_id } => {
             pipeline::refresh_toolchain(store, &project_id)?;
             let erc = pipeline::run_erc(store, &project_id)?;

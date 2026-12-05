@@ -55,9 +55,8 @@ pub struct ErcOutcome {
 }
 
 pub fn run_erc(schematic: &Path, log_dir: &Path) -> Result<ErcOutcome> {
-    let cli = resolve_cli_path().ok_or_else(|| {
-        BoardError::Toolchain("kicad-cli not found (set KICAD_CLI_PATH)".into())
-    })?;
+    let cli = resolve_cli_path()
+        .ok_or_else(|| BoardError::Toolchain("kicad-cli not found (set KICAD_CLI_PATH)".into()))?;
     let report_path = log_dir.join("erc_report.json");
     let sch_s = schematic
         .to_str()
@@ -123,9 +122,8 @@ pub struct DrcOutcome {
 }
 
 pub fn run_drc(pcb: &Path, log_dir: &Path) -> Result<DrcOutcome> {
-    let cli = resolve_cli_path().ok_or_else(|| {
-        BoardError::Toolchain("kicad-cli not found (set KICAD_CLI_PATH)".into())
-    })?;
+    let cli = resolve_cli_path()
+        .ok_or_else(|| BoardError::Toolchain("kicad-cli not found (set KICAD_CLI_PATH)".into()))?;
     let report_path = log_dir.join("drc_report.json");
     let pcb_s = pcb
         .to_str()
@@ -186,9 +184,8 @@ pub struct GerberOutcome {
 }
 
 pub fn export_gerbers(pcb: &Path, output_dir: &Path, log_dir: &Path) -> Result<GerberOutcome> {
-    let cli = resolve_cli_path().ok_or_else(|| {
-        BoardError::Toolchain("kicad-cli not found (set KICAD_CLI_PATH)".into())
-    })?;
+    let cli = resolve_cli_path()
+        .ok_or_else(|| BoardError::Toolchain("kicad-cli not found (set KICAD_CLI_PATH)".into()))?;
     std::fs::create_dir_all(output_dir)?;
     let pcb_s = pcb
         .to_str()
@@ -196,7 +193,15 @@ pub fn export_gerbers(pcb: &Path, output_dir: &Path, log_dir: &Path) -> Result<G
     let out_s = output_dir
         .to_str()
         .ok_or_else(|| BoardError::InvalidInput("gerber dir".into()))?;
-    let args = ["pcb", "export", "gerbers", pcb_s, "-o", out_s, "--board-plot-params"];
+    let args = [
+        "pcb",
+        "export",
+        "gerbers",
+        pcb_s,
+        "-o",
+        out_s,
+        "--board-plot-params",
+    ];
     let run = run_logged(Path::new(&cli), &args, log_dir)?;
     Ok(GerberOutcome {
         output_dir: output_dir.to_path_buf(),

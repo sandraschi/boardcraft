@@ -37,10 +37,14 @@ pub struct ImportOutcome {
     pub exit_code: Option<i32>,
 }
 
-pub fn run_import(kicad_sch: &Path, out_bsc: &Path, report_json: &Path, log_dir: &Path) -> Result<ImportOutcome> {
-    let cli = resolve_cli_path().ok_or_else(|| {
-        BoardError::Toolchain("bspice not found (set BSPICE_PATH)".into())
-    })?;
+pub fn run_import(
+    kicad_sch: &Path,
+    out_bsc: &Path,
+    report_json: &Path,
+    log_dir: &Path,
+) -> Result<ImportOutcome> {
+    let cli = resolve_cli_path()
+        .ok_or_else(|| BoardError::Toolchain("bspice not found (set BSPICE_PATH)".into()))?;
     let sch_s = kicad_sch
         .to_str()
         .ok_or_else(|| BoardError::InvalidInput("sch path".into()))?;
@@ -89,14 +93,7 @@ pub fn run_tran(bsc: &Path, log_dir: &Path) -> Result<TranOutcome> {
     let out_s = json_path
         .to_str()
         .ok_or_else(|| BoardError::InvalidInput("tran out path".into()))?;
-    let args = [
-        "tran",
-        bsc_s,
-        "--stop",
-        "10m",
-        "--out",
-        out_s,
-    ];
+    let args = ["tran", bsc_s, "--stop", "10m", "--out", out_s];
     let run = run_logged(Path::new(&cli), &args, log_dir)?;
     Ok(TranOutcome {
         json_path,
@@ -126,7 +123,9 @@ pub fn parse_import_report(path: &Path) -> Result<ImportReportSummary> {
         .and_then(|e| e.as_array())
         .is_some_and(|a| !a.is_empty())
         || v.get("blocking").and_then(Value::as_bool).unwrap_or(false)
-        || v.get("has_errors").and_then(Value::as_bool).unwrap_or(false);
+        || v.get("has_errors")
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
     Ok(ImportReportSummary {
         matched,
         approximated,

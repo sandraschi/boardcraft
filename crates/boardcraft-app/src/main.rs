@@ -141,9 +141,8 @@ impl BoardCraftApp {
     fn refresh_toolchain_probe(&mut self) {
         match dispatch(&self.store, Command::ProbeToolchain) {
             Ok(v) => {
-                self.toolchain_text = serde_json::to_string_pretty(&v).unwrap_or_else(|_| {
-                    format!("{{\"raw\":{}}}", v)
-                });
+                self.toolchain_text = serde_json::to_string_pretty(&v)
+                    .unwrap_or_else(|_| format!("{{\"raw\":{}}}", v));
             }
             Err(e) => self.toolchain_text = format!("probe error: {e}"),
         }
@@ -161,9 +160,8 @@ impl BoardCraftApp {
             },
         ) {
             Ok(v) => {
-                self.gate_text = serde_json::to_string_pretty(&v).unwrap_or_else(|_| {
-                    format!("{{\"raw\":{}}}", v)
-                });
+                self.gate_text = serde_json::to_string_pretty(&v)
+                    .unwrap_or_else(|_| format!("{{\"raw\":{}}}", v));
             }
             Err(e) => self.gate_text = format!("Error: {e}"),
         }
@@ -324,7 +322,11 @@ impl BoardCraftApp {
                 project.root_path, project.schematic_relpath
             ));
             let rec = project.gate(boardcraft_core::manifest::GateId::SchematicErc);
-            ui.label(format!("ERC gate: {} - {}", rec.status.as_str(), rec.message));
+            ui.label(format!(
+                "ERC gate: {} - {}",
+                rec.status.as_str(),
+                rec.message
+            ));
         } else {
             ui.label("Load a project from File > Load demo.");
         }
@@ -380,7 +382,11 @@ impl BoardCraftApp {
                 }
             }
             let rec = project.gate(boardcraft_core::manifest::GateId::LayoutDrc);
-            ui.label(format!("DRC gate: {} - {}", rec.status.as_str(), rec.message));
+            ui.label(format!(
+                "DRC gate: {} - {}",
+                rec.status.as_str(),
+                rec.message
+            ));
         }
     }
 
@@ -398,7 +404,11 @@ impl BoardCraftApp {
                 ui.label("Gerbers not exported yet. Commands > Export gerbers when a PCB exists.");
             }
             let rec = project.gate(boardcraft_core::manifest::GateId::FabricationBom);
-            ui.label(format!("Fab gate: {} - {}", rec.status.as_str(), rec.message));
+            ui.label(format!(
+                "Fab gate: {} - {}",
+                rec.status.as_str(),
+                rec.message
+            ));
         }
     }
 
