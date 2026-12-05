@@ -39,6 +39,9 @@ pub enum GateStatus {
     Fail,
     Blocked,
     Skipped,
+    /// A recorded PASS or FAIL whose input files changed since the run. Never stored;
+    /// computed when gates are evaluated.
+    Stale,
 }
 
 impl GateStatus {
@@ -49,8 +52,18 @@ impl GateStatus {
             GateStatus::Fail => "fail",
             GateStatus::Blocked => "blocked",
             GateStatus::Skipped => "skipped",
+            GateStatus::Stale => "stale",
         }
     }
+}
+
+/// Fingerprint of one input file at the time a gate ran.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct InputHash {
+    pub path: String,
+    pub sha256: String,
+    pub len: u64,
+    pub modified_ms: u64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -61,6 +74,10 @@ pub struct GateRecord {
     pub ran_at: Option<DateTime<Utc>>,
     #[serde(default)]
     pub log_path: Option<String>,
+    /// The files this result was computed from. Empty for results without a tool run
+    /// (skips, waivers); those never go stale.
+    #[serde(default)]
+    pub inputs: Vec<InputHash>,
 }
 
 impl Default for GateRecord {
@@ -70,6 +87,7 @@ impl Default for GateRecord {
             message: String::new(),
             ran_at: None,
             log_path: None,
+            inputs: Vec::new(),
         }
     }
 }
@@ -127,6 +145,10 @@ pub struct BoardProject {
     #[serde(default)]
     pub sim_stop: Option<String>,
     pub sim_import: Option<ImportReportSummary>,
+    /// Fingerprints of the files the last `bspice import` read. Validate and tran results
+    /// are tied to these, not to the files as they are when those steps run.
+    #[serde(default)]
+    pub sim_import_inputs: Vec<InputHash>,
     pub toolchain: ToolchainSnapshot,
     pub is_demo: bool,
 }

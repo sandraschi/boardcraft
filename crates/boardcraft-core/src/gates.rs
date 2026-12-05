@@ -9,6 +9,13 @@ pub struct GateEvaluation {
     pub message: String,
 }
 
+/// Evaluate against the files as they are now: a PASS or FAIL whose inputs changed since
+/// the run reads STALE. Use this everywhere a user or agent sees gate status.
+pub fn evaluate_current(project: &BoardProject) -> Vec<GateEvaluation> {
+    evaluate_all(&crate::staleness::apply(project))
+}
+
+/// Pure evaluation of the recorded gate states (no file access).
 pub fn evaluate_all(project: &BoardProject) -> Vec<GateEvaluation> {
     GateId::PIPELINE
         .iter()
@@ -62,6 +69,11 @@ pub fn evaluate_one(project: &BoardProject, gate: GateId) -> GateEvaluation {
         GateStatus::Blocked => GateEvaluation {
             gate,
             status: GateStatus::Blocked,
+            message: record.message,
+        },
+        GateStatus::Stale => GateEvaluation {
+            gate,
+            status: GateStatus::Stale,
             message: record.message,
         },
         GateStatus::Unknown => GateEvaluation {
@@ -185,6 +197,7 @@ pub fn apply_demo_toolchain_pass(project: &mut BoardProject) {
             message: "demo toolchain".into(),
             ran_at: Some(chrono::Utc::now()),
             log_path: None,
+            inputs: Vec::new(),
         },
     );
 }
@@ -197,6 +210,7 @@ pub fn apply_demo_erc_pass(project: &mut BoardProject) {
             message: "demo ERC clean".into(),
             ran_at: Some(chrono::Utc::now()),
             log_path: None,
+            inputs: Vec::new(),
         },
     );
 }
@@ -219,6 +233,7 @@ pub fn apply_demo_sim_import(project: &mut BoardProject) {
             message: "demo transient within limits".into(),
             ran_at: Some(chrono::Utc::now()),
             log_path: None,
+            inputs: Vec::new(),
         },
     );
 }
@@ -241,12 +256,39 @@ mod tests {
             sim_limits: Vec::new(),
             sim_stop: None,
             sim_import: None,
+            sim_import_inputs: Vec::new(),
             toolchain: ToolchainSnapshot {
                 kicad_cli: None,
                 bspice: None,
             },
             is_demo: true,
         }
+    }
+
+    #[test]
+    fn stale_simulation_blocks_layout() {
+        let mut p = empty_project();
+        apply_demo_toolchain_pass(&mut p);
+        apply_demo_erc_pass(&mut p);
+        p.set_gate(
+            GateId::SimulationTransient,
+            GateRecord {
+                status: GateStatus::Stale,
+                message: "stale: a.kicad_sch changed since the last pass; run this gate again"
+                    .into(),
+                ran_at: None,
+                log_path: None,
+                inputs: Vec::new(),
+            },
+        );
+        assert_eq!(
+            evaluate_one(&p, GateId::SimulationTransient).status,
+            GateStatus::Stale
+        );
+        assert_eq!(
+            evaluate_one(&p, GateId::LayoutDrc).status,
+            GateStatus::Blocked
+        );
     }
 
     #[test]
@@ -261,6 +303,7 @@ mod tests {
                 message: "waived: digital board, nothing to simulate".into(),
                 ran_at: None,
                 log_path: None,
+                inputs: Vec::new(),
             },
         );
         let sim = evaluate_one(&p, GateId::SimulationTransient);
@@ -281,6 +324,7 @@ mod tests {
                 message: "waived: no analog content".into(),
                 ran_at: None,
                 log_path: None,
+                inputs: Vec::new(),
             },
         );
         assert_eq!(
@@ -300,6 +344,7 @@ mod tests {
                 message: "no schematic in project (PCB-only)".into(),
                 ran_at: None,
                 log_path: None,
+                inputs: Vec::new(),
             },
         );
         assert_ne!(
@@ -320,6 +365,7 @@ mod tests {
                 message: "import ok; transient not run yet".into(),
                 ran_at: None,
                 log_path: None,
+                inputs: Vec::new(),
             },
         );
         let sim = evaluate_one(&p, GateId::SimulationTransient);
@@ -362,6 +408,7 @@ mod tests {
                 message: "schematic-only".into(),
                 ran_at: None,
                 log_path: None,
+                inputs: Vec::new(),
             },
         );
         let fab = evaluate_one(&p, GateId::FabricationBom);
@@ -390,6 +437,7 @@ mod tests {
                 message: "demo drc".into(),
                 ran_at: None,
                 log_path: None,
+                inputs: Vec::new(),
             },
         );
         p.set_gate(
@@ -399,6 +447,7 @@ mod tests {
                 message: "demo bom".into(),
                 ran_at: None,
                 log_path: None,
+                inputs: Vec::new(),
             },
         );
         for ev in evaluate_all(&p) {
@@ -434,6 +483,7 @@ mod tests {
                 message: "import had blocking rows".into(),
                 ran_at: None,
                 log_path: None,
+                inputs: Vec::new(),
             },
         );
         let sim = evaluate_one(&p, GateId::SimulationTransient);

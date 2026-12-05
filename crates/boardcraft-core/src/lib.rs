@@ -11,6 +11,7 @@ pub mod limits;
 pub mod manifest;
 pub mod paths;
 pub mod pipeline;
+pub mod staleness;
 pub mod store;
 
 pub use command::{dispatch, seed_demo_gates, Command};

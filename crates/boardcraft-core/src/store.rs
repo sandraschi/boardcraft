@@ -1,6 +1,7 @@
-use crate::manifest::BoardProject;
+use crate::manifest::{BoardProject, GateId, GateRecord, InputHash};
 use crate::{BoardError, Result};
 use rusqlite::{params, Connection};
+use serde::Serialize;
 use std::path::Path;
 use std::sync::Mutex;
 
@@ -9,6 +10,19 @@ pub const EMBEDDED_DEMO_SEEDS: &[&str] = &[
     include_str!("../../../seed/demo_pcb_project.json"),
     include_str!("../../../seed/saschirob_pdu_project.json"),
 ];
+
+/// One past gate result. History is append-only; the project blob holds the latest record.
+#[derive(Debug, Clone, Serialize)]
+pub struct HistoryEntry {
+    pub id: i64,
+    pub project_id: String,
+    pub gate: String,
+    pub status: String,
+    pub message: String,
+    pub ran_at: Option<String>,
+    pub log_path: Option<String>,
+    pub inputs: Vec<InputHash>,
+}
 
 pub struct BoardStore {
     conn: Mutex<Connection>,
@@ -56,7 +70,19 @@ impl BoardStore {
                 root_path TEXT NOT NULL,
                 json_blob TEXT NOT NULL,
                 is_demo INTEGER NOT NULL DEFAULT 0
-            );",
+            );
+            CREATE TABLE IF NOT EXISTS gate_history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                project_id TEXT NOT NULL,
+                gate TEXT NOT NULL,
+                status TEXT NOT NULL,
+                message TEXT NOT NULL,
+                ran_at TEXT,
+                log_path TEXT,
+                inputs_json TEXT NOT NULL DEFAULT '[]'
+            );
+            CREATE INDEX IF NOT EXISTS gate_history_project
+                ON gate_history (project_id, id);",
         )?;
         Ok(())
     }
@@ -124,8 +150,85 @@ impl BoardStore {
 
     pub fn clear_demo_projects(&self) -> Result<u64> {
         let conn = self.lock_conn()?;
+        conn.execute(
+            "DELETE FROM gate_history WHERE project_id IN
+               (SELECT id FROM projects WHERE is_demo = 1)",
+            [],
+        )?;
         let n = conn.execute("DELETE FROM projects WHERE is_demo = 1", [])?;
         Ok(n as u64)
+    }
+
+    /// Append one gate result to the history of a project.
+    pub fn append_history(
+        &self,
+        project_id: &str,
+        gate: GateId,
+        record: &GateRecord,
+    ) -> Result<()> {
+        let inputs_json = serde_json::to_string(&record.inputs)?;
+        let ran_at = record.ran_at.map(|t| t.to_rfc3339());
+        let conn = self.lock_conn()?;
+        conn.execute(
+            "INSERT INTO gate_history
+               (project_id, gate, status, message, ran_at, log_path, inputs_json)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![
+                project_id,
+                gate.as_str(),
+                record.status.as_str(),
+                record.message,
+                ran_at,
+                record.log_path,
+                inputs_json,
+            ],
+        )?;
+        Ok(())
+    }
+
+    /// Past gate results of a project, newest first. `gate` narrows to one gate.
+    pub fn list_history(
+        &self,
+        project_id: &str,
+        gate: Option<GateId>,
+        limit: u32,
+    ) -> Result<Vec<HistoryEntry>> {
+        let conn = self.lock_conn()?;
+        let gate_filter = gate.map(|g| g.as_str().to_string());
+        let mut stmt = conn.prepare(
+            "SELECT id, project_id, gate, status, message, ran_at, log_path, inputs_json
+               FROM gate_history
+              WHERE project_id = ?1 AND (?2 IS NULL OR gate = ?2)
+              ORDER BY id DESC
+              LIMIT ?3",
+        )?;
+        let rows = stmt.query_map(params![project_id, gate_filter, limit], |row| {
+            Ok((
+                row.get::<_, i64>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, String>(4)?,
+                row.get::<_, Option<String>>(5)?,
+                row.get::<_, Option<String>>(6)?,
+                row.get::<_, String>(7)?,
+            ))
+        })?;
+        let mut out = Vec::new();
+        for row in rows {
+            let (id, project_id, gate, status, message, ran_at, log_path, inputs_json) = row?;
+            out.push(HistoryEntry {
+                id,
+                project_id,
+                gate,
+                status,
+                message,
+                ran_at,
+                log_path,
+                inputs: serde_json::from_str(&inputs_json)?,
+            });
+        }
+        Ok(out)
     }
 }
 

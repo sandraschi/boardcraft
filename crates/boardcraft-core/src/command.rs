@@ -63,6 +63,14 @@ pub enum Command {
         gate: String,
         reason: String,
     },
+    /// Past results of a project's gates, newest first.
+    GateHistory {
+        project_id: String,
+        #[serde(default)]
+        gate: Option<String>,
+        #[serde(default)]
+        limit: Option<u32>,
+    },
     /// Replace the transient limits (and optionally the stop time) of a project.
     SetSimLimits {
         project_id: String,
@@ -74,6 +82,10 @@ pub enum Command {
 
 /// Shortest reason accepted for a waiver.
 pub const MIN_WAIVER_REASON_CHARS: usize = 12;
+
+/// History rows returned when no limit is given, and the most a caller can ask for.
+pub const DEFAULT_HISTORY_LIMIT: u32 = 50;
+pub const MAX_HISTORY_LIMIT: u32 = 500;
 
 pub fn dispatch(store: &BoardStore, cmd: Command) -> Result<Value> {
     match cmd {
@@ -122,7 +134,7 @@ pub fn dispatch(store: &BoardStore, cmd: Command) -> Result<Value> {
         }
         Command::EvaluateGates { project_id } => {
             let p = store.get_project(&project_id)?;
-            let evals = gates::evaluate_all(&p);
+            let evals = gates::evaluate_current(&p);
             Ok(json!({
                 "project_id": project_id,
                 "gates": evals.iter().map(|e| json!({
@@ -148,8 +160,10 @@ pub fn dispatch(store: &BoardStore, cmd: Command) -> Result<Value> {
                     message,
                     ran_at: Some(chrono::Utc::now()),
                     log_path: None,
+                    inputs: Vec::new(),
                 },
             );
+            store.append_history(&project_id, gate_id, &p.gate(gate_id))?;
             store.upsert_project(&p)?;
             Ok(json!({ "ok": true }))
         }
@@ -197,10 +211,33 @@ pub fn dispatch(store: &BoardStore, cmd: Command) -> Result<Value> {
                     message: format!("waived: {reason}"),
                     ran_at: Some(chrono::Utc::now()),
                     log_path: None,
+                    inputs: Vec::new(),
                 },
             );
+            store.append_history(&project_id, gate_id, &p.gate(gate_id))?;
             store.upsert_project(&p)?;
             Ok(json!({ "ok": true, "gate": gate_id.as_str(), "status": "skipped" }))
+        }
+        Command::GateHistory {
+            project_id,
+            gate,
+            limit,
+        } => {
+            // An unknown project is an error, not an empty history.
+            store.get_project(&project_id)?;
+            let gate_id = match gate {
+                Some(g) => Some(parse_gate(&g)?),
+                None => None,
+            };
+            let limit = limit
+                .unwrap_or(DEFAULT_HISTORY_LIMIT)
+                .clamp(1, MAX_HISTORY_LIMIT);
+            let entries = store.list_history(&project_id, gate_id, limit)?;
+            Ok(json!({
+                "project_id": project_id,
+                "count": entries.len(),
+                "entries": entries,
+            }))
         }
         Command::SetSimLimits {
             project_id,
@@ -247,8 +284,14 @@ pub fn dispatch(store: &BoardStore, cmd: Command) -> Result<Value> {
                         message: "limits changed; run the transient again".into(),
                         ran_at: Some(chrono::Utc::now()),
                         log_path: None,
+                        inputs: Vec::new(),
                     },
                 );
+                store.append_history(
+                    &project_id,
+                    GateId::SimulationTransient,
+                    &p.gate(GateId::SimulationTransient),
+                )?;
             }
             store.upsert_project(&p)?;
             Ok(json!({
