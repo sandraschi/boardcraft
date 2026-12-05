@@ -1,11 +1,15 @@
 #![forbid(unsafe_code)]
 
+mod board_viz;
 mod help_ui;
 mod shell;
+mod sim_viz;
 
 use boardcraft_core::gates::evaluate_current;
 use boardcraft_core::{
-    default_db_path, dispatch, BoardStore, Command, GateStatus, HelpPanel, HelpTopic, APP_VERSION,
+    board_extents_from_pcb, default_db_path, default_tran_json_path, dispatch, load_tran_plot,
+    paths::{pcb_path, resolve_project_root}, stack_model_from_pcb, BoardStore, Command,
+    GateStatus, HelpPanel, HelpTopic, PcbStackModel, TranPlot, APP_VERSION,
 };
 use eframe::egui;
 use shell::{apply_theme, menu_bar, sidebar, AppLocale, MenuActions, Workbench};
@@ -103,6 +107,13 @@ struct BoardCraftApp {
     locale: AppLocale,
     chat_input: String,
     chat_log: String,
+    viz_project_key: Option<String>,
+    tran_plot: Option<TranPlot>,
+    stack_model: Option<PcbStackModel>,
+    board_explode: f32,
+    board_yaw_deg: f32,
+    sim_scrub: f32,
+    sim_playing: bool,
 }
 
 impl BoardCraftApp {
@@ -135,6 +146,13 @@ impl BoardCraftApp {
             chat_input: String::new(),
             chat_log: "Assistant: select a model in Tier 3; chat sends are disabled until then.\n"
                 .into(),
+            viz_project_key: None,
+            tran_plot: None,
+            stack_model: None,
+            board_explode: 0.55,
+            board_yaw_deg: 28.0,
+            sim_scrub: 0.0,
+            sim_playing: false,
         };
         app.refresh_toolchain_probe();
         app.refresh_gates();
@@ -181,8 +199,34 @@ impl BoardCraftApp {
             }
             Err(e) => self.last_action = format!("Error: {e}"),
         }
+        self.viz_project_key = None;
         self.refresh_gates();
         self.refresh_toolchain_probe();
+    }
+
+    fn refresh_viz_cache(&mut self) {
+        let Some(pid) = self.project_id() else {
+            self.viz_project_key = None;
+            self.tran_plot = None;
+            self.stack_model = None;
+            return;
+        };
+        if self.viz_project_key.as_deref() == Some(pid.as_str()) {
+            return;
+        }
+        let Ok(project) = self.store.get_project(&pid) else {
+            return;
+        };
+        let tran_path = default_tran_json_path(&pid);
+        self.tran_plot = load_tran_plot(&tran_path).ok();
+        self.stack_model = if let Some(pcb_rel) = &project.board_pcb_relpath {
+            let root = resolve_project_root(&project.root_path);
+            let pcb = pcb_path(&root, pcb_rel);
+            board_extents_from_pcb(&pcb).map(|e| stack_model_from_pcb(e.width_mm, e.height_mm, e.thickness_mm))
+        } else {
+            Some(stack_model_from_pcb(80.0, 50.0, 1.6))
+        };
+        self.viz_project_key = Some(pid);
     }
 
     fn handle_menus(&mut self, actions: &mut MenuActions) {
@@ -191,6 +235,7 @@ impl BoardCraftApp {
             if let Ok(list) = self.store.list_projects() {
                 self.selected_project = list.first().map(|p| p.id.clone());
             }
+            self.viz_project_key = None;
             self.refresh_gates();
         }
         if actions.re_probe {
@@ -345,12 +390,21 @@ impl BoardCraftApp {
 
     fn render_simulation(&mut self, ui: &mut egui::Ui) {
         ui.heading("Simulation");
+        self.refresh_viz_cache();
         if let (Some(_id), Some(project)) = (
             self.project_id(),
             self.project_id()
                 .as_ref()
                 .and_then(|pid| self.store.get_project(pid).ok()),
         ) {
+            sim_viz::render_tran_animation(
+                ui,
+                self.tran_plot.as_ref(),
+                &project.sim_limits,
+                &mut self.sim_scrub,
+                &mut self.sim_playing,
+            );
+            ui.separator();
             if let Some(import) = &project.sim_import {
                 ui.label(format!(
                     "Import: {} components, matched {} ({} low confidence), unmatched {}, skipped {}, errors {}",
@@ -383,6 +437,7 @@ impl BoardCraftApp {
 
     fn render_board(&mut self, ui: &mut egui::Ui) {
         ui.heading("Board");
+        self.refresh_viz_cache();
         if let (Some(_id), Some(project)) = (
             self.project_id(),
             self.project_id()
@@ -394,8 +449,20 @@ impl BoardCraftApp {
                     ui.label(format!("PCB: {}/{}", project.root_path, pcb));
                 }
                 None => {
-                    ui.label("No board_pcb_relpath on project (DRC skipped for schematic-only).");
+                    ui.label("Schematic-only project: showing a placeholder stack until a .kicad_pcb is linked.");
                 }
+            }
+            if let Some(model) = self.stack_model.as_ref() {
+                ui.horizontal(|ui| {
+                    ui.add(egui::Slider::new(&mut self.board_explode, 0.0..=1.0).text("Explode"));
+                    ui.add(
+                        egui::Slider::new(&mut self.board_yaw_deg, -60.0..=60.0).text("Yaw"),
+                    );
+                });
+                let response =
+                    board_viz::render_exploded_board(ui, model, self.board_explode, self.board_yaw_deg);
+                self.board_yaw_deg =
+                    board_viz::board_drag_yaw(&response, self.board_yaw_deg);
             }
             let rec = project.gate(boardcraft_core::manifest::GateId::LayoutDrc);
             ui.label(format!(
