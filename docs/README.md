@@ -1,0 +1,51 @@
+# BoardCraft documentation hub
+
+Multilevel stack aligned with `docs/TIERED_PLAN.md` layer map. Start here if you are an agent, reviewer, or new operator.
+
+## Reading order
+
+| Layer | Document | Audience | You learn |
+|-------|----------|----------|-----------|
+| **L0 Strategic** | [PRD.md](PRD.md) | Storytold intake, sponsors | Why BoardCraft sits between LogicCraft and MakerCraft |
+| **L0 Strategic** | [MAKERCRAFT_BRIDGE.md](MAKERCRAFT_BRIDGE.md) | Fleet integrators | What stays in MakerCraft vs BoardCraft |
+| **L1 Product** | [help/GATES.md](help/GATES.md) | Makers, agents | Gate pipeline and workbenches |
+| **L1 Product** | [../HELP.md](../HELP.md) | Operators | Quick start, CLI, MCP (in-app Help Center mirrors this) |
+| **L2 Domain** | [ARCHITECTURE.md](ARCHITECTURE.md) | Core engineers | Crates, adapters, subprocess boundary |
+| **L2 Domain** | [TIERED_PLAN.md](TIERED_PLAN.md) | Implementers | Tier 0-6 execution checklist |
+| **L3 Integration** | [help/USAGE.md](help/USAGE.md) | DevOps, agents | Env vars, kicad-cli, bspice, MCP roots |
+| **L5 Beta** | [STORYTOLD_BETA_TODO.md](STORYTOLD_BETA_TODO.md) | Release | Screenshots, installer, admission |
+| **L6 Risk** | [help/PITFALLS.md](help/PITFALLS.md) | Everyone | KiCad hybrid, licences, import honesty |
+
+## In-app Help Center (Tier 2+)
+
+The egui app **Help** menu opens the same topics as files under `docs/help/`, embedded at build time via `boardcraft-core::help`.
+
+| Tab | Source file |
+|-----|-------------|
+| Get Started | `docs/help/GET_STARTED.md` |
+| Usage | `docs/help/USAGE.md` |
+| Gates | `docs/help/GATES.md` |
+| Pitfalls | `docs/help/PITFALLS.md` |
+| Other Crafts | `docs/help/OTHER_CRAFTS.md` |
+| Full manual | `HELP.md` |
+
+## Repo map
+
+```
+boardcraft/
+  HELP.md              L1 operator manual (root, installer ships this)
+  docs/                L0-L6 written standards
+  docs/help/           L1 slices for GUI + agents
+  crates/boardcraft-core/   manifest, gates, adapters
+  crates/boardcraft-mcp/    CLI + MCP
+  crates/boardcraft-app/    egui workstation
+  fixtures/            KiCad demo projects (read-only)
+  seed/                Embedded demo manifest JSON
+```
+
+## External tools (not bundled)
+
+- [KiCad](https://www.kicad.org/) - GPL, `kicad-cli` only
+- [BetterSPICE](https://bspicesim.com/) - subprocess `bspice` only (AGPL + Commons Clause)
+
+BoardCraft is **MIT OR Apache-2.0**; it does not vendor simulation or layout engine source.

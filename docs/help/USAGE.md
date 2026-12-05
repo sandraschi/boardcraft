@@ -1,0 +1,56 @@
+# Usage (GUI, CLI, MCP)
+
+## Environment variables
+
+| Variable | Purpose |
+|----------|---------|
+| `KICAD_CLI_PATH` | Full path to `kicad-cli` if not on PATH |
+| `BSPICE_PATH` | Full path to `bspice.exe` |
+| `BOARDCRAFT_REPO_ROOT` | Resolve relative fixture and seed paths |
+| `BOARDCRAFT_READ_ROOT` / `BOARDCRAFT_WRITE_ROOT` | MCP automation sandboxes (required for `mcp` subcommand) |
+
+## Desktop app (Tier 2 shell)
+
+- **Eight menus**: File, Edit, View, Insert, Modify, Commands, Window, Help (per fleet craft menu standard).
+- **Sidebar workbenches**: Gates, Schematic, Simulation, Board, Fabrication, Assistant.
+- **Help > BoardCraft Help Center**: embedded docs from `docs/help/` plus full `HELP.md`.
+- **View > Theme**: Dark / Light (Bench palette planned for beta screenshots).
+
+Chat dock (Assistant) requires a configured model; sending without one shows an explicit error.
+
+## CLI
+
+```powershell
+$env:BOARDCRAFT_REPO_ROOT = (Get-Location).Path
+cargo run -p boardcraft-mcp -- load-demo
+cargo run -p boardcraft-mcp -- tier1 --project-id demo-psu-01
+cargo run -p boardcraft-mcp -- tier2 --project-id demo-psu-01
+cargo run -p boardcraft-mcp -- run-erc --project-id demo-psu-01
+cargo run -p boardcraft-mcp -- run-drc --project-id demo-psu-01
+cargo run -p boardcraft-mcp -- run-gerbers --project-id demo-psu-01
+cargo run -p boardcraft-mcp -- run-spice-tran --project-id demo-psu-01
+```
+
+Database default: `%LOCALAPPDATA%\boardcraft\boardcraft.db`. Override with `--db path`.
+
+## MCP stdio
+
+```powershell
+cargo run -p boardcraft-mcp -- mcp `
+  --automation-read-root D:\KiCadProjects `
+  --automation-write-root D:\KiCadProjects\out
+```
+
+Tools include `boardcraft_run_tier2`, `boardcraft_run_drc`, `boardcraft_run_gerbers`, `boardcraft_run_spice_tran`, plus Tier 1 tools.
+
+JSON arguments use `project_id` for project-scoped operations.
+
+## MCP vs kicad-mcp / bspice mcp
+
+| Server | Owns |
+|--------|------|
+| **BoardCraft** | Project gate manifest, batch walkthroughs, fab readiness |
+| **kicad-mcp** | KiCad IPC edits, React dashboard |
+| **bspice mcp** | In-editor SPICE agent tools |
+
+BoardCraft calls **CLI binaries** only; it does not replace those MCP servers.
