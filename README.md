@@ -17,7 +17,7 @@
 | **Integration** | [docs/MAKERCRAFT_BRIDGE.md](docs/MAKERCRAFT_BRIDGE.md) |
 | **Beta** | [docs/STORYTOLD_BETA_TODO.md](docs/STORYTOLD_BETA_TODO.md) |
 
-## Feature matrix (v0.2.0 Tier 2)
+## Feature matrix (v0.2.1 Tier 2)
 
 | Area | Status |
 |------|--------|
@@ -34,7 +34,7 @@
 | MCP stdio (13 tools) | **Implemented** |
 | 8-menu shell, workbenches, Help Center | **Partial** - Insert/Modify menus, command palette and the Deutsch toggle are inert |
 | Chat dock (model required) | **Stub** (Tier 3) |
-| NSIS installer | **Implemented** (v0.2.0 release) |
+| NSIS installer | **Implemented** |
 | Beta screenshots | **Mock images only** (`assets/*.jpg`); real captures pending |
 
 Open findings and the order of work: [docs/assessments/2026-12-05_fable-5.2_assessment.md](docs/assessments/2026-12-05_fable-5.2_assessment.md).
@@ -57,7 +57,7 @@ Requires Rust stable. KiCad and BetterSPICE are expected on the operator machine
 - `crates/boardcraft-mcp` - L2 CLI + MCP
 - `crates/boardcraft-app` - L3 egui (`boardcraft-app`)
 
-Public on GitHub since 2026-12-05 (v0.2.0). Craft admission gate item 4 (session-log tick) is still open, and the Storytold submission waits on the assessment items above.
+Public on GitHub since 2026-12-05. Use v0.2.1 or later: v0.2.0 gates could report PASS without evidence. Craft admission gate item 4 (session-log tick) is still open, and the Storytold submission waits on the assessment items above.
 
 ## Live tests
 

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+(nothing yet)
+
+## 0.2.1 - 2026-12-05
+
 Gate integrity pass after the 2026-12-05 assessment (`docs/assessments/`). Adapters are now
 checked against the real tools: kicad-cli 10.0.3 and bspice 1.0.0.
 
