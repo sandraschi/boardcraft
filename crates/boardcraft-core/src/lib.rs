@@ -11,7 +11,9 @@ pub mod import_kicad;
 pub mod limits;
 pub mod manifest;
 pub mod paths;
+pub mod pcb_preview;
 pub mod pipeline;
+pub mod viz;
 pub mod staleness;
 pub mod store;
 
@@ -19,7 +21,12 @@ pub use command::{dispatch, seed_demo_gates, Command};
 pub use error::{BoardError, Result};
 pub use help::{HelpPanel, HelpTopic, ABOUT_TEXT, LICENSES_TEXT};
 pub use manifest::GateStatus;
+pub use pcb_preview::{board_extents_from_pcb, BoardExtents};
 pub use pipeline::{refresh_toolchain, run_erc, run_spice_import, run_spice_validate};
+pub use viz::{
+    colorful_layer_stack, default_tran_json_path, load_tran_plot, limit_bands, sample_tran_at,
+    stack_model_from_pcb, PcbStackModel, Rgb8, StackLayer, TranPlot, TranSeries,
+};
 pub use store::BoardStore;
 
 use std::path::PathBuf;
