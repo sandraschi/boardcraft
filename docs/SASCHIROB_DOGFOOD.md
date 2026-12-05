@@ -1,68 +1,55 @@
 # Saschirob controller board dogfood
 
-BoardCraft proves electrical sign-off for **Saschirob** open-hardware electronics. Nori A3 keeps production PCBs and harness docs private; this path is the fleet-open alternative aligned with [`rust-saschirob-mcp`](../../rust-saschirob-mcp) and [`robotcraft`](../../robotcraft).
+BoardCraft proves electrical sign-off for **Saschirob** open-hardware electronics. Nori A3 keeps production PCBs private; this is the open, gated alternative. Robot/sim/fab narrative lives in **robotcraft**; archived MCP code is a **read-only checkout** on disk only.
 
-## Two-repo layout
+## Canonical layout (edit here)
 
-| Repo | Role |
-|------|------|
-| **rust-saschirob-mcp** | **Canonical** KiCad under `electronics/saschirob-pdu/`; spec in `docs/ELECTRICAL_POWER_SCHEMATIC.md` |
-| **boardcraft** | Gate orchestration; **CI mirror** at `fixtures/saschirob_pdu/` (sync script below) |
+| Path | Purpose |
+|------|---------|
+| `electronics/saschirob-pdu/` | KiCad project (hierarchical PDU schematic) |
+| `docs/saschirob/ELECTRICAL_POWER_SCHEMATIC.md` | P2 power architecture spec |
+| `fixtures/saschirob_pdu/` | CI/demo mirror (run sync script after KiCad edits) |
 
 ```
-rust-saschirob-mcp/electronics/saschirob-pdu/   <-- edit here
-            |
-            |  scripts/sync-saschirob-pdu-fixture.ps1
-            v
-boardcraft/fixtures/saschirob_pdu/              <-- embedded demo + tests
+electronics/saschirob-pdu/          <-- edit in KiCad
+        |
+        |  scripts/sync-saschirob-pdu-fixture.ps1
+        v
+fixtures/saschirob_pdu/             <-- tests + embedded demo seed
 ```
+
+**Retired:** `rust-saschirob-mcp` (GitHub archived). Local clone: `D:\Dev\repos\rust-saschirob-mcp` read-only reference. See `robotcraft/docs/lineage/RUST_SASCHIROB_MCP_RETIREMENT.md`.
 
 ## Demo project
 
 | Field | Value |
-|-------|-------|
+|-------|------|
 | Project id | `saschirob-pdu-01` |
 | Root (default) | `fixtures/saschirob_pdu` |
-| Schematic | `saschirob-pdu.kicad_sch` (4 hierarchical sheets) |
-| PCB | not yet (layout gates skipped until `.kicad_pcb` exists) |
-
-Load with **Load demo** in the app, MCP `load-demo`, or fresh SQLite store seed.
+| Schematic | `saschirob-pdu.kicad_sch` |
+| PCB | not yet |
 
 ## Operator commands
 
 ```powershell
 Set-Location D:\Dev\repos\boardcraft
 $env:BOARDCRAFT_REPO_ROOT = (Get-Location).Path
-$env:SASCHIROB_REPO_ROOT = "D:\Dev\repos\rust-saschirob-mcp"
 cargo run -p boardcraft-mcp -- load-demo
 cargo run -p boardcraft-mcp -- erc --project-id saschirob-pdu-01
-cargo run -p boardcraft-mcp -- tier1 --project-id saschirob-pdu-01
-```
-
-After editing KiCad in saschirob:
-
-```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\sync-saschirob-pdu-fixture.ps1
 ```
 
-Optional: set `SASCHIROB_REPO_ROOT` and use canonical tree directly by importing a project with `root_path` pointing at `../rust-saschirob-mcp/electronics/saschirob-pdu` (absolute path on your machine).
+## Roadmap boards
 
-## Roadmap boards (not in tree yet)
-
-1. **saschirob-pdu** (this dogfood) - power, E-stop, Feetech buses, 5 V logic
-2. **saschirob-servo-hub** - bench FE-URT class adapter, test points
-3. **saschirob-estop-io** - RP2040-class sense and watchdog
-4. **saschirob-dock** - pogo and IR dock (Saschirob-only)
+1. **saschirob-pdu** (active skeleton)
+2. **saschirob-servo-hub** - FE-URT class bench adapter
+3. **saschirob-estop-io** - MCU sense and watchdog
+4. **saschirob-dock** - pogo and IR dock
 
 ## Cross-craft
 
-| Craft | Touches electronics how |
-|-------|---------------------------|
-| **MakerCraft** | Bench bring-up after gerbers (see `MAKERCRAFT_BRIDGE.md`) |
-| **RobotCraft** | URDF and mechanical plans; link only, no crate dependency |
-| **rust-saschirob-mcp** | Feetech protection firmware (complements, does not replace, PDU) |
-| **norirobotics-mcp** | A3 reference math in `DIY_A3_EQUIVALENT.md`, not vendor schematics |
-
-## Nori A3 "trouble" we address
-
-Public Nori docs lag on power and cabling; their EE hiring focuses on **prototype-to-production PCB consolidation**, harnesses, and commissioning fixtures. Dogfood here forces **ERC (and later DRC) on every revision** before Metalab or JLCPCB, with artifacts Fable can review in GitHub.
+| Craft | Role |
+|-------|------|
+| **robotcraft** | Saschibot kinematics, fab CAD ingest (phase 2), sim dojos |
+| **makercraft** | Bench bring-up after gerbers |
+| **norirobotics-mcp** | A3 reference math, not vendor schematics |

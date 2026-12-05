@@ -7,9 +7,15 @@ pub fn resolve_project_root(root_path: &str) -> PathBuf {
     if p.is_absolute() {
         return p.to_path_buf();
     }
-    if root_path == "fleet:saschirob-pdu" {
-        if let Ok(sas) = std::env::var("SASCHIROB_REPO_ROOT") {
-            let pdu = PathBuf::from(sas).join("electronics/saschirob-pdu");
+    if root_path == "fleet:saschirob-pdu" || root_path == "electronics/saschirob-pdu" {
+        if let Ok(repo) = std::env::var("BOARDCRAFT_REPO_ROOT") {
+            let pdu = PathBuf::from(&repo).join("electronics/saschirob-pdu");
+            if pdu.is_dir() {
+                return pdu;
+            }
+        }
+        if let Ok(manifest) = std::env::var("CARGO_MANIFEST_DIR") {
+            let pdu = PathBuf::from(manifest).join("../../electronics/saschirob-pdu");
             if pdu.is_dir() {
                 return pdu;
             }

@@ -27,11 +27,12 @@ Digital breadboard and logic learning; not a substitute for analog SPICE or KiCa
 
 Open A3-class **power and controller** electronics for the Saschirob humanoid:
 
-- Canonical KiCad: `rust-saschirob-mcp/electronics/saschirob-pdu/`
-- BoardCraft demo id: `saschirob-pdu-01` (fixture mirror + ERC gates)
+- Canonical KiCad: `electronics/saschirob-pdu/` (this repo)
+- Demo id: `saschirob-pdu-01` via `fixtures/saschirob_pdu/`
 - Full write-up: [SASCHIROB_DOGFOOD.md](../SASCHIROB_DOGFOOD.md)
+- Archived MCP: read-only `rust-saschirob-mcp` checkout; lineage in robotcraft `docs/lineage/RUST_SASCHIROB_MCP_RETIREMENT.md`
 
-RobotCraft stays mechanical (URDF, fabrication STL/DXF). Saschirob MCP stays bus firmware and demo oracles. No Rust dependency between repos.
+RobotCraft owns robot studio and planned fab/sim ingest. No Rust crate dependency between repos.
 
 ## craft-launcher (planned Tier 3)
 

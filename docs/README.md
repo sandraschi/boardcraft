@@ -40,7 +40,8 @@ boardcraft/
   crates/boardcraft-core/   manifest, gates, adapters
   crates/boardcraft-mcp/    CLI + MCP
   crates/boardcraft-app/    egui workstation
-  fixtures/            KiCad demo projects (read-only)
+  electronics/         Canonical KiCad (Saschirob PDU dogfood)
+  fixtures/            KiCad demo mirrors for CI (sync from electronics/)
   seed/                Embedded demo manifest JSON
 ```
 

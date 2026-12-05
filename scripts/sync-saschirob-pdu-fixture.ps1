@@ -1,20 +1,16 @@
-# Sync canonical Saschirob PDU KiCad from rust-saschirob-mcp into boardcraft fixtures (CI mirror).
+# Sync canonical Saschirob PDU KiCad (boardcraft/electronics) into fixtures for tests and embedded demo.
 param(
-    [string]$SaschirobRoot = $env:SASCHIROB_REPO_ROOT,
     [string]$BoardcraftRoot = $env:BOARDCRAFT_REPO_ROOT
 )
 
 $ErrorActionPreference = "Stop"
 
-if (-not $SaschirobRoot -or -not (Test-Path -LiteralPath $SaschirobRoot)) {
-    $SaschirobRoot = "D:\Dev\repos\rust-saschirob-mcp"
-}
 if (-not $BoardcraftRoot -or -not (Test-Path -LiteralPath $BoardcraftRoot)) {
     $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
     $BoardcraftRoot = (Resolve-Path -LiteralPath (Join-Path $scriptDir "..")).Path
 }
 
-$src = Join-Path -Path $SaschirobRoot -ChildPath "electronics\saschirob-pdu"
+$src = Join-Path -Path $BoardcraftRoot -ChildPath "electronics\saschirob-pdu"
 $dst = Join-Path -Path $BoardcraftRoot -ChildPath "fixtures\saschirob_pdu"
 
 if (-not (Test-Path -LiteralPath $src)) {

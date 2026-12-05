@@ -12,5 +12,5 @@ Paths in the demo seed are relative to the boardcraft repo root (`fixtures/demo_
 ## saschirob_pdu
 
 **Saschirob PDU** hierarchical schematic (dogfood). Canonical source:
-`rust-saschirob-mcp/electronics/saschirob-pdu/`. Refresh this mirror with
-`scripts/sync-saschirob-pdu-fixture.ps1`. BoardCraft demo id: `saschirob-pdu-01`.
+`electronics/saschirob-pdu/`. Refresh this mirror with
+`scripts/sync-saschirob-pdu-fixture.ps1`. Demo id: `saschirob-pdu-01`.

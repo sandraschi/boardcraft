@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Saschirob PDU dogfood: `fixtures/saschirob_pdu`, seed `saschirob-pdu-01`, sync script, `docs/SASCHIROB_DOGFOOD.md`.
+- Canonical KiCad moved to `electronics/saschirob-pdu/`; `rust-saschirob-mcp` is read-only checkout only.
 
 ## 0.2.0 - 2026-12-05
 
