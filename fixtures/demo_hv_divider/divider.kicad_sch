@@ -1,0 +1,18 @@
+(kicad_sch
+	(version 20250114)
+	(generator "boardcraft-fixture")
+	(uuid "a1b2c3d4-e5f6-7890-abcd-ef1234567890")
+	(paper "A4")
+	(title_block
+		(title "HV divider placeholder (Tier 1 fixture)")
+		(date "2026-12-05")
+		(rev "0.1")
+		(company "BoardCraft fleet")
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)
