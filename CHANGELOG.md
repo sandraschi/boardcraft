@@ -2,7 +2,32 @@
 
 ## Unreleased
 
-(nothing yet)
+Gate integrity pass after the 2026-12-05 assessment (`docs/assessments/`). Adapters are now
+checked against the real tools: kicad-cli 10.0.3 and bspice 1.0.0.
+
+- Fixed: ERC and DRC reported PASS when kicad-cli wrote no report (`unwrap_or((0, 0))`).
+  A missing or unparseable report, or an unexpected exit code, is now FAIL.
+- Fixed: DRC ignored unrouted nets. `unconnected_items` and `schematic_parity` are counted
+  (the code read a nonexistent `unresolved` key).
+- Fixed: `bspice import` alone passed the simulation gate. Only `tran` with limits that hold can.
+- Fixed: import report and transient output were parsed with guessed keys, so counts were
+  always 0 and no probe was ever found. Parsers now use the real shapes (`matchedCount`,
+  `series[].name/values`) and reject unknown shapes.
+- Fixed: limits passed when the probe was missing or no limits were set. Both now fail.
+  Limits are checked over the last 20 % of the run (min and max), not the last sample.
+- Fixed: `bspice validate` result was discarded; error diagnostics now fail the gate.
+- Fixed: `demo-pcb-01` ran ERC on a `.kicad_pcb`. PCB-only projects skip ERC.
+- Fixed: a tool run that does not complete records FAIL instead of leaving an older PASS.
+- Fixed: walkthroughs stopped at the first failing step; they now report every step.
+- Added: `waive-gate` (CLI only) to waive the simulation gate with a written reason;
+  layout sign-off accepts a passed or waived simulation gate.
+- Added: `set-sim-limits` (CLI and MCP `boardcraft_set_sim_limits`), `run-spice-validate`
+  (CLI and MCP), per-project transient stop time.
+- Added: bspice default install path probe; KiCad probe picks the highest version folder.
+- Changed: the `.bsc` is written next to the schematic (`<name>.boardcraft.bsc`) so model
+  files resolve.
+- Tests: 85, none of the new ones can return early and pass. Captured bspice outputs in
+  `crates/boardcraft-core/tests/data/`. Live tool tests behind `BOARDCRAFT_LIVE_TOOLS=1`.
 
 ## 0.2.0 - 2026-12-05
 

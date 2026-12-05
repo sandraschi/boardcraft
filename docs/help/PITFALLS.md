@@ -16,6 +16,24 @@ Probe with `kicad-cli --version`. Pin `KICAD_CLI_PATH` to the stable build you D
 
 Full vendor library is large (optional installer). Schematic-only tutorials work with built-in models; KiCad import may mark parts **skipped** or **approximated**. Read `import_report.json` before trusting the simulation gate.
 
+## Installing BetterSPICE on Windows (checked 2026-12-05, bspice 1.0.0)
+
+Releases since 0.6.0 ship patches only. A fresh machine needs two steps, both per-user
+(no administrator rights):
+
+1. `BetterSPICE-0.5.0-Windows-Setup.exe` from the 0.5.0 release (`/S` installs silently).
+2. `BetterSPICE-1.0.0-Windows-Patch.exe` from the 1.0.0 release. It is a console program
+   that asks `[Y/n]`; let it finish, do not stop it mid-run.
+
+Verify both against the `SHA256SUMS.txt` of their release. `bspice.exe` lands in
+`%LOCALAPPDATA%\BetterSPICE\`, which BoardCraft probes after `BSPICE_PATH` and `PATH`.
+
+## Model files are resolved next to the .bsc
+
+A KiCad schematic that names a model file (`diode.mod`) imports cleanly but fails
+`validate` with `E_MODEL` when the `.bsc` sits in another folder. BoardCraft therefore
+writes `<name>.boardcraft.bsc` beside the schematic (git-ignored here).
+
 ## Import without ground
 
 `bspice validate` / `op` / `tran` fail with `E_NO_GROUND` when the imported schematic has no global ground symbol. Fix the KiCad schematic, re-run ERC, then re-import.

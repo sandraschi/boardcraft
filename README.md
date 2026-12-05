@@ -23,13 +23,21 @@
 |------|--------|
 | Gate model + pure evaluation | **Implemented** |
 | SQLite project store + fixture demo | **Implemented** |
-| Toolchain probe (KiCad + bspice) | **Implemented** |
-| ERC, spice import/validate/tran + limits | **Implemented** |
-| DRC + gerbers (when `board_pcb_relpath` set) | **Implemented** |
-| MCP stdio (12 tools) | **Implemented** |
-| 8-menu shell, workbenches, Help Center | **Implemented** |
+| Toolchain probe (KiCad + bspice, incl. default install paths) | **Implemented** |
+| ERC, DRC: fail-closed (no report or bad exit is FAIL; unconnected items and schematic parity counted) | **Implemented**, verified against kicad-cli 10.0.3 |
+| Spice import / validate / tran + limits over the settled window | **Implemented**, verified against bspice 1.0.0 |
+| Simulation waiver with a written reason (CLI only) | **Implemented** |
+| Gerber export (when `board_pcb_relpath` set) | **Partial** - gerbers only, no drill, BOM or position files |
+| Open your own KiCad project | **Missing** - demo projects only |
+| Gate staleness (input hashes) and gate history | **Missing** |
+| MCP path sandbox (`--automation-*-root`) | **Not enforced** - flags are required but unused |
+| MCP stdio (13 tools) | **Implemented** |
+| 8-menu shell, workbenches, Help Center | **Partial** - Insert/Modify menus, command palette and the Deutsch toggle are inert |
 | Chat dock (model required) | **Stub** (Tier 3) |
-| NSIS installer + beta screenshots | **Planned** |
+| NSIS installer | **Implemented** (v0.2.0 release) |
+| Beta screenshots | **Mock images only** (`assets/*.jpg`); real captures pending |
+
+Open findings and the order of work: [docs/assessments/2026-12-05_fable-5.2_assessment.md](docs/assessments/2026-12-05_fable-5.2_assessment.md).
 
 ## Quick start
 
@@ -49,4 +57,15 @@ Requires Rust stable. KiCad and BetterSPICE are expected on the operator machine
 - `crates/boardcraft-mcp` - L2 CLI + MCP
 - `crates/boardcraft-app` - L3 egui (`boardcraft-app`)
 
-**Local-only** until craft admission gate item 4 is ticked in session log and Storytold beta checklist advances.
+Public on GitHub since 2026-12-05 (v0.2.0). Craft admission gate item 4 (session-log tick) is still open, and the Storytold submission waits on the assessment items above.
+
+## Live tests
+
+`cargo test --workspace` runs without KiCad or BetterSPICE. The tests against the real tools run with:
+
+```powershell
+$env:BOARDCRAFT_LIVE_TOOLS = "1"
+cargo test --workspace
+```
+
+With that set, a missing tool fails the test. Without it each live test prints `NOT RUN`.
