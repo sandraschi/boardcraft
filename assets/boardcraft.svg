@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="BoardCraft gate timeline">
+  <rect width="256" height="256" fill="#0f1419"/>
+  <path d="M40 128h40v-48h32v96H40z" fill="#5eead4" opacity="0.9"/>
+  <path d="M112 80h40v96h32V96h32v64H112z" fill="#38bdf8" opacity="0.85"/>
+  <circle cx="200" cy="128" r="28" fill="none" stroke="#a3e635" stroke-width="8"/>
+  <text x="32" y="220" fill="#e2e8f0" font-family="Segoe UI, sans-serif" font-size="18">BoardCraft</text>
+  <text x="32" y="244" fill="#94a3b8" font-family="Segoe UI, sans-serif" font-size="12">gates: ERC / SPICE / DRC</text>
+</svg>

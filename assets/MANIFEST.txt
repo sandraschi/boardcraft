@@ -1,0 +1,4 @@
+# BoardCraft domain assets (craft-floor)
+assets/boardcraft.svg 300
+assets/gates_dark.jpg 1024
+assets/gates_light.jpg 1024
