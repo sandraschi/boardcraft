@@ -1,4 +1,4 @@
-use boardcraft_core::{limit_bands, sample_tran_at, TranPlot};
+use boardcraft_core::{limit_bands, probe_cursor_at, sample_tran_at, TranPlot};
 use boardcraft_core::manifest::SimLimit;
 use eframe::egui;
 
@@ -33,6 +33,15 @@ pub fn render_tran_animation(
     };
 
     let samples = sample_tran_at(plot, f64::from(*scrub));
+    if let Some(cursor) = probe_cursor_at(plot, limits, *scrub) {
+        ui.colored_label(
+            egui::Color32::from_rgb(253, 224, 71),
+            format!(
+                "Board highlight: {} = {:.4} {}",
+                cursor.probe, cursor.value, cursor.unit
+            ),
+        );
+    }
     ui.horizontal_wrapped(|ui| {
         for (name, val, unit) in &samples {
             ui.monospace(format!("{name}: {val:.4} {unit}"));

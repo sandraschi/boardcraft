@@ -7,10 +7,12 @@ mod sim_viz;
 
 use boardcraft_core::gates::evaluate_current;
 use boardcraft_core::{
-    board_extents_from_pcb, default_db_path, default_tran_json_path, dispatch, load_tran_plot,
-    paths::{pcb_path, resolve_project_root}, stack_model_from_pcb, BoardStore, Command,
-    GateStatus, HelpPanel, HelpTopic, PcbStackModel, TranPlot, APP_VERSION,
+    board_extents_from_pcb, default_db_path, default_tran_json_path, dispatch, load_board_mesh_glb,
+    load_tran_plot, paths::{pcb_path, resolve_project_root}, preview_paths, probe_cursor_at,
+    refresh_kicad_preview, stack_model_from_pcb, BoardMesh, BoardStore, Command, GateStatus,
+    HelpPanel, HelpTopic, PcbStackModel, ProbeCursor, TranPlot, APP_VERSION,
 };
+use board_viz::BoardViewMode;
 use eframe::egui;
 use shell::{apply_theme, menu_bar, sidebar, AppLocale, MenuActions, Workbench};
 use std::path::{Path, PathBuf};
@@ -110,6 +112,9 @@ struct BoardCraftApp {
     viz_project_key: Option<String>,
     tran_plot: Option<TranPlot>,
     stack_model: Option<PcbStackModel>,
+    board_mesh: Option<BoardMesh>,
+    board_view_mesh: bool,
+    preview_step_path: Option<PathBuf>,
     board_explode: f32,
     board_yaw_deg: f32,
     sim_scrub: f32,
@@ -149,6 +154,9 @@ impl BoardCraftApp {
             viz_project_key: None,
             tran_plot: None,
             stack_model: None,
+            board_mesh: None,
+            board_view_mesh: true,
+            preview_step_path: None,
             board_explode: 0.55,
             board_yaw_deg: 28.0,
             sim_scrub: 0.0,
@@ -209,6 +217,8 @@ impl BoardCraftApp {
             self.viz_project_key = None;
             self.tran_plot = None;
             self.stack_model = None;
+            self.board_mesh = None;
+            self.preview_step_path = None;
             return;
         };
         if self.viz_project_key.as_deref() == Some(pid.as_str()) {
@@ -219,14 +229,37 @@ impl BoardCraftApp {
         };
         let tran_path = default_tran_json_path(&pid);
         self.tran_plot = load_tran_plot(&tran_path).ok();
-        self.stack_model = if let Some(pcb_rel) = &project.board_pcb_relpath {
+        self.board_mesh = None;
+        self.preview_step_path = None;
+        if let Some(pcb_rel) = &project.board_pcb_relpath {
             let root = resolve_project_root(&project.root_path);
             let pcb = pcb_path(&root, pcb_rel);
-            board_extents_from_pcb(&pcb).map(|e| stack_model_from_pcb(e.width_mm, e.height_mm, e.thickness_mm))
+            self.stack_model = board_extents_from_pcb(&pcb)
+                .map(|e| stack_model_from_pcb(e.width_mm, e.height_mm, e.thickness_mm));
+            if refresh_kicad_preview(&pcb, &pid).is_ok() {
+                let paths = preview_paths(&pid);
+                self.preview_step_path = Some(paths.step.clone());
+                self.board_mesh = load_board_mesh_glb(&paths.glb).ok();
+            }
+            if self.stack_model.is_none() {
+                self.stack_model = Some(stack_model_from_pcb(80.0, 50.0, 1.6));
+            }
         } else {
-            Some(stack_model_from_pcb(80.0, 50.0, 1.6))
-        };
+            self.stack_model = Some(stack_model_from_pcb(80.0, 50.0, 1.6));
+        }
+        if self.board_mesh.is_some() {
+            self.board_view_mesh = true;
+        }
         self.viz_project_key = Some(pid);
+    }
+
+    fn probe_pulse(&self) -> f32 {
+        (self.sim_scrub * std::f32::consts::TAU * 2.0).sin() * 0.5 + 0.5
+    }
+
+    fn active_probe(&self, limits: &[boardcraft_core::manifest::SimLimit]) -> Option<ProbeCursor> {
+        let plot = self.tran_plot.as_ref()?;
+        probe_cursor_at(plot, limits, self.sim_scrub)
     }
 
     fn handle_menus(&mut self, actions: &mut MenuActions) {
@@ -458,11 +491,29 @@ impl BoardCraftApp {
                     ui.add(
                         egui::Slider::new(&mut self.board_yaw_deg, -60.0..=60.0).text("Yaw"),
                     );
+                    let mesh_ok = self.board_mesh.is_some();
+                    ui.add_enabled(mesh_ok, egui::Checkbox::new(&mut self.board_view_mesh, "3D GLB mesh"));
                 });
-                let response =
-                    board_viz::render_exploded_board(ui, model, self.board_explode, self.board_yaw_deg);
-                self.board_yaw_deg =
-                    board_viz::board_drag_yaw(&response, self.board_yaw_deg);
+                let mode = if self.board_view_mesh && self.board_mesh.is_some() {
+                    BoardViewMode::MeshGlb
+                } else {
+                    BoardViewMode::ExplodedLayers
+                };
+                let probe = self.active_probe(&project.sim_limits);
+                let pulse = self.probe_pulse();
+                let step = self.preview_step_path.as_deref();
+                let response = board_viz::render_board_viewport(
+                    ui,
+                    mode,
+                    model,
+                    self.board_mesh.as_ref(),
+                    self.board_explode,
+                    self.board_yaw_deg,
+                    probe.as_ref(),
+                    pulse,
+                    step,
+                );
+                self.board_yaw_deg = board_viz::board_drag_yaw(&response, self.board_yaw_deg);
             }
             let rec = project.gate(boardcraft_core::manifest::GateId::LayoutDrc);
             ui.label(format!(
