@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+(nothing yet)
+
+## 0.3.0 - 2026-12-05
+
+Tier 3 open workshop + Tier 4 viewport preview + fleet mesh hooks.
+
+- Added: KiCad project import (`ImportKiCadProject`), MCP/CLI/UI, automation write-root checks on `.bsc` and gerbers.
+- Added: Board workbench (exploded layers, GLB mesh, probe-linked highlight, net-aware pads).
+- Added: Simulation workbench tran scrub/play with limit bands.
+- Added: Sidebar project picker; Modify menu simulation limits editor (`SetSimLimits`).
+- Added: `bridge_http` client and MCP tools `boardcraft_kicad_mesh_health`, `boardcraft_kicad_mesh_call` (delegate `sch_*` / `pcb_*` to kicad-mcp).
+- Added: `skills/boardcraft-operator/SKILL.md` as MCP resource + `boardcraft_skill_read`.
+- Added: `metadata/craft-launcher.json` and `metadata/craft-ai-mcp.apps.fragment.json`.
+- Added: Saschirob alpha PCB (`saschirob-pdu.kicad_pcb`) with `VBAT_SENSE` pad; seed links layout path.
+- Dependency: `ureq` 2.12 for localhost kicad-mcp HTTP.
+
+## 0.2.1 follow-on (included in 0.3.0 history)
+
 - Added: gate staleness. Each tool result stores SHA-256 fingerprints of the files it read
   (taken before the tool starts). A PASS or FAIL whose inputs changed reads STALE and blocks
   the gates after it. Gerber export refuses a stale DRC.

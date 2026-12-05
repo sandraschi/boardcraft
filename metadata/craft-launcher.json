@@ -1,0 +1,12 @@
+{
+  "id": "boardcraft",
+  "displayName": "BoardCraft",
+  "tagline": "Simulate before you route",
+  "exe": "boardcraft-app",
+  "cli": "boardcraft-mcp",
+  "helpUri": "docs/help/",
+  "skills": ["boardcraft-operator"],
+  "fleetPeers": ["kicad-mcp", "makercraft", "bspice"],
+  "controlPort": null,
+  "notes": "Pure-Rust gate orchestration for KiCad + BetterSPICE. Delegate IPC edits to kicad-mcp on port 11016."
+}

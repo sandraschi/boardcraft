@@ -471,6 +471,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9e1b586273c5702936fe7b7d6896644d8be71e6314cfe09d3167c95f712589e8"
 
 [[package]]
+name = "base64"
+version = "0.22.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
+
+[[package]]
 name = "bit-set"
 version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -539,7 +545,7 @@ dependencies = [
 
 [[package]]
 name = "boardcraft-app"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "boardcraft-core",
  "eframe",
@@ -549,7 +555,7 @@ dependencies = [
 
 [[package]]
 name = "boardcraft-core"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "gltf",
@@ -558,11 +564,12 @@ dependencies = [
  "serde_json",
  "sha2",
  "thiserror 2.0.21",
+ "ureq",
 ]
 
 [[package]]
 name = "boardcraft-mcp"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "boardcraft-core",
  "clap",
@@ -1495,7 +1502,7 @@ version = "1.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e3ce1918195723ce6ac74e80542c5a96a40c2b26162c1957a5cd70799b8cacf7"
 dependencies = [
- "base64",
+ "base64 0.13.1",
  "byteorder",
  "gltf-json",
  "image",
@@ -3703,6 +3710,20 @@ name = "unicode-width"
 version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557"
+
+[[package]]
+name = "ureq"
+version = "2.12.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "02d1a66277ed75f640d608235660df48c8e3c19f3b4edb6a263315626cc3c01d"
+dependencies = [
+ "base64 0.22.1",
+ "log",
+ "once_cell",
+ "serde",
+ "serde_json",
+ "url",
+]
 
 [[package]]
 name = "url"

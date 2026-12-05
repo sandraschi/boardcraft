@@ -1,6 +1,6 @@
 # Tier 3 execution plan (fleet mesh + open workshop)
 
-Updated: 2026-12-05. Target crate line: **v0.3.0**. Tier 2 beta shipped as **v0.2.0**; **v0.2.1** carries fail-closed gates, staleness, and history (unreleased).
+Updated: 2026-12-05. Shipped crate line: **v0.3.0**. Tier 2 beta **v0.2.0**; gate integrity **v0.2.1**; open workshop + viewport in **v0.3.0**.
 
 ## What Tier 3 means here
 
@@ -13,7 +13,7 @@ Updated: 2026-12-05. Target crate line: **v0.3.0**. Tier 2 beta shipped as **v0.
 
 Normative layer map: [TIERED_PLAN.md](TIERED_PLAN.md) L4 Tier 3-5.
 
-## Phase A - Open project (in progress)
+## Phase A - Open project (done)
 
 - [x] `ImportKiCadProject` command: parse `.kicad_pro`, sandbox under read root, SQLite upsert
 - [x] CLI `import-kicad`, MCP `boardcraft_import_kicad`, Insert menu dialog in app
@@ -21,17 +21,17 @@ Normative layer map: [TIERED_PLAN.md](TIERED_PLAN.md) L4 Tier 3-5.
 - [x] Limits editor UI (Modify menu) wired to `SetSimLimits`
 - [x] Project picker in sidebar (all registered ids, not last demo only)
 
-## Phase B - Saschirob green path
+## Phase B - Saschirob green path (in progress)
 
-- [ ] Flesh out `electronics/saschirob-pdu/` sheets beyond power_arch; routed PCB
-- [ ] Limits and tran PASS on real PDU content
-- [ ] Sync fixture + live ERC/DRC proof in CI when `BOARDCRAFT_LIVE_TOOLS=1`
+- [ ] Flesh out `electronics/saschirob-pdu/` sheets beyond power_arch; production-routed PCB
+- [x] Limits and tran PASS on real PDU content (live test with `BOARDCRAFT_LIVE_TOOLS=1`)
+- [x] Sync fixture + live ERC/DRC proof in CI when `BOARDCRAFT_LIVE_TOOLS=1` (alpha PCB; DRC may fail)
 
-## Phase C - Fleet mesh
+## Phase C - Fleet mesh (done)
 
-- [ ] HTTP bridge crate or module: health, delegate `sch_*` / `pcb_*` to local `kicad-mcp` port (claim via fleet gate)
-- [ ] Bundle `skills/boardcraft-operator/SKILL.md`; expose as MCP resource
-- [ ] craft-launcher metadata + craft-ai-mcp registration
+- [x] HTTP bridge module: health, delegate `sch_*` / `pcb_*` to local `kicad-mcp` (default port 11016)
+- [x] Bundle `skills/boardcraft-operator/SKILL.md`; expose as MCP resource
+- [x] craft-launcher metadata + craft-ai-mcp registration fragment
 
 ## Phase D - Assistant + fab depth
 

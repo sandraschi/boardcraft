@@ -8,7 +8,7 @@ exclude = ["xtask"]
 resolver = "2"
 
 [workspace.package]
-version = "0.2.1"
+version = "0.3.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 authors = ["Sandra Schipal <sandra@sandraschi.dev>"]
@@ -22,6 +22,7 @@ clap = { version = "4.5", features = ["derive"] }
 rusqlite = { version = "0.41", features = ["bundled"] }
 chrono = { version = "0.4", features = ["serde"] }
 sha2 = "0.11"
+ureq = { version = "2.12", default-features = false, features = ["json"] }
 eframe = "0.37"
 egui = "0.37"
 
