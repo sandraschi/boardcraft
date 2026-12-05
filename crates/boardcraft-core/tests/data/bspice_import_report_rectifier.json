@@ -1,0 +1,102 @@
+{
+  "addedSupplies": [],
+  "components": 5,
+  "errors": [],
+  "file": "rectifier.kicad_sch",
+  "format": "kicad",
+  "gridMm": 1.27,
+  "matched": [
+    {
+      "confidence": 1.0,
+      "pinmap": {
+        "+": "1",
+        "−": "2"
+      },
+      "ref": "V1",
+      "rule": "source from the project's simulation fields (Sim.Pins)",
+      "sheet": "/",
+      "symbol": "rectifier_schlib:VSIN",
+      "type": "vsin",
+      "value": "${SIM.PARAMS}",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R1",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "rectifier_schlib:R",
+      "type": "res",
+      "value": "1k",
+      "variant": null
+    },
+    {
+      "confidence": 1.0,
+      "lib": "diode.mod",
+      "model": "1N4148",
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "D1",
+      "rule": "diode from the project's simulation fields (Sim.Pins)",
+      "sheet": "/",
+      "symbol": "rectifier_schlib:D",
+      "type": "diode",
+      "value": "1N4148",
+      "variant": "signal"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C1",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "rectifier_schlib:C",
+      "type": "cap",
+      "value": "100n",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R2",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "rectifier_schlib:R",
+      "type": "res",
+      "value": "100k",
+      "variant": null
+    }
+  ],
+  "matchedCount": 5,
+  "matchedPercent": 100.0,
+  "nets": {
+    "bsc": 4,
+    "merged": 0,
+    "pinsChecked": 11,
+    "rejoined": 0,
+    "source": 4
+  },
+  "parts": 5,
+  "sheets": [
+    "/"
+  ],
+  "skipped": [],
+  "skippedCount": 0,
+  "summary": "rectifier.kicad_sch: 5 components, 5 matched (100%), 0 as boxes, 0 skipped. 5 parts, 4 nets, 1 sheet(s), 0 warnings, 0 errors.",
+  "unmatched": [],
+  "unmatchedCount": 0,
+  "unmatchedPassives": 0,
+  "warnings": []
+}

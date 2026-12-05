@@ -69,6 +69,32 @@ enum SubCmd {
         #[arg(long)]
         project_id: String,
     },
+    RunSpiceValidate {
+        #[arg(long)]
+        project_id: String,
+    },
+    /// Waive the simulation gate with a written reason (CLI only, not an MCP tool)
+    WaiveGate {
+        #[arg(long)]
+        project_id: String,
+        #[arg(long, default_value = "simulation_transient")]
+        gate: String,
+        #[arg(long)]
+        reason: String,
+    },
+    /// Set transient limits, e.g. --limits '[{"probe":"V(OUT)","min":4.9,"max":5.1,"unit":"V"}]'
+    SetSimLimits {
+        #[arg(long)]
+        project_id: String,
+        #[arg(long, help = "JSON array of {probe, min, max, unit}")]
+        limits: String,
+        #[arg(long, help = "Transient stop time, e.g. 10m")]
+        stop: Option<String>,
+    },
+}
+
+fn parse_limits(text: &str) -> Result<Vec<boardcraft_core::manifest::SimLimit>, String> {
+    serde_json::from_str(text).map_err(|e| format!("limits must be a JSON array: {e}"))
 }
 
 struct Host {
@@ -171,11 +197,45 @@ impl ToolHost for Host {
             ),
             tool_schema(
                 "boardcraft_run_spice_tran",
-                "Run bspice tran and sim_limits check",
+                "Run bspice tran and check sim_limits over the settled window; the only step that can pass the simulation gate",
                 json!({
                     "type": "object",
-                    "properties": { "project_id": pid },
+                    "properties": { "project_id": pid.clone() },
                     "required": ["project_id"]
+                }),
+            ),
+            tool_schema(
+                "boardcraft_run_spice_validate",
+                "Run bspice validate on the imported circuit; error diagnostics fail the simulation gate",
+                json!({
+                    "type": "object",
+                    "properties": { "project_id": pid.clone() },
+                    "required": ["project_id"]
+                }),
+            ),
+            tool_schema(
+                "boardcraft_set_sim_limits",
+                "Replace the transient limits of a project. Each limit names a signal as bspice prints it (e.g. V(OUT)) with min and/or max. An earlier simulation pass is reset.",
+                json!({
+                    "type": "object",
+                    "properties": {
+                        "project_id": pid,
+                        "limits": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "probe": { "type": "string" },
+                                    "min": { "type": ["number", "null"] },
+                                    "max": { "type": ["number", "null"] },
+                                    "unit": { "type": "string" }
+                                },
+                                "required": ["probe", "unit"]
+                            }
+                        },
+                        "stop": { "type": "string", "description": "Transient stop time, e.g. 10m" }
+                    },
+                    "required": ["project_id", "limits"]
                 }),
             ),
         ]
@@ -218,6 +278,25 @@ impl ToolHost for Host {
             "boardcraft_run_spice_tran" => Command::RunSpiceTran {
                 project_id: project_id()?,
             },
+            "boardcraft_run_spice_validate" => Command::RunSpiceValidate {
+                project_id: project_id()?,
+            },
+            "boardcraft_set_sim_limits" => {
+                let limits = args
+                    .get("limits")
+                    .cloned()
+                    .ok_or_else(|| "limits required".to_string())?;
+                let limits = serde_json::from_value(limits)
+                    .map_err(|e| format!("limits must be an array of limits: {e}"))?;
+                Command::SetSimLimits {
+                    project_id: project_id()?,
+                    limits,
+                    stop: args
+                        .get("stop")
+                        .and_then(Value::as_str)
+                        .map(|s| s.to_string()),
+                }
+            }
             _ => return Err(format!("unknown tool: {name}")),
         };
         dispatch(&self.store, cmd).map_err(|e| e.to_string())
@@ -292,6 +371,39 @@ fn main() {
         SubCmd::RunGerbers { project_id } => {
             print_json(dispatch(&store, Command::RunGerbers { project_id }))
         }
+        SubCmd::RunSpiceValidate { project_id } => {
+            print_json(dispatch(&store, Command::RunSpiceValidate { project_id }))
+        }
+        SubCmd::WaiveGate {
+            project_id,
+            gate,
+            reason,
+        } => print_json(dispatch(
+            &store,
+            Command::WaiveGate {
+                project_id,
+                gate,
+                reason,
+            },
+        )),
+        SubCmd::SetSimLimits {
+            project_id,
+            limits,
+            stop,
+        } => match parse_limits(&limits) {
+            Ok(limits) => print_json(dispatch(
+                &store,
+                Command::SetSimLimits {
+                    project_id,
+                    limits,
+                    stop,
+                },
+            )),
+            Err(e) => {
+                eprintln!("{e}");
+                std::process::exit(2);
+            }
+        },
     }
 }
 

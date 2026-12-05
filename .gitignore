@@ -9,4 +9,6 @@ dist/
 .env
 *.bak
 *.bak.*
+# bspice import output, written next to the schematic by boardcraft
+*.boardcraft.bsc
 .DS_Store

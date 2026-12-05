@@ -1,113 +1,188 @@
-use boardcraft_core::{dispatch, kicad, BoardStore, Command};
+//! Live tests against the real tools (kicad-cli, bspice).
+//!
+//! They run only with `BOARDCRAFT_LIVE_TOOLS=1`. With that set, a missing tool is a test
+//! failure, not a silent skip. Without it each test prints that it did not run.
+//! Each project is used by exactly one test: runs share a log folder per project.
 
-#[test]
-fn live_erc_saschirob_pdu_fixture() {
-    if kicad::resolve_cli_path().is_none() {
-        return;
+use boardcraft_core::adapters::spice;
+use boardcraft_core::manifest::{GateId, SimLimit};
+use boardcraft_core::{dispatch, kicad, BoardStore, Command, GateStatus};
+
+type TestResult = Result<(), Box<dyn std::error::Error>>;
+
+fn live(test: &str) -> bool {
+    let on = std::env::var("BOARDCRAFT_LIVE_TOOLS").is_ok_and(|v| v == "1");
+    if !on {
+        eprintln!("NOT RUN: {test} (set BOARDCRAFT_LIVE_TOOLS=1 to run against real tools)");
     }
+    on
+}
+
+fn store_with_demos() -> Result<BoardStore, Box<dyn std::error::Error>> {
     std::env::set_var(
         "BOARDCRAFT_REPO_ROOT",
         format!("{}/../..", env!("CARGO_MANIFEST_DIR")),
     );
-    let Some(store) = BoardStore::open_in_memory().ok() else {
-        return;
-    };
-    if store.load_embedded_demo().is_err() {
-        return;
+    let store = BoardStore::open_in_memory()?;
+    store.load_embedded_demo()?;
+    Ok(store)
+}
+
+fn gate(
+    store: &BoardStore,
+    project: &str,
+    gate: GateId,
+) -> Result<GateStatus, Box<dyn std::error::Error>> {
+    Ok(store.get_project(project)?.gate(gate).status)
+}
+
+#[test]
+fn live_rectifier_erc_and_simulation_gate() -> TestResult {
+    if !live("live_rectifier_erc_and_simulation_gate") {
+        return Ok(());
     }
-    assert!(dispatch(
+    kicad::resolve_cli_path().ok_or("kicad-cli not found")?;
+    spice::resolve_cli_path().ok_or("bspice not found")?;
+    let store = store_with_demos()?;
+    let id = "demo-psu-01";
+    let pid = || id.to_string();
+
+    dispatch(&store, Command::RefreshToolchain { project_id: pid() })?;
+
+    // ERC: the gate must mirror the report.
+    let erc = dispatch(&store, Command::RunErc { project_id: pid() })?;
+    let errors = erc
+        .get("error_count")
+        .and_then(|n| n.as_u64())
+        .ok_or("no error_count")?;
+    let erc_gate = gate(&store, id, GateId::SchematicErc)?;
+    if errors == 0 {
+        assert_eq!(erc_gate, GateStatus::Pass);
+    } else {
+        assert_eq!(erc_gate, GateStatus::Fail);
+    }
+
+    // Import alone must not pass the simulation gate.
+    let import = dispatch(&store, Command::RunSpiceImport { project_id: pid() })?;
+    assert_eq!(
+        import
+            .get("summary")
+            .and_then(|s| s.get("components"))
+            .and_then(|n| n.as_u64()),
+        Some(5)
+    );
+    assert_eq!(
+        gate(&store, id, GateId::SimulationTransient)?,
+        GateStatus::Unknown
+    );
+
+    let validate = dispatch(&store, Command::RunSpiceValidate { project_id: pid() })?;
+    assert_eq!(validate.get("valid").and_then(|b| b.as_bool()), Some(true));
+    assert_eq!(
+        gate(&store, id, GateId::SimulationTransient)?,
+        GateStatus::Unknown
+    );
+
+    // A transient without limits is a FAIL, not a pass.
+    dispatch(&store, Command::RunSpiceTran { project_id: pid() })?;
+    assert_eq!(
+        gate(&store, id, GateId::SimulationTransient)?,
+        GateStatus::Fail
+    );
+
+    // Limits that hold: PASS.
+    let limits = |max: f64| {
+        vec![SimLimit {
+            probe: "V(RECT_OUT)".into(),
+            min: Some(0.3),
+            max: Some(max),
+            unit: "V".into(),
+        }]
+    };
+    dispatch(
+        &store,
+        Command::SetSimLimits {
+            project_id: pid(),
+            limits: limits(0.5),
+            stop: Some("10m".into()),
+        },
+    )?;
+    let tran = dispatch(&store, Command::RunSpiceTran { project_id: pid() })?;
+    assert_eq!(
+        gate(&store, id, GateId::SimulationTransient)?,
+        GateStatus::Pass,
+        "{tran}"
+    );
+
+    // Tighter limit than the real ripple: FAIL.
+    dispatch(
+        &store,
+        Command::SetSimLimits {
+            project_id: pid(),
+            limits: limits(0.38),
+            stop: None,
+        },
+    )?;
+    dispatch(&store, Command::RunSpiceTran { project_id: pid() })?;
+    assert_eq!(
+        gate(&store, id, GateId::SimulationTransient)?,
+        GateStatus::Fail
+    );
+    Ok(())
+}
+
+#[test]
+fn live_pcb_demo_drc_mirrors_the_report() -> TestResult {
+    if !live("live_pcb_demo_drc_mirrors_the_report") {
+        return Ok(());
+    }
+    kicad::resolve_cli_path().ok_or("kicad-cli not found")?;
+    let store = store_with_demos()?;
+    let id = "demo-pcb-01";
+    let pid = || id.to_string();
+    dispatch(&store, Command::RefreshToolchain { project_id: pid() })?;
+
+    let erc = dispatch(&store, Command::RunErc { project_id: pid() })?;
+    assert_eq!(erc.get("skipped").and_then(|s| s.as_bool()), Some(true));
+
+    let drc = dispatch(&store, Command::RunDrc { project_id: pid() })?;
+    assert_eq!(drc.get("skipped").and_then(|s| s.as_bool()), Some(false));
+    let errors = drc
+        .get("error_count")
+        .and_then(|n| n.as_u64())
+        .ok_or("no error_count")?;
+    let drc_gate = gate(&store, id, GateId::LayoutDrc)?;
+    if errors == 0 {
+        assert_eq!(drc_gate, GateStatus::Pass);
+    } else {
+        assert_eq!(drc_gate, GateStatus::Fail);
+        // Gerbers are refused while DRC fails.
+        assert!(dispatch(&store, Command::RunGerbers { project_id: pid() }).is_err());
+    }
+    Ok(())
+}
+
+#[test]
+fn live_saschirob_pdu_erc_completes() -> TestResult {
+    if !live("live_saschirob_pdu_erc_completes") {
+        return Ok(());
+    }
+    kicad::resolve_cli_path().ok_or("kicad-cli not found")?;
+    let store = store_with_demos()?;
+    let id = "saschirob-pdu-01";
+    dispatch(
+        &store,
+        Command::RefreshToolchain {
+            project_id: id.to_string(),
+        },
+    )?;
+    let erc = dispatch(
         &store,
         Command::RunErc {
-            project_id: "saschirob-pdu-01".into(),
+            project_id: id.to_string(),
         },
-    )
-    .is_ok());
-}
-
-#[test]
-fn live_erc_rectifier_fixture() {
-    if kicad::resolve_cli_path().is_none() {
-        return;
-    }
-    std::env::set_var(
-        "BOARDCRAFT_REPO_ROOT",
-        format!("{}/../..", env!("CARGO_MANIFEST_DIR")),
-    );
-    let Some(store) = BoardStore::open_in_memory().ok() else {
-        return;
-    };
-    if store.load_embedded_demo().is_err() {
-        return;
-    }
-    assert!(dispatch(
-        &store,
-        Command::RunErc {
-            project_id: "demo-psu-01".into(),
-        },
-    )
-    .is_ok());
-}
-
-#[test]
-fn live_drc_microwave_pcb() {
-    if kicad::resolve_cli_path().is_none() {
-        return;
-    }
-    std::env::set_var(
-        "BOARDCRAFT_REPO_ROOT",
-        format!("{}/../..", env!("CARGO_MANIFEST_DIR")),
-    );
-    let Some(store) = BoardStore::open_in_memory().ok() else {
-        return;
-    };
-    if store.load_embedded_demo().is_err() {
-        return;
-    }
-    let Some(v) = dispatch(
-        &store,
-        Command::RunDrc {
-            project_id: "demo-pcb-01".into(),
-        },
-    )
-    .ok() else {
-        return;
-    };
-    assert_eq!(v.get("skipped").and_then(|s| s.as_bool()), Some(false));
-}
-
-#[test]
-fn live_gerbers_after_drc_on_pcb_demo() {
-    if kicad::resolve_cli_path().is_none() {
-        return;
-    }
-    std::env::set_var(
-        "BOARDCRAFT_REPO_ROOT",
-        format!("{}/../..", env!("CARGO_MANIFEST_DIR")),
-    );
-    let Some(store) = BoardStore::open_in_memory().ok() else {
-        return;
-    };
-    if store.load_embedded_demo().is_err() {
-        return;
-    }
-    let _ = dispatch(
-        &store,
-        Command::RunDrc {
-            project_id: "demo-pcb-01".into(),
-        },
-    );
-    let Ok(p) = store.get_project("demo-pcb-01") else {
-        return;
-    };
-    let drc_status = p.gate(boardcraft_core::manifest::GateId::LayoutDrc).status;
-    if drc_status != boardcraft_core::GateStatus::Pass {
-        return;
-    }
-    assert!(dispatch(
-        &store,
-        Command::RunGerbers {
-            project_id: "demo-pcb-01".into(),
-        },
-    )
-    .is_ok());
+    )?;
+    assert_eq!(erc.get("skipped").and_then(|s| s.as_bool()), Some(false));
+    assert!(erc.get("error_count").and_then(|n| n.as_u64()).is_some());
+    Ok(())
 }
