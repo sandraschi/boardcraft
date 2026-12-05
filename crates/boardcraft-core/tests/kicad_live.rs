@@ -15,15 +15,13 @@ fn live_erc_saschirob_pdu_fixture() {
     if store.load_embedded_demo().is_err() {
         return;
     }
-    assert!(
-        dispatch(
-            &store,
-            Command::RunErc {
-                project_id: "saschirob-pdu-01".into(),
-            },
-        )
-        .is_ok()
-    );
+    assert!(dispatch(
+        &store,
+        Command::RunErc {
+            project_id: "saschirob-pdu-01".into(),
+        },
+    )
+    .is_ok());
 }
 
 #[test]
@@ -41,15 +39,13 @@ fn live_erc_rectifier_fixture() {
     if store.load_embedded_demo().is_err() {
         return;
     }
-    assert!(
-        dispatch(
-            &store,
-            Command::RunErc {
-                project_id: "demo-psu-01".into(),
-            },
-        )
-        .is_ok()
-    );
+    assert!(dispatch(
+        &store,
+        Command::RunErc {
+            project_id: "demo-psu-01".into(),
+        },
+    )
+    .is_ok());
 }
 
 #[test]
@@ -107,13 +103,11 @@ fn live_gerbers_after_drc_on_pcb_demo() {
     if drc_status != boardcraft_core::GateStatus::Pass {
         return;
     }
-    assert!(
-        dispatch(
-            &store,
-            Command::RunGerbers {
-                project_id: "demo-pcb-01".into(),
-            },
-        )
-        .is_ok()
-    );
+    assert!(dispatch(
+        &store,
+        Command::RunGerbers {
+            project_id: "demo-pcb-01".into(),
+        },
+    )
+    .is_ok());
 }

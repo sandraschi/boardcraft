@@ -29,7 +29,10 @@ fn list_projects_includes_demos() {
     let Some(v) = dispatch(&store, Command::ListProjects).ok() else {
         return;
     };
-    let n = v.get("projects").and_then(|p| p.as_array()).map(|a| a.len());
+    let n = v
+        .get("projects")
+        .and_then(|p| p.as_array())
+        .map(|a| a.len());
     assert!(n.unwrap_or(0) >= 3);
 }
 
@@ -147,7 +150,8 @@ fn mark_gate_roundtrip() {
         return;
     };
     assert_eq!(
-        p.gate(boardcraft_core::manifest::GateId::ToolchainReady).status,
+        p.gate(boardcraft_core::manifest::GateId::ToolchainReady)
+            .status,
         GateStatus::Pass
     );
 }
