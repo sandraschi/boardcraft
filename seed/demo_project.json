@@ -1,0 +1,14 @@
+{
+  "id": "demo-psu-01",
+  "display_name": "Demo: KiCad rectifier (simulation)",
+  "root_path": "fixtures/demo_rectifier",
+  "schematic_relpath": "rectifier.kicad_sch",
+  "board_pcb_relpath": null,
+  "spice_bsc_relpath": null,
+  "gerber_dir": null,
+  "gates": {},
+  "sim_limits": [],
+  "sim_import": null,
+  "toolchain": { "kicad_cli": null, "bspice": null },
+  "is_demo": true
+}

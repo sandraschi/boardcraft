@@ -1,0 +1,14 @@
+{
+  "id": "demo-pcb-01",
+  "display_name": "Demo: microwave PCB (DRC/gerbers)",
+  "root_path": "fixtures/demo_microwave_pcb",
+  "schematic_relpath": "microwave.kicad_pcb",
+  "board_pcb_relpath": "microwave.kicad_pcb",
+  "spice_bsc_relpath": null,
+  "gerber_dir": null,
+  "gates": {},
+  "sim_limits": [],
+  "sim_import": null,
+  "toolchain": { "kicad_cli": null, "bspice": null },
+  "is_demo": true
+}
