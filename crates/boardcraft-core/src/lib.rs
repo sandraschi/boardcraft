@@ -12,6 +12,7 @@ pub mod limits;
 pub mod manifest;
 pub mod mesh_glb;
 pub mod paths;
+pub mod pcb_parse;
 pub mod pcb_preview;
 pub mod pipeline;
 pub mod viz;
@@ -23,6 +24,9 @@ pub use error::{BoardError, Result};
 pub use help::{HelpPanel, HelpTopic, ABOUT_TEXT, LICENSES_TEXT};
 pub use manifest::GateStatus;
 pub use mesh_glb::{load_board_mesh_glb, probe_cursor_at, BoardMesh, MeshBounds, ProbeCursor};
+pub use pcb_parse::{
+    board_frame_from_pcb_text, pad_anchors_from_pcb_text, probe_local_xy, BoardFrame, PadAnchor,
+};
 pub use pcb_preview::{
     board_extents_from_pcb, preview_paths, refresh_kicad_preview, BoardExtents, PcbPreviewPaths,
 };
