@@ -14,10 +14,10 @@ pub mod pipeline;
 pub mod store;
 
 pub use command::{dispatch, seed_demo_gates, Command};
-pub use pipeline::{refresh_toolchain, run_erc, run_spice_import, run_spice_validate};
 pub use error::{BoardError, Result};
 pub use help::{HelpPanel, HelpTopic, ABOUT_TEXT, LICENSES_TEXT};
 pub use manifest::GateStatus;
+pub use pipeline::{refresh_toolchain, run_erc, run_spice_import, run_spice_validate};
 pub use store::BoardStore;
 
 use std::path::PathBuf;

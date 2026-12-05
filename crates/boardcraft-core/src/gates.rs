@@ -83,7 +83,11 @@ fn prerequisite_met(project: &BoardProject, gate: GateId) -> Prereq {
                     reason: "BetterSPICE (bspice) not found; set BSPICE_PATH for simulation".into(),
                 };
             }
-            gate_must_pass(project, GateId::SchematicErc, "ERC must pass before simulation")
+            gate_must_pass(
+                project,
+                GateId::SchematicErc,
+                "ERC must pass before simulation",
+            )
         }
         GateId::LayoutDrc => {
             let t = toolchain_prereq(project);

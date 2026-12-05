@@ -22,18 +22,12 @@ pub fn check_tran_limits(report_path: &Path, limits: &[SimLimit]) -> Result<(boo
             checked += 1;
             if let Some(min) = lim.min {
                 if val < min {
-                    failures.push(format!(
-                        "{}={val} below min {min} {}",
-                        lim.probe, lim.unit
-                    ));
+                    failures.push(format!("{}={val} below min {min} {}", lim.probe, lim.unit));
                 }
             }
             if let Some(max) = lim.max {
                 if val > max {
-                    failures.push(format!(
-                        "{}={val} above max {max} {}",
-                        lim.probe, lim.unit
-                    ));
+                    failures.push(format!("{}={val} above max {max} {}", lim.probe, lim.unit));
                 }
             }
         }

@@ -1,6 +1,6 @@
 use crate::adapters::{self, kicad, spice};
-use crate::manifest::{GateId, GateRecord, GateStatus};
 use crate::limits::check_tran_limits;
+use crate::manifest::{GateId, GateRecord, GateStatus};
 use crate::paths::{pcb_path, resolve_project_root, schematic_path};
 use crate::store::BoardStore;
 use crate::{BoardError, Result};
@@ -149,13 +149,7 @@ pub fn run_spice_tran(store: &BoardStore, project_id: &str) -> Result<serde_json
         (false, "bspice tran failed".into())
     };
     let (status, msg) = if cli_ok && limits_ok {
-        (
-            GateStatus::Pass,
-            format!(
-                "tran ok; {}",
-                limits_msg
-            ),
-        )
+        (GateStatus::Pass, format!("tran ok; {}", limits_msg))
     } else if cli_ok {
         (
             GateStatus::Fail,
@@ -290,10 +284,7 @@ pub fn run_gerbers(store: &BoardStore, project_id: &str) -> Result<serde_json::V
     } else {
         (
             GateStatus::Fail,
-            format!(
-                "gerber export failed; log {}",
-                outcome.log_path.display()
-            ),
+            format!("gerber export failed; log {}", outcome.log_path.display()),
         )
     };
     p.gerber_dir = Some(out_dir.display().to_string());
@@ -321,14 +312,12 @@ pub fn run_tier2_walkthrough(store: &BoardStore, project_id: &str) -> Result<ser
     if store.get_project(project_id)?.toolchain.bspice.is_some() {
         spice_import = run_spice_import(store, project_id)?;
         let _ = run_spice_validate(store, project_id)?;
-        spice_tran = run_spice_tran(store, project_id).unwrap_or_else(|e| {
-            serde_json::json!({ "error": e.to_string() })
-        });
+        spice_tran = run_spice_tran(store, project_id)
+            .unwrap_or_else(|e| serde_json::json!({ "error": e.to_string() }));
     }
     let drc = run_drc(store, project_id)?;
-    let gerbers = run_gerbers(store, project_id).unwrap_or_else(|e| {
-        serde_json::json!({ "error": e.to_string() })
-    });
+    let gerbers = run_gerbers(store, project_id)
+        .unwrap_or_else(|e| serde_json::json!({ "error": e.to_string() }));
     let gates = crate::gates::evaluate_all(&store.get_project(project_id)?);
     Ok(serde_json::json!({
         "project_id": project_id,
@@ -363,8 +352,8 @@ pub fn run_spice_validate(store: &BoardStore, project_id: &str) -> Result<serde_
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::store::BoardStore;
     use crate::paths::fixture_demo_rectifier;
+    use crate::store::BoardStore;
 
     #[test]
     fn tier1_erc_walkthrough_when_kicad_available() {

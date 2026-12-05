@@ -122,10 +122,7 @@ fn default_schematic_relpath() -> String {
 
 impl BoardProject {
     pub fn gate(&self, id: GateId) -> GateRecord {
-        self.gates
-            .get(id.as_str())
-            .cloned()
-            .unwrap_or_default()
+        self.gates.get(id.as_str()).cloned().unwrap_or_default()
     }
 
     pub fn set_gate(&mut self, id: GateId, record: GateRecord) {

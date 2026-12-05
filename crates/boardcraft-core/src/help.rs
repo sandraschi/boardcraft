@@ -79,10 +79,9 @@ impl HelpTopic {
 
     pub fn panel(self) -> HelpPanel {
         match self {
-            HelpTopic::GetStarted
-            | HelpTopic::Usage
-            | HelpTopic::Gates
-            | HelpTopic::Pitfalls => HelpPanel::Operator,
+            HelpTopic::GetStarted | HelpTopic::Usage | HelpTopic::Gates | HelpTopic::Pitfalls => {
+                HelpPanel::Operator
+            }
             HelpTopic::FleetMap | HelpTopic::SaschirobDogfood | HelpTopic::OtherCrafts => {
                 HelpPanel::Ecosystem
             }
