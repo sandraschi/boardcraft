@@ -16,7 +16,7 @@ Each gate stores `status`, `message`, `ran_at`, and optional `log_path` on the p
 | `layout_drc` | Blocked until sim passes | `kicad-cli pcb drc` when `board_pcb_relpath` set; else **skipped** (schematic-only) |
 | `fabrication_bom` | Blocked until DRC passes | Gerber export dir + manifest path when PCB present |
 
-Statuses: **pass**, **fail**, **blocked** (prerequisite), **skipped** (not applicable), **unknown** (not run).
+Statuses: **pass**, **fail**, **blocked** (prerequisite), **skipped** (not applicable or waived), **stale** (inputs changed since the run), **unknown** (not run).
 
 ## Workbench mapping
 
@@ -49,6 +49,22 @@ Statuses: **pass**, **fail**, **blocked** (prerequisite), **skipped** (not appli
 - **A re-run that does not complete records FAIL**, so an earlier PASS never outlives it.
 - The `.bsc` is written next to the schematic as `<name>.boardcraft.bsc` because bspice
   resolves model files relative to it.
+
+## Stale results and history
+
+- Every tool result stores a fingerprint (SHA-256, size, modification time) of the files it
+  read, taken before the tool started: ERC the `.kicad_sch` and `.kicad_pro` files under
+  the schematic's folder; simulation the `.kicad_sch` and SPICE model files there; DRC the
+  `.kicad_pcb` plus `.kicad_pro` and `.kicad_dru` beside it; fabrication the `.kicad_pcb`.
+- When one of those files changes, a PASS or FAIL reads **STALE** and the gates after it
+  are blocked until it is run again. A file that was only touched (same content) is not stale.
+- Validate and transient results are tied to the files the last import read. Edit the
+  schematic after the import and the simulation result is stale: import again.
+- Gerber export refuses a stale DRC.
+- Skips and waivers have no input files and do not go stale.
+- Every result, including failed runs, waivers and limit changes, is appended to the gate
+  history: `boardcraft-mcp gate-history --project-id <id> [--gate layout_drc] [--limit 20]`
+  or the MCP tool `boardcraft_gate_history`.
 
 ## Honesty rules
 

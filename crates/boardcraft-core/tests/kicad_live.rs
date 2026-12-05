@@ -62,6 +62,12 @@ fn live_rectifier_erc_and_simulation_gate() -> TestResult {
         assert_eq!(erc_gate, GateStatus::Fail);
     }
 
+    // The ERC result is tied to the schematic it read.
+    let erc_inputs = store.get_project(id)?.gate(GateId::SchematicErc).inputs;
+    assert!(erc_inputs
+        .iter()
+        .any(|i| i.path.ends_with("rectifier.kicad_sch") && i.sha256.len() == 64));
+
     // Import alone must not pass the simulation gate.
     let import = dispatch(&store, Command::RunSpiceImport { project_id: pid() })?;
     assert_eq!(
@@ -113,6 +119,15 @@ fn live_rectifier_erc_and_simulation_gate() -> TestResult {
         GateStatus::Pass,
         "{tran}"
     );
+    // The simulation result is tied to the schematic and its model file.
+    let sim_inputs = store
+        .get_project(id)?
+        .gate(GateId::SimulationTransient)
+        .inputs;
+    assert!(sim_inputs.iter().any(|i| i.path.ends_with("diode.mod")));
+    assert!(sim_inputs
+        .iter()
+        .any(|i| i.path.ends_with("rectifier.kicad_sch")));
 
     // Tighter limit than the real ripple: FAIL.
     dispatch(

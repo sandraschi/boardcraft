@@ -73,6 +73,15 @@ enum SubCmd {
         #[arg(long)]
         project_id: String,
     },
+    /// Past gate results of a project, newest first
+    GateHistory {
+        #[arg(long)]
+        project_id: String,
+        #[arg(long)]
+        gate: Option<String>,
+        #[arg(long)]
+        limit: Option<u32>,
+    },
     /// Waive the simulation gate with a written reason (CLI only, not an MCP tool)
     WaiveGate {
         #[arg(long)]
@@ -214,6 +223,19 @@ impl ToolHost for Host {
                 }),
             ),
             tool_schema(
+                "boardcraft_gate_history",
+                "Past gate results of a project, newest first, each with the fingerprints of the files it was computed from",
+                json!({
+                    "type": "object",
+                    "properties": {
+                        "project_id": pid.clone(),
+                        "gate": { "type": "string", "description": "Optional gate id, e.g. layout_drc" },
+                        "limit": { "type": "integer", "minimum": 1, "maximum": 500 }
+                    },
+                    "required": ["project_id"]
+                }),
+            ),
+            tool_schema(
                 "boardcraft_set_sim_limits",
                 "Replace the transient limits of a project. Each limit names a signal as bspice prints it (e.g. V(OUT)) with min and/or max. An earlier simulation pass is reset.",
                 json!({
@@ -280,6 +302,17 @@ impl ToolHost for Host {
             },
             "boardcraft_run_spice_validate" => Command::RunSpiceValidate {
                 project_id: project_id()?,
+            },
+            "boardcraft_gate_history" => Command::GateHistory {
+                project_id: project_id()?,
+                gate: args
+                    .get("gate")
+                    .and_then(Value::as_str)
+                    .map(|s| s.to_string()),
+                limit: args
+                    .get("limit")
+                    .and_then(Value::as_u64)
+                    .map(|n| u32::try_from(n).unwrap_or(u32::MAX)),
             },
             "boardcraft_set_sim_limits" => {
                 let limits = args
@@ -374,6 +407,18 @@ fn main() {
         SubCmd::RunSpiceValidate { project_id } => {
             print_json(dispatch(&store, Command::RunSpiceValidate { project_id }))
         }
+        SubCmd::GateHistory {
+            project_id,
+            gate,
+            limit,
+        } => print_json(dispatch(
+            &store,
+            Command::GateHistory {
+                project_id,
+                gate,
+                limit,
+            },
+        )),
         SubCmd::WaiveGate {
             project_id,
             gate,

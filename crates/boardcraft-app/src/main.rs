@@ -3,7 +3,7 @@
 mod help_ui;
 mod shell;
 
-use boardcraft_core::gates::evaluate_all;
+use boardcraft_core::gates::evaluate_current;
 use boardcraft_core::{
     default_db_path, dispatch, BoardStore, Command, GateStatus, HelpPanel, HelpTopic, APP_VERSION,
 };
@@ -77,6 +77,7 @@ fn status_label(status: GateStatus) -> &'static str {
         GateStatus::Fail => "FAIL",
         GateStatus::Blocked => "BLOCKED",
         GateStatus::Skipped => "SKIP",
+        GateStatus::Stale => "STALE",
         GateStatus::Unknown => "UNKNOWN",
     }
 }
@@ -275,7 +276,7 @@ impl BoardCraftApp {
                 .as_ref()
                 .and_then(|pid| self.store.get_project(pid).ok()),
         ) {
-            let evals = evaluate_all(&project);
+            let evals = evaluate_current(&project);
             egui::Grid::new("gate_grid").show(ui, |ui| {
                 ui.label("Gate");
                 ui.label("Status");
@@ -289,6 +290,7 @@ impl BoardCraftApp {
                             GateStatus::Fail => egui::Color32::LIGHT_RED,
                             GateStatus::Blocked => egui::Color32::YELLOW,
                             GateStatus::Skipped => egui::Color32::GRAY,
+                            GateStatus::Stale => egui::Color32::from_rgb(234, 120, 20),
                             _ => egui::Color32::GRAY,
                         },
                         status_label(ev.status),

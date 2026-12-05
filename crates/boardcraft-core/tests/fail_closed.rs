@@ -205,3 +205,164 @@ fn old_project_blobs_with_approximated_still_load() -> TestResult {
     assert_eq!(s.components, 0);
     Ok(())
 }
+
+fn gate_status(v: &serde_json::Value, gate: &str) -> Option<String> {
+    v.get("gates")?
+        .as_array()?
+        .iter()
+        .find(|g| g.get("gate").and_then(|n| n.as_str()) == Some(gate))?
+        .get("status")?
+        .as_str()
+        .map(|s| s.to_string())
+}
+
+#[test]
+fn edited_input_turns_a_pass_stale_and_blocks_the_next_gate() -> TestResult {
+    use boardcraft_core::manifest::GateRecord;
+    use boardcraft_core::staleness;
+
+    let dir = std::env::temp_dir().join("boardcraft-stale-eval");
+    std::fs::create_dir_all(&dir)?;
+    let sch = dir.join("board.kicad_sch");
+    std::fs::write(&sch, "(kicad_sch (version 1))")?;
+
+    let store = store_with_demos()?;
+    let id = "demo-psu-01";
+    let mut p = store.get_project(id)?;
+    p.toolchain.kicad_cli = Some("kicad-cli".into());
+    p.toolchain.bspice = Some("bspice".into());
+    p.set_gate(
+        GateId::SchematicErc,
+        GateRecord {
+            status: GateStatus::Pass,
+            message: "ERC clean".into(),
+            ran_at: None,
+            log_path: None,
+            inputs: vec![staleness::fingerprint(&sch)?],
+        },
+    );
+    store.upsert_project(&p)?;
+
+    let eval = |store: &BoardStore| {
+        dispatch(
+            store,
+            Command::EvaluateGates {
+                project_id: id.into(),
+            },
+        )
+    };
+    let before = eval(&store)?;
+    assert_eq!(
+        gate_status(&before, "schematic_erc").as_deref(),
+        Some("pass")
+    );
+
+    std::fs::write(&sch, "(kicad_sch (version 1) (symbol))")?;
+    let after = eval(&store)?;
+    assert_eq!(
+        gate_status(&after, "schematic_erc").as_deref(),
+        Some("stale")
+    );
+    assert_eq!(
+        gate_status(&after, "simulation_transient").as_deref(),
+        Some("blocked")
+    );
+
+    // The stored record is untouched: staleness is computed, not written.
+    assert_eq!(
+        store.get_project(id)?.gate(GateId::SchematicErc).status,
+        GateStatus::Pass
+    );
+    Ok(())
+}
+
+#[test]
+fn gate_history_is_append_only_and_newest_first() -> TestResult {
+    let store = store_with_demos()?;
+    let id = "demo-pcb-01";
+    mark(&store, id, "schematic_erc", "fail")?;
+    mark(&store, id, "schematic_erc", "pass")?;
+    dispatch(
+        &store,
+        Command::WaiveGate {
+            project_id: id.into(),
+            gate: "simulation_transient".into(),
+            reason: "PCB-only RF demo, nothing to simulate".into(),
+        },
+    )?;
+
+    let all = dispatch(
+        &store,
+        Command::GateHistory {
+            project_id: id.into(),
+            gate: None,
+            limit: None,
+        },
+    )?;
+    let entries = all
+        .get("entries")
+        .and_then(|e| e.as_array())
+        .ok_or("no entries")?;
+    assert_eq!(entries.len(), 3);
+    let field = |i: usize, k: &str| {
+        entries[i]
+            .get(k)
+            .and_then(|v| v.as_str())
+            .map(|s| s.to_string())
+    };
+    assert_eq!(field(0, "gate").as_deref(), Some("simulation_transient"));
+    assert_eq!(field(0, "status").as_deref(), Some("skipped"));
+    assert_eq!(field(1, "status").as_deref(), Some("pass"));
+    assert_eq!(field(2, "status").as_deref(), Some("fail"));
+
+    let erc_only = dispatch(
+        &store,
+        Command::GateHistory {
+            project_id: id.into(),
+            gate: Some("schematic_erc".into()),
+            limit: Some(1),
+        },
+    )?;
+    assert_eq!(erc_only.get("count").and_then(|n| n.as_u64()), Some(1));
+
+    let missing = dispatch(
+        &store,
+        Command::GateHistory {
+            project_id: "no-such-project".into(),
+            gate: None,
+            limit: None,
+        },
+    );
+    assert!(missing.is_err());
+    Ok(())
+}
+
+#[test]
+fn failed_run_is_written_to_history() -> TestResult {
+    let store = store_with_demos()?;
+    let id = "demo-psu-01";
+    let mut p = store.get_project(id)?;
+    p.schematic_relpath = "does_not_exist.kicad_sch".into();
+    store.upsert_project(&p)?;
+    let _ = dispatch(
+        &store,
+        Command::RunErc {
+            project_id: id.into(),
+        },
+    );
+    let h = dispatch(
+        &store,
+        Command::GateHistory {
+            project_id: id.into(),
+            gate: Some("schematic_erc".into()),
+            limit: None,
+        },
+    )?;
+    let first = h
+        .get("entries")
+        .and_then(|e| e.as_array())
+        .and_then(|a| a.first())
+        .ok_or("history is empty")?;
+    assert_eq!(first.get("status").and_then(|s| s.as_str()), Some("fail"));
+    Ok(())
+}

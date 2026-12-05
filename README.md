@@ -29,9 +29,9 @@
 | Simulation waiver with a written reason (CLI only) | **Implemented** |
 | Gerber export (when `board_pcb_relpath` set) | **Partial** - gerbers only, no drill, BOM or position files |
 | Open your own KiCad project | **Missing** - demo projects only |
-| Gate staleness (input hashes) and gate history | **Missing** |
+| Gate staleness (input SHA-256) and gate history | **Implemented** (after v0.2.1, unreleased) |
 | MCP path sandbox (`--automation-*-root`) | **Not enforced** - flags are required but unused |
-| MCP stdio (13 tools) | **Implemented** |
+| MCP stdio (14 tools) | **Implemented** |
 | 8-menu shell, workbenches, Help Center | **Partial** - Insert/Modify menus, command palette and the Deutsch toggle are inert |
 | Chat dock (model required) | **Stub** (Tier 3) |
 | NSIS installer | **Implemented** |

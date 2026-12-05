@@ -2,7 +2,13 @@
 
 ## Unreleased
 
-(nothing yet)
+- Added: gate staleness. Each tool result stores SHA-256 fingerprints of the files it read
+  (taken before the tool starts). A PASS or FAIL whose inputs changed reads STALE and blocks
+  the gates after it. Gerber export refuses a stale DRC.
+- Added: gate history (append-only SQLite table), `gate-history` CLI command and MCP tool
+  `boardcraft_gate_history`.
+- Changed: validate and transient results are tied to the files the last import read.
+- Dependency: `sha2` 0.11.
 
 ## 0.2.1 - 2026-12-05
 
