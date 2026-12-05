@@ -1,0 +1,19 @@
+(kicad_sch
+	(version 20250114)
+	(generator "boardcraft-saschirob-dogfood")
+	(uuid "b0c0a3d0-0001-4000-8000-000000000102")
+	(paper "A4")
+	(title_block
+		(title "PDU estop_safety")
+		(date "2026-12-05")
+		(rev "0.1")
+		(comment 1 "Category 0 hardware cutoff + opto Category 1 notify")
+		(comment 2 "MCU GPIO active-low estop sense; host 19V rail isolated")
+	)
+	(sheet_instances
+		(path "/estop_safety/"
+			(page "3")
+		)
+	)
+	(embedded_fonts no)
+)

@@ -1,0 +1,19 @@
+(kicad_sch
+	(version 20250114)
+	(generator "boardcraft-saschirob-dogfood")
+	(uuid "b0c0a3d0-0001-4000-8000-000000000103")
+	(paper "A4")
+	(title_block
+		(title "PDU servo_bus_12v")
+		(date "2026-12-05")
+		(rev "0.1")
+		(comment 1 "Dual Feetech 1 Mbps buses, 10A blade fuses, SMBJ15CA TVS")
+		(comment 2 "Ferrite on UART entry; star ground at battery shunt block")
+	)
+	(sheet_instances
+		(path "/servo_bus_12v/"
+			(page "4")
+		)
+	)
+	(embedded_fonts no)
+)

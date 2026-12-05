@@ -1,0 +1,144 @@
+(kicad_sch
+	(version 20250114)
+	(generator "boardcraft-saschirob-dogfood")
+	(uuid "b0c0a3d0-0001-4000-8000-000000000001")
+	(paper "A3")
+	(title_block
+		(title "Saschirob PDU (root)")
+		(date "2026-12-05")
+		(rev "0.1")
+		(company "Vienna Open Humanoid / Storytold")
+		(comment 1 "Nori A3-class open PDU dogfood for BoardCraft")
+		(comment 2 "Canonical repo: rust-saschirob-mcp/electronics/saschirob-pdu")
+	)
+	(sheet
+		(at 30 35)
+		(size 55 22)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 255 255 194 1.0)
+		)
+		(uuid "b0c0a3d0-0001-4000-8000-000000000010")
+		(property "Sheetname" "power_arch"
+			(at 30 34.365 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "sheets/power_arch.kicad_sch"
+			(at 30 57.635 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+				hide
+			)
+		)
+	)
+	(sheet
+		(at 95 35)
+		(size 55 22)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 255 255 194 1.0)
+		)
+		(uuid "b0c0a3d0-0001-4000-8000-000000000011")
+		(property "Sheetname" "estop_safety"
+			(at 95 34.365 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "sheets/estop_safety.kicad_sch"
+			(at 95 57.635 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+				hide
+			)
+		)
+	)
+	(sheet
+		(at 30 70)
+		(size 55 22)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 255 255 194 1.0)
+		)
+		(uuid "b0c0a3d0-0001-4000-8000-000000000012")
+		(property "Sheetname" "servo_bus_12v"
+			(at 30 69.365 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "sheets/servo_bus_12v.kicad_sch"
+			(at 30 92.635 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+				hide
+			)
+		)
+	)
+	(sheet
+		(at 95 70)
+		(size 55 22)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 255 255 194 1.0)
+		)
+		(uuid "b0c0a3d0-0001-4000-8000-000000000013")
+		(property "Sheetname" "logic_5v"
+			(at 95 69.365 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "sheets/logic_5v.kicad_sch"
+			(at 95 92.635 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+				hide
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

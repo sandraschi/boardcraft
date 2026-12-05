@@ -1,0 +1,19 @@
+(kicad_sch
+	(version 20250114)
+	(generator "boardcraft-saschirob-dogfood")
+	(uuid "b0c0a3d0-0001-4000-8000-000000000101")
+	(paper "A4")
+	(title_block
+		(title "PDU power_arch")
+		(date "2026-12-05")
+		(rev "0.1")
+		(comment 1 "25.6V LiFePO4, ANL fuse, main switch, safety relay bus")
+		(comment 2 "Bucks: 12V/20A, 19V/8A, 5.1V/5A per ELECTRICAL_POWER_SCHEMATIC.md")
+	)
+	(sheet_instances
+		(path "/power_arch/"
+			(page "2")
+		)
+	)
+	(embedded_fonts no)
+)
