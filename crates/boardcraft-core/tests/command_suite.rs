@@ -58,6 +58,10 @@ fn get_saschirob_pdu_demo() {
         v.get("schematic_relpath").and_then(|s| s.as_str()),
         Some("saschirob-pdu.kicad_sch")
     );
+    assert_eq!(
+        v.get("board_pcb_relpath").and_then(|s| s.as_str()),
+        Some("saschirob-pdu.kicad_pcb")
+    );
 }
 
 #[test]

@@ -36,6 +36,12 @@ fn gate(
     Ok(store.get_project(project)?.gate(gate).status)
 }
 
+fn drc_gate_not_skipped(store: &BoardStore, project: &str) -> bool {
+    gate(store, project, GateId::LayoutDrc)
+        .map(|s| s != GateStatus::Skipped)
+        .unwrap_or(false)
+}
+
 #[test]
 fn live_rectifier_erc_and_simulation_gate() -> TestResult {
     if !live("live_rectifier_erc_and_simulation_gate") {
@@ -227,12 +233,11 @@ fn live_saschirob_pdu_is_green_through_simulation() -> TestResult {
         Some("pass"),
         "{walk}"
     );
-    // No PCB yet: layout and fabrication are skipped, not passed.
-    assert_eq!(status("layout_drc").as_deref(), Some("skipped"), "{walk}");
-    assert_eq!(
-        status("fabrication_bom").as_deref(),
-        Some("skipped"),
-        "{walk}"
+    // Alpha PCB: layout DRC runs (may pass or fail; must not stay skipped).
+    assert_ne!(status("layout_drc").as_deref(), Some("skipped"), "{walk}");
+    assert!(
+        drc_gate_not_skipped(&store, id),
+        "layout_drc should be recorded after tier2"
     );
 
     // A limit the divider cannot meet must fail the gate.

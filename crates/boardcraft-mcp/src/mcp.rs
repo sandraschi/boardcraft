@@ -9,6 +9,32 @@ pub trait ToolHost {
     fn server_version(&self) -> &str;
     fn tools(&self) -> Vec<Value>;
     fn call(&mut self, name: &str, args: &Value) -> Result<Value, String>;
+
+    fn list_resources(&self) -> Vec<Value> {
+        boardcraft_core::skills::skills_list()
+            .iter()
+            .map(|s| {
+                json!({
+                    "uri": format!("skill://{}/SKILL.md", s.name),
+                    "name": s.name,
+                    "description": s.description,
+                    "mimeType": "text/markdown",
+                })
+            })
+            .collect()
+    }
+
+    fn read_resource(&self, uri: &str) -> Result<String, String> {
+        let prefix = "skill://";
+        let suffix = "/SKILL.md";
+        if !uri.starts_with(prefix) || !uri.ends_with(suffix) {
+            return Err(format!("unsupported resource uri: {uri}"));
+        }
+        let name = &uri[prefix.len()..uri.len() - suffix.len()];
+        boardcraft_core::skills::skill_by_name(name)
+            .map(|s| s.skill_md.to_string())
+            .ok_or_else(|| format!("unknown skill: {name}"))
+    }
 }
 
 #[must_use]
@@ -63,7 +89,10 @@ pub fn handle_line<H: ToolHost>(host: &mut H, line: &str) -> Option<Value> {
             id,
             json!({
                 "protocolVersion": PROTOCOL_VERSION,
-                "capabilities": { "tools": { "listChanged": false } },
+                "capabilities": {
+                    "tools": { "listChanged": false },
+                    "resources": { "listChanged": false }
+                },
                 "serverInfo": {
                     "name": host.server_name(),
                     "version": host.server_version()
@@ -72,6 +101,23 @@ pub fn handle_line<H: ToolHost>(host: &mut H, line: &str) -> Option<Value> {
         ),
         "ping" => ok_response(id, json!({})),
         "tools/list" => ok_response(id, json!({ "tools": host.tools() })),
+        "resources/list" => ok_response(id, json!({ "resources": host.list_resources() })),
+        "resources/read" => {
+            let uri = params.get("uri").and_then(Value::as_str).unwrap_or("");
+            match host.read_resource(uri) {
+                Ok(text) => ok_response(
+                    id,
+                    json!({
+                        "contents": [{
+                            "uri": uri,
+                            "mimeType": "text/markdown",
+                            "text": text
+                        }]
+                    }),
+                ),
+                Err(msg) => error_response(id, -32602, &msg),
+            }
+        }
         "tools/call" => {
             let Some(name) = params.get("name").and_then(Value::as_str) else {
                 return Some(error_response(id, -32602, "missing tool name"));

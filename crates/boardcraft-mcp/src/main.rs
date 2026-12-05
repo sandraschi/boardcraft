@@ -259,6 +259,34 @@ impl ToolHost for Host {
                 }),
             ),
             tool_schema(
+                "boardcraft_kicad_mesh_health",
+                "Probe the fleet kicad-mcp HTTP backend (default http://127.0.0.1:11016)",
+                json!({ "type": "object", "properties": {} }),
+            ),
+            tool_schema(
+                "boardcraft_kicad_mesh_call",
+                "Delegate a sch_* or pcb_* tool to kicad-mcp REST control (confirm=true required)",
+                json!({
+                    "type": "object",
+                    "properties": {
+                        "tool_name": { "type": "string" },
+                        "arguments": { "type": "object" },
+                        "confirm": { "type": "boolean" }
+                    },
+                    "required": ["tool_name", "confirm"]
+                }),
+            ),
+            tool_schema(
+                "boardcraft_skill_read",
+                "Read a bundled skill:// resource (omit name to list)",
+                json!({
+                    "type": "object",
+                    "properties": {
+                        "name": { "type": "string", "description": "Skill folder name, e.g. boardcraft-operator" }
+                    }
+                }),
+            ),
+            tool_schema(
                 "boardcraft_set_sim_limits",
                 "Replace the transient limits of a project. Each limit names a signal as bspice prints it (e.g. V(OUT)) with min and/or max. An earlier simulation pass is reset.",
                 json!({
@@ -367,6 +395,50 @@ impl ToolHost for Host {
                         .and_then(Value::as_str)
                         .map(|s| s.to_string()),
                 }
+            }
+            "boardcraft_kicad_mesh_health" => Command::ProbeKicadMesh,
+            "boardcraft_kicad_mesh_call" => {
+                let tool_name = args
+                    .get("tool_name")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| "tool_name required".to_string())?
+                    .to_string();
+                let confirm = args
+                    .get("confirm")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false);
+                let arguments = args.get("arguments").cloned().unwrap_or_else(|| json!({}));
+                Command::KicadMeshCall {
+                    tool_name,
+                    arguments,
+                    confirm,
+                }
+            }
+            "boardcraft_skill_read" => {
+                let name = args.get("name").and_then(Value::as_str).unwrap_or("");
+                if name.is_empty() {
+                    let items: Vec<Value> = boardcraft_core::skills::skills_list()
+                        .iter()
+                        .map(|s| {
+                            json!({
+                                "name": s.name,
+                                "description": s.description,
+                                "uri": format!("skill://{}/SKILL.md", s.name),
+                            })
+                        })
+                        .collect();
+                    return Ok(json!({ "skills": items }));
+                }
+                return boardcraft_core::skills::skill_by_name(name)
+                    .map(|s| {
+                        json!({
+                            "name": s.name,
+                            "description": s.description,
+                            "uri": format!("skill://{}/SKILL.md", s.name),
+                            "content": s.skill_md,
+                        })
+                    })
+                    .ok_or_else(|| format!("unknown skill: {name}"));
             }
             _ => return Err(format!("unknown tool: {name}")),
         };
