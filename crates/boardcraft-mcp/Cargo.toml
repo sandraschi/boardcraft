@@ -1,0 +1,21 @@
+[package]
+name = "boardcraft-mcp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "BoardCraft L2: CLI and MCP stdio server"
+
+[[bin]]
+name = "boardcraft-mcp"
+path = "src/main.rs"
+
+[dependencies]
+boardcraft-core = { path = "../boardcraft-core" }
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
