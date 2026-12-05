@@ -64,6 +64,10 @@ pub struct InputHash {
     pub sha256: String,
     pub len: u64,
     pub modified_ms: u64,
+    /// When the fingerprint was taken (ms since the Unix epoch). A file modified close to
+    /// this moment is always re-hashed, because its timestamp cannot rule out a later edit.
+    #[serde(default)]
+    pub taken_ms: u64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

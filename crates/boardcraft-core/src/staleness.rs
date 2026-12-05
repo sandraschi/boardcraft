@@ -18,6 +18,19 @@ use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
 const MAX_INPUT_FILES: usize = 500;
+
+/// A file whose modification time is within this window of the fingerprint is "racy":
+/// an edit of the same length inside the timestamp resolution would look unchanged, so
+/// such files are hashed on every check (the rule git uses for its index).
+const RACY_WINDOW_MS: u64 = 2000;
+
+fn now_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .ok()
+        .map(|d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX))
+        .unwrap_or(0)
+}
 const MAX_DEPTH: usize = 4;
 
 const SCHEMATIC_EXTS: &[&str] = &["kicad_sch", "kicad_pro"];
@@ -49,6 +62,7 @@ pub fn fingerprint(path: &Path) -> Result<InputHash> {
         sha256: sha256_hex(&bytes),
         len: meta.len(),
         modified_ms: modified_ms(&meta),
+        taken_ms: now_ms(),
     })
 }
 
@@ -146,15 +160,17 @@ fn file_name(path: &str) -> String {
 
 /// Why a record no longer matches its inputs, or `None` when it still does.
 ///
-/// Size and modification time are compared first; the file is hashed only when one of
-/// them differs, so a touched but unchanged file is not stale.
+/// Size and modification time are compared first. The file is hashed when one of them
+/// differs, and always when it was modified within `RACY_WINDOW_MS` of the fingerprint.
+/// A touched but unchanged file is not stale.
 pub fn stale_reason(record: &GateRecord) -> Option<String> {
     for input in &record.inputs {
         let path = Path::new(&input.path);
         let Ok(meta) = std::fs::metadata(path) else {
             return Some(format!("{} is gone", file_name(&input.path)));
         };
-        if meta.len() == input.len && modified_ms(&meta) == input.modified_ms {
+        let settled = input.modified_ms.saturating_add(RACY_WINDOW_MS) < input.taken_ms;
+        if settled && meta.len() == input.len && modified_ms(&meta) == input.modified_ms {
             continue;
         }
         match std::fs::read(path) {
@@ -245,14 +261,28 @@ mod tests {
     }
 
     #[test]
-    fn same_length_edit_is_stale_even_with_the_old_timestamp() -> TestResult {
+    fn same_length_edit_right_after_the_fingerprint_is_stale() -> TestResult {
         let f = tmp("samelen")?.join("a.kicad_sch");
         std::fs::write(&f, "AAAA")?;
         let mut rec = record_for(&f, GateStatus::Pass)?;
         std::fs::write(&f, "BBBB")?;
-        // Force the slow path: pretend the recorded timestamp differs from the file's.
-        rec.inputs[0].modified_ms = rec.inputs[0].modified_ms.wrapping_add(1);
-        assert!(stale_reason(&rec).is_some());
+        // Worst case: the edit keeps the length and lands on the recorded timestamp.
+        // The file was fresh when fingerprinted, so it must be hashed anyway.
+        rec.inputs[0].modified_ms = modified_ms(&std::fs::metadata(&f)?);
+        assert_eq!(stale_reason(&rec).as_deref(), Some("a.kicad_sch changed"));
+        Ok(())
+    }
+
+    #[test]
+    fn settled_file_with_same_size_and_time_takes_the_fast_path() -> TestResult {
+        let f = tmp("settled")?.join("a.kicad_sch");
+        std::fs::write(&f, "(kicad_sch)")?;
+        let mut rec = record_for(&f, GateStatus::Pass)?;
+        // Pretend the fingerprint was taken long after the file was last written, and
+        // break the stored hash: the fast path must not look at it.
+        rec.inputs[0].taken_ms = rec.inputs[0].modified_ms + 60_000;
+        rec.inputs[0].sha256 = "0".repeat(64);
+        assert_eq!(stale_reason(&rec), None);
         Ok(())
     }
 
