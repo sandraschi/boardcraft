@@ -331,6 +331,59 @@ pub fn export_gerbers(pcb: &Path, output_dir: &Path, log_dir: &Path) -> Result<G
     })
 }
 
+#[derive(Debug)]
+pub struct CadExportOutcome {
+    pub output_path: PathBuf,
+    pub log_path: PathBuf,
+    pub exit_code: Option<i32>,
+}
+
+/// `kicad-cli pcb export glb` for the Board workbench mesh preview.
+pub fn export_glb(pcb: &Path, output_glb: &Path, log_dir: &Path) -> Result<CadExportOutcome> {
+    let cli = cli()?;
+    if let Some(parent) = output_glb.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let pcb_s = path_str(pcb, "PCB")?;
+    let out_s = path_str(output_glb, "GLB output")?;
+    let args = ["pcb", "export", "glb", pcb_s, "--output", out_s];
+    let run = run_logged(Path::new(&cli), &args, log_dir)?;
+    if !output_glb.is_file() {
+        return Err(BoardError::Toolchain(format!(
+            "glb export produced no file; log {}",
+            run.log_path.display()
+        )));
+    }
+    Ok(CadExportOutcome {
+        output_path: output_glb.to_path_buf(),
+        log_path: run.log_path,
+        exit_code: run.exit_code,
+    })
+}
+
+/// `kicad-cli pcb export step` for CAD interchange (viewport uses GLB).
+pub fn export_step(pcb: &Path, output_step: &Path, log_dir: &Path) -> Result<CadExportOutcome> {
+    let cli = cli()?;
+    if let Some(parent) = output_step.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let pcb_s = path_str(pcb, "PCB")?;
+    let out_s = path_str(output_step, "STEP output")?;
+    let args = ["pcb", "export", "step", pcb_s, "--output", out_s];
+    let run = run_logged(Path::new(&cli), &args, log_dir)?;
+    if !output_step.is_file() {
+        return Err(BoardError::Toolchain(format!(
+            "step export produced no file; log {}",
+            run.log_path.display()
+        )));
+    }
+    Ok(CadExportOutcome {
+        output_path: output_step.to_path_buf(),
+        log_path: run.log_path,
+        exit_code: run.exit_code,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

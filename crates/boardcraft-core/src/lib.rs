@@ -10,6 +10,7 @@ pub mod help;
 pub mod import_kicad;
 pub mod limits;
 pub mod manifest;
+pub mod mesh_glb;
 pub mod paths;
 pub mod pcb_preview;
 pub mod pipeline;
@@ -21,7 +22,10 @@ pub use command::{dispatch, seed_demo_gates, Command};
 pub use error::{BoardError, Result};
 pub use help::{HelpPanel, HelpTopic, ABOUT_TEXT, LICENSES_TEXT};
 pub use manifest::GateStatus;
-pub use pcb_preview::{board_extents_from_pcb, BoardExtents};
+pub use mesh_glb::{load_board_mesh_glb, probe_cursor_at, BoardMesh, MeshBounds, ProbeCursor};
+pub use pcb_preview::{
+    board_extents_from_pcb, preview_paths, refresh_kicad_preview, BoardExtents, PcbPreviewPaths,
+};
 pub use pipeline::{refresh_toolchain, run_erc, run_spice_import, run_spice_validate};
 pub use viz::{
     colorful_layer_stack, default_tran_json_path, load_tran_plot, limit_bands, sample_tran_at,

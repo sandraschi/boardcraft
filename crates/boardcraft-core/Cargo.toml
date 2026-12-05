@@ -14,6 +14,7 @@ thiserror.workspace = true
 rusqlite.workspace = true
 chrono.workspace = true
 sha2.workspace = true
+gltf = { version = "1.4", default-features = false, features = ["import", "utils"] }
 
 [lints]
 workspace = true

@@ -1,6 +1,51 @@
-//! Lightweight KiCad `.kicad_pcb` hints for the Board viewport (no full sexpr parser).
+//! Lightweight KiCad `.kicad_pcb` hints and CAD preview export for the Board viewport.
 
-use std::path::Path;
+use crate::adapters::{self, kicad};
+use crate::Result;
+use std::path::{Path, PathBuf};
+
+#[derive(Debug, Clone)]
+pub struct PcbPreviewPaths {
+    pub glb: PathBuf,
+    pub step: PathBuf,
+}
+
+pub fn preview_paths(project_id: &str) -> PcbPreviewPaths {
+    let dir = adapters::runs_dir_for(project_id);
+    PcbPreviewPaths {
+        glb: dir.join("preview.glb"),
+        step: dir.join("preview.step"),
+    }
+}
+
+/// Regenerate GLB (and best-effort STEP) when KiCad is available and the PCB is newer than the cache.
+pub fn refresh_kicad_preview(pcb: &Path, project_id: &str) -> Result<PcbPreviewPaths> {
+    let paths = preview_paths(project_id);
+    let log_dir = adapters::runs_dir_for(project_id);
+    std::fs::create_dir_all(&log_dir)?;
+    if kicad::resolve_cli_path().is_none() {
+        return Ok(paths);
+    }
+    let regen = !paths.glb.is_file() || source_newer_than(pcb, &paths.glb);
+    if regen {
+        let _ = kicad::export_glb(pcb, &paths.glb, &log_dir)?;
+        let _ = kicad::export_step(pcb, &paths.step, &log_dir);
+    }
+    Ok(paths)
+}
+
+fn source_newer_than(source: &Path, cached: &Path) -> bool {
+    let Ok(src_m) = std::fs::metadata(source) else {
+        return true;
+    };
+    let Ok(cache_m) = std::fs::metadata(cached) else {
+        return true;
+    };
+    match (src_m.modified(), cache_m.modified()) {
+        (Ok(a), Ok(b)) => a > b,
+        _ => true,
+    }
+}
 
 #[derive(Debug, Clone, Copy, Default)]
 pub struct BoardExtents {
