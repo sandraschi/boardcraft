@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 pub mod adapters;
+pub mod bridge_http;
 pub use adapters::kicad;
 pub mod command;
 mod command_parse;
@@ -15,6 +16,7 @@ pub mod paths;
 pub mod pcb_parse;
 pub mod pcb_preview;
 pub mod pipeline;
+pub mod skills;
 pub mod staleness;
 pub mod store;
 pub mod viz;

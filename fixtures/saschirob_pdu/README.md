@@ -2,7 +2,13 @@
 
 Hierarchical KiCad 10 schematic placeholder for the **Saschirob power distribution unit** (25.6 V LiFePO4 class pack, E-stop, safety relay, 24 V / 12 V / 19 V / 5.1 V rails, dual Feetech servo buses).
 
-**Status:** schematic skeleton (2026-12-05). No PCB layout yet; BoardCraft `layout_drc` and `fabrication_bom` stay skipped or blocked until `saschirob-pdu.kicad_pcb` exists.
+**Status (rev 0.2, 2026-12-05):** `sheets/power_arch.kicad_sch` holds the first real circuit, the battery voltage sense divider (R1 100k, R2 10k, C1 100n, with source V1 standing in for the 25.6 V pack). It passes ERC with 0 violations and simulates in BetterSPICE: `V(VBAT_SENSE)` is 2.327 V at 25.6 V, and BoardCraft checks it against 2.25 V to 2.40 V. Everything else on that sheet (ANL fuse, main switch, safety relay, the three buck regulators) and the other three sheets are still empty.
+
+**Layout:** `saschirob-pdu.kicad_pcb` is an alpha board (100 mm x 70 mm outline, `VBAT_SENSE` pad on R1) for BoardCraft DRC and viewport pad snap. Production routing is not done yet; DRC may fail while simulation stays green. Canonical tree: `electronics/saschirob-pdu/`; mirror via `scripts/sync-saschirob-pdu-fixture.ps1`.
+
+The sheet was bootstrapped by `scripts/gen-saschirob-pdu-power-arch.py` from the installed KiCad standard libraries. From here on KiCad is the editor of record; do not re-run the script over hand edits.
+
+**Earlier status:** schematic skeleton (2026-12-05). No PCB layout yet; BoardCraft `layout_drc` and `fabrication_bom` stay skipped or blocked until `saschirob-pdu.kicad_pcb` exists.
 
 ## Sheets
 

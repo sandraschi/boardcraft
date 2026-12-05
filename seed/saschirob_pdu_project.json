@@ -3,7 +3,7 @@
   "display_name": "Saschirob: PDU schematic (A3-class dogfood)",
   "root_path": "fixtures/saschirob_pdu",
   "schematic_relpath": "saschirob-pdu.kicad_sch",
-  "board_pcb_relpath": null,
+  "board_pcb_relpath": "saschirob-pdu.kicad_pcb",
   "spice_bsc_relpath": null,
   "gerber_dir": null,
   "gates": {},

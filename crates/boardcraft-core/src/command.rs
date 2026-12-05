@@ -1,5 +1,6 @@
 use crate::adapters;
 use crate::adapters::spice::valid_stop;
+use crate::bridge_http;
 use crate::command_parse::{parse_gate, parse_gate_status};
 use crate::gates::{self, apply_demo_erc_pass, apply_demo_sim_import, apply_demo_toolchain_pass};
 use crate::import_kicad;
@@ -87,6 +88,15 @@ pub enum Command {
         display_name: Option<String>,
         #[serde(default)]
         read_root: Option<String>,
+    },
+    /// Probe the fleet kicad-mcp HTTP backend (`/api/v1/health`, `/api/v1/status`).
+    ProbeKicadMesh,
+    /// Delegate a `sch_*` or `pcb_*` tool to kicad-mcp REST control (requires confirm).
+    KicadMeshCall {
+        tool_name: String,
+        #[serde(default)]
+        arguments: Value,
+        confirm: bool,
     },
 }
 
@@ -331,6 +341,30 @@ pub fn dispatch(store: &BoardStore, cmd: Command) -> Result<Value> {
                 "board_pcb_relpath": project.board_pcb_relpath,
             }))
         }
+        Command::ProbeKicadMesh => {
+            let base = bridge_http::kicad_mcp_base_url();
+            let health = bridge_http::kicad_mesh_health();
+            let status = bridge_http::kicad_mesh_status();
+            let health_ok = health.is_ok();
+            let status_ok = status.is_ok();
+            let err = match (&health, &status) {
+                (Ok(_), Ok(_)) => None,
+                (Err(e), _) | (_, Err(e)) => Some(e.to_string()),
+            };
+            Ok(json!({
+                "base_url": base,
+                "health_ok": health_ok,
+                "status_ok": status_ok,
+                "health": health.ok(),
+                "status": status.ok(),
+                "error": err,
+            }))
+        }
+        Command::KicadMeshCall {
+            tool_name,
+            arguments,
+            confirm,
+        } => bridge_http::kicad_mesh_call_tool(&tool_name, arguments, confirm),
     }
 }
 
