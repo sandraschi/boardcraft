@@ -71,6 +71,7 @@ pub struct MenuActions {
     pub about: bool,
     pub command_palette: bool,
     pub import_kicad: bool,
+    pub edit_limits: bool,
     pub theme: Option<ThemeChoice>,
     pub locale: Option<AppLocale>,
 }
@@ -118,7 +119,10 @@ pub fn menu_bar(ui: &mut egui::Ui, actions: &mut MenuActions) {
             }
         });
         ui.menu_button("Modify", |ui| {
-            ui.label("Edit sim limits (Tier 2 partial)");
+            if ui.button("Edit simulation limits…").clicked() {
+                actions.edit_limits = true;
+                ui.close();
+            }
         });
         ui.menu_button("Commands", |ui| {
             if ui.button("Tier 1 walkthrough").clicked() {
@@ -197,7 +201,28 @@ pub fn apply_theme(ctx: &egui::Context, theme: ThemeChoice) {
     ctx.set_visuals(visuals);
 }
 
-pub fn sidebar(ui: &mut egui::Ui, workbench: &mut Workbench) {
+pub fn sidebar(
+    ui: &mut egui::Ui,
+    workbench: &mut Workbench,
+    projects: &[(String, String)],
+    selected_project: &mut Option<String>,
+) {
+    ui.heading("Projects");
+    ui.separator();
+    if projects.is_empty() {
+        ui.label("No projects. File > Load demo.");
+    } else {
+        for (id, name) in projects {
+            let picked = selected_project.as_deref() == Some(id.as_str());
+            if ui
+                .selectable_label(picked, format!("{name} ({id})"))
+                .clicked()
+            {
+                *selected_project = Some(id.clone());
+            }
+        }
+    }
+    ui.separator();
     ui.heading("Workbenches");
     ui.separator();
     for wb in Workbench::ALL {

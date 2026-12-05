@@ -50,6 +50,35 @@ pub fn pcb_path(project_root: &Path, relpath: &str) -> PathBuf {
     project_root.join(relpath)
 }
 
+/// When set (MCP automation or `BOARDCRAFT_WRITE_ROOT`), artifact writes must stay under this tree.
+pub fn resolve_write_root() -> Option<PathBuf> {
+    for key in ["BOARDCRAFT_AUTOMATION_WRITE_ROOT", "BOARDCRAFT_WRITE_ROOT"] {
+        if let Ok(s) = std::env::var(key) {
+            let p = PathBuf::from(s);
+            if p.is_dir() {
+                return p.canonicalize().ok();
+            }
+        }
+    }
+    None
+}
+
+/// Fail when a write root is configured and `candidate` would fall outside it.
+pub fn ensure_writable(candidate: &Path) -> Result<PathBuf> {
+    let Some(root) = resolve_write_root() else {
+        return Ok(candidate.to_path_buf());
+    };
+    ensure_under(&root, candidate)
+}
+
+/// Gerber output directory: under the automation write root when configured, else run logs.
+pub fn gerber_output_dir(project_id: &str) -> PathBuf {
+    if let Some(root) = resolve_write_root() {
+        return root.join(project_id).join("gerbers");
+    }
+    crate::adapters::runs_dir_for(project_id).join("gerbers")
+}
+
 pub fn ensure_under(root: &Path, candidate: &Path) -> Result<PathBuf> {
     let canon_root = root
         .canonicalize()
@@ -109,5 +138,17 @@ mod tests {
         assert!(d.is_dir(), "missing fixture dir {:?}", d);
         assert!(d.join("saschirob-pdu.kicad_sch").is_file());
         assert!(d.join("sheets/power_arch.kicad_sch").is_file());
+    }
+
+    #[test]
+    fn ensure_writable_skips_without_write_root() {
+        let prev = std::env::var("BOARDCRAFT_WRITE_ROOT").ok();
+        std::env::remove_var("BOARDCRAFT_WRITE_ROOT");
+        std::env::remove_var("BOARDCRAFT_AUTOMATION_WRITE_ROOT");
+        let target = PathBuf::from("C:\\anywhere\\file.bsc");
+        assert!(ensure_writable(&target).is_ok());
+        if let Some(v) = prev {
+            std::env::set_var("BOARDCRAFT_WRITE_ROOT", v);
+        }
     }
 }

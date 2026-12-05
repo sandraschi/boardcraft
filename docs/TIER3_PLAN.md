@@ -17,9 +17,9 @@ Normative layer map: [TIERED_PLAN.md](TIERED_PLAN.md) L4 Tier 3-5.
 
 - [x] `ImportKiCadProject` command: parse `.kicad_pro`, sandbox under read root, SQLite upsert
 - [x] CLI `import-kicad`, MCP `boardcraft_import_kicad`, Insert menu dialog in app
-- [ ] Enforce write root on spice artifacts and gerber export paths
-- [ ] Limits editor UI (Modify menu) wired to `SetSimLimits`
-- [ ] Project picker in sidebar (all registered ids, not last demo only)
+- [x] Enforce write root on spice artifacts and gerber export paths
+- [x] Limits editor UI (Modify menu) wired to `SetSimLimits`
+- [x] Project picker in sidebar (all registered ids, not last demo only)
 
 ## Phase B - Saschirob green path
 

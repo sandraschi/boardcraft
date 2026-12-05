@@ -9,7 +9,9 @@
 use crate::adapters::{self, kicad, spice};
 use crate::limits::check_tran_limits;
 use crate::manifest::{BoardProject, GateId, GateRecord, GateStatus, InputHash};
-use crate::paths::{pcb_path, resolve_project_root, schematic_path};
+use crate::paths::{
+    ensure_writable, gerber_output_dir, pcb_path, resolve_project_root, schematic_path,
+};
 use crate::staleness;
 use crate::store::BoardStore;
 use crate::{BoardError, Result};
@@ -203,6 +205,7 @@ pub fn run_spice_import(store: &BoardStore, project_id: &str) -> Result<Value> {
         .unwrap_or("schematic")
         .to_string();
     let bsc = sch.with_file_name(format!("{stem}.boardcraft.bsc"));
+    ensure_writable(&bsc)?;
     let log_dir = adapters::runs_dir_for(project_id);
     std::fs::create_dir_all(&log_dir)?;
     let report = log_dir.join("import_report.json");
@@ -488,7 +491,9 @@ pub fn run_gerbers(store: &BoardStore, project_id: &str) -> Result<Value> {
     let root = resolve_project_root(&p.root_path);
     let pcb = pcb_path(&root, &pcb_rel);
     let log_dir = adapters::runs_dir_for(project_id);
-    let out_dir = log_dir.join("gerbers");
+    let out_dir = gerber_output_dir(project_id);
+    ensure_writable(&out_dir)?;
+    std::fs::create_dir_all(&out_dir)?;
     let inputs = inputs_or_fail(store, &mut p, GateId::FabricationBom, "gerber export")?;
     let outcome = match kicad::export_gerbers(&pcb, &out_dir, &log_dir) {
         Ok(o) => o,

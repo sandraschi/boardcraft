@@ -2,19 +2,20 @@
 
 mod board_viz;
 mod help_ui;
+mod limits_ui;
 mod shell;
 mod sim_viz;
 
+use board_viz::BoardViewMode;
 use boardcraft_core::gates::evaluate_current;
 use boardcraft_core::{
-    board_extents_from_pcb, default_db_path, default_tran_json_path, dispatch, load_board_mesh_glb,
-    load_tran_plot, pad_anchors_from_pcb_text, paths::{pcb_path, resolve_project_root},
-    board_frame_from_pcb_text, preview_paths, probe_cursor_at, probe_local_xy,
-    refresh_kicad_preview, stack_model_from_pcb, BoardFrame, BoardMesh, BoardStore, Command,
-    GateStatus, PadAnchor,
-    HelpPanel, HelpTopic, PcbStackModel, ProbeCursor, TranPlot, APP_VERSION,
+    board_extents_from_pcb, board_frame_from_pcb_text, default_db_path, default_tran_json_path,
+    dispatch, load_board_mesh_glb, load_tran_plot, pad_anchors_from_pcb_text,
+    paths::{pcb_path, resolve_project_root},
+    preview_paths, probe_cursor_at, probe_local_xy, refresh_kicad_preview, stack_model_from_pcb,
+    BoardFrame, BoardMesh, BoardStore, Command, GateStatus, HelpPanel, HelpTopic, PadAnchor,
+    PcbStackModel, ProbeCursor, TranPlot, APP_VERSION,
 };
-use board_viz::BoardViewMode;
 use eframe::egui;
 use shell::{apply_theme, menu_bar, sidebar, AppLocale, MenuActions, Workbench};
 use std::path::{Path, PathBuf};
@@ -123,6 +124,8 @@ struct BoardCraftApp {
     board_yaw_deg: f32,
     sim_scrub: f32,
     sim_playing: bool,
+    limits_editor: limits_ui::LimitsEditor,
+    sidebar_projects: Vec<(String, String)>,
 }
 
 impl BoardCraftApp {
@@ -167,10 +170,21 @@ impl BoardCraftApp {
             board_yaw_deg: 28.0,
             sim_scrub: 0.0,
             sim_playing: false,
+            limits_editor: limits_ui::LimitsEditor::new(),
+            sidebar_projects: Vec::new(),
         };
+        app.refresh_sidebar_projects();
         app.refresh_toolchain_probe();
         app.refresh_gates();
         Some(app)
+    }
+
+    fn refresh_sidebar_projects(&mut self) {
+        self.sidebar_projects = self
+            .store
+            .list_projects()
+            .map(|list| list.into_iter().map(|p| (p.id, p.display_name)).collect())
+            .unwrap_or_default();
     }
 
     fn project_id(&self) -> Option<String> {
@@ -279,11 +293,19 @@ impl BoardCraftApp {
     fn handle_menus(&mut self, actions: &mut MenuActions) {
         if actions.load_demo {
             let _ = dispatch(&self.store, Command::LoadDemoData);
+            self.refresh_sidebar_projects();
             if let Ok(list) = self.store.list_projects() {
                 self.selected_project = list.first().map(|p| p.id.clone());
             }
             self.viz_project_key = None;
             self.refresh_gates();
+        }
+        if actions.edit_limits {
+            if let Some(id) = self.project_id() {
+                self.limits_editor.open_for(&id, &self.store);
+            } else {
+                self.last_action = "Load a project before editing limits.".into();
+            }
         }
         if actions.re_probe {
             self.refresh_gates();
@@ -502,11 +524,12 @@ impl BoardCraftApp {
             if let Some(model) = self.stack_model.as_ref() {
                 ui.horizontal(|ui| {
                     ui.add(egui::Slider::new(&mut self.board_explode, 0.0..=1.0).text("Explode"));
-                    ui.add(
-                        egui::Slider::new(&mut self.board_yaw_deg, -60.0..=60.0).text("Yaw"),
-                    );
+                    ui.add(egui::Slider::new(&mut self.board_yaw_deg, -60.0..=60.0).text("Yaw"));
                     let mesh_ok = self.board_mesh.is_some();
-                    ui.add_enabled(mesh_ok, egui::Checkbox::new(&mut self.board_view_mesh, "3D GLB mesh"));
+                    ui.add_enabled(
+                        mesh_ok,
+                        egui::Checkbox::new(&mut self.board_view_mesh, "3D GLB mesh"),
+                    );
                 });
                 let mode = if self.board_view_mesh && self.board_mesh.is_some() {
                     BoardViewMode::MeshGlb
@@ -515,9 +538,9 @@ impl BoardCraftApp {
                 };
                 let probe = self.active_probe(&project.sim_limits);
                 let probe_local = probe.as_ref().and_then(|p| {
-                    self.board_frame.as_ref().and_then(|frame| {
-                        probe_local_xy(&p.probe, frame, &self.pad_anchors)
-                    })
+                    self.board_frame
+                        .as_ref()
+                        .and_then(|frame| probe_local_xy(&p.probe, frame, &self.pad_anchors))
                 });
                 let pulse = self.probe_pulse();
                 let step = self.preview_step_path.as_deref();
@@ -612,9 +635,11 @@ impl BoardCraftApp {
                 display_name: None,
                 read_root,
             });
+            self.refresh_sidebar_projects();
             if let Ok(list) = self.store.list_projects() {
                 if list.iter().any(|p| p.id == project_id) {
                     self.selected_project = Some(project_id);
+                    self.viz_project_key = None;
                 }
             }
             self.import_open = false;
@@ -639,8 +664,14 @@ impl eframe::App for BoardCraftApp {
             self.command_palette_open = true;
         }
 
+        let prev_project = self.selected_project.clone();
         egui::Panel::left("boardcraft_sidebar").show(ui, |ui| {
-            sidebar(ui, &mut self.workbench);
+            sidebar(
+                ui,
+                &mut self.workbench,
+                &self.sidebar_projects,
+                &mut self.selected_project,
+            );
             ui.separator();
             ui.heading("Toolchain");
             ui.label("KICAD_CLI_PATH / BSPICE_PATH");
@@ -655,9 +686,21 @@ impl eframe::App for BoardCraftApp {
             }
         });
 
+        if prev_project != self.selected_project {
+            self.viz_project_key = None;
+            self.refresh_gates();
+        }
         ui.label(format!("{} | {}", self.status_line, self.locale.label()));
         self.handle_menus(&mut menu_actions);
         self.render_workbench(ui);
+        let mut limits_saved = false;
+        self.limits_editor
+            .render(ui.ctx(), &self.store, &mut || limits_saved = true);
+        if limits_saved {
+            self.viz_project_key = None;
+            self.refresh_gates();
+            self.last_action = "Simulation limits saved.".into();
+        }
 
         help_ui::render_help_center(
             ui.ctx(),

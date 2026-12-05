@@ -407,6 +407,18 @@ fn main() {
                 eprintln!("mcp requires --automation-read-root and --automation-write-root");
                 std::process::exit(2);
             };
+            let Some(write_root) = cli.automation_write_root else {
+                eprintln!("mcp requires --automation-read-root and --automation-write-root");
+                std::process::exit(2);
+            };
+            std::env::set_var(
+                "BOARDCRAFT_AUTOMATION_READ_ROOT",
+                read_root.display().to_string(),
+            );
+            std::env::set_var(
+                "BOARDCRAFT_AUTOMATION_WRITE_ROOT",
+                write_root.display().to_string(),
+            );
             let mut host = Host { store, read_root };
             if let Err(e) = run_mcp_stdio(&mut host) {
                 eprintln!("{e}");
