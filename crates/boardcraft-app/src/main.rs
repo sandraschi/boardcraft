@@ -109,6 +109,7 @@ struct BoardCraftApp {
     import_open: bool,
     import_project_id: String,
     import_kicad_pro: String,
+    import_replace: bool,
     locale: AppLocale,
     chat_input: String,
     chat_log: String,
@@ -154,6 +155,7 @@ impl BoardCraftApp {
             import_open: false,
             import_project_id: String::new(),
             import_kicad_pro: String::new(),
+            import_replace: false,
             locale: AppLocale::English,
             chat_input: String::new(),
             chat_log: "Assistant: select a model in Tier 3; chat sends are disabled until then.\n"
@@ -251,6 +253,8 @@ impl BoardCraftApp {
         };
         let tran_path = default_tran_json_path(&pid);
         self.tran_plot = load_tran_plot(&tran_path).ok();
+        // No stand-in board: without a PCB and an outline there is nothing to draw.
+        self.stack_model = None;
         self.board_mesh = None;
         self.preview_step_path = None;
         self.board_frame = None;
@@ -269,11 +273,6 @@ impl BoardCraftApp {
                 self.preview_step_path = Some(paths.step.clone());
                 self.board_mesh = load_board_mesh_glb(&paths.glb).ok();
             }
-            if self.stack_model.is_none() {
-                self.stack_model = Some(stack_model_from_pcb(80.0, 50.0, 1.6));
-            }
-        } else {
-            self.stack_model = Some(stack_model_from_pcb(80.0, 50.0, 1.6));
         }
         if self.board_mesh.is_some() {
             self.board_view_mesh = true;
@@ -518,8 +517,13 @@ impl BoardCraftApp {
                     ui.label(format!("PCB: {}/{}", project.root_path, pcb));
                 }
                 None => {
-                    ui.label("Schematic-only project: showing a placeholder stack until a .kicad_pcb is linked.");
+                    ui.label(
+                        "Schematic-only project: no board to show until a .kicad_pcb is linked.",
+                    );
                 }
+            }
+            if project.board_pcb_relpath.is_some() && self.stack_model.is_none() {
+                ui.label("This PCB has no board outline on Edge.Cuts (or could not be read), so its size is unknown and nothing is drawn.");
             }
             if let Some(model) = self.stack_model.as_ref() {
                 ui.horizontal(|ui| {
@@ -537,22 +541,31 @@ impl BoardCraftApp {
                     BoardViewMode::ExplodedLayers
                 };
                 let probe = self.active_probe(&project.sim_limits);
-                let probe_local = probe.as_ref().and_then(|p| {
-                    self.board_frame
-                        .as_ref()
-                        .and_then(|frame| probe_local_xy(&p.probe, frame, &self.pad_anchors))
+                let probe_point = probe.as_ref().and_then(|p| {
+                    let frame = self.board_frame.as_ref()?;
+                    let local = probe_local_xy(&p.probe, frame, &self.pad_anchors)?;
+                    Some(board_viz::ProbePoint {
+                        board_x_mm: frame.center_x + local[0],
+                        board_y_mm: frame.center_y + local[1],
+                    })
                 });
+                let board_center = self
+                    .board_frame
+                    .as_ref()
+                    .map(|f| [f.center_x, f.center_y])
+                    .unwrap_or([0.0, 0.0]);
                 let pulse = self.probe_pulse();
                 let step = self.preview_step_path.as_deref();
                 let response = board_viz::render_board_viewport(
                     ui,
                     mode,
                     model,
+                    board_center,
                     self.board_mesh.as_ref(),
                     self.board_explode,
                     self.board_yaw_deg,
                     probe.as_ref(),
-                    probe_local,
+                    probe_point,
                     pulse,
                     step,
                 );
@@ -617,32 +630,56 @@ impl BoardCraftApp {
             .open(&mut self.import_open)
             .collapsible(false)
             .show(ctx, |ui| {
-                ui.label("Path to .kicad_pro (must sit under BOARDCRAFT_REPO_ROOT or automation read root):");
+                ui.label("Path to a .kicad_pro, a bare .kicad_pcb, or the project folder:");
                 ui.text_edit_singleline(&mut self.import_kicad_pro);
                 ui.label("Project id (lowercase, e.g. my-psu-01):");
                 ui.text_edit_singleline(&mut self.import_project_id);
+                ui.checkbox(
+                    &mut self.import_replace,
+                    "Replace a project that already has this id (discards its gates, limits and waivers)",
+                );
+                ui.label("BoardCraft only reads the project folder. Set BOARDCRAFT_AUTOMATION_READ_ROOT to restrict imports to one tree.");
                 if ui.button("Register").clicked() {
                     register = true;
                 }
+                if self.last_action.starts_with("Error:") {
+                    ui.colored_label(egui::Color32::from_rgb(220, 38, 38), &self.last_action);
+                }
             });
         if register {
-            let read_root = std::env::var("BOARDCRAFT_REPO_ROOT").ok();
             let project_id = self.import_project_id.trim().to_string();
-            let kicad_pro_path = self.import_kicad_pro.trim().to_string();
+            let kicad_pro_path = self.import_kicad_pro.trim().trim_matches('"').to_string();
+            // The person typed this path at their own desk, so the folder they point at is
+            // the read root, unless an administrator pinned one in the environment.
+            let read_root = std::env::var("BOARDCRAFT_AUTOMATION_READ_ROOT")
+                .ok()
+                .filter(|s| !s.trim().is_empty())
+                .or_else(|| {
+                    let typed = Path::new(&kicad_pro_path);
+                    let folder = if typed.is_dir() {
+                        Some(typed)
+                    } else {
+                        typed.parent()
+                    };
+                    folder.map(|f| f.display().to_string())
+                });
             self.run_cmd(Command::ImportKiCadProject {
                 project_id: project_id.clone(),
                 kicad_pro_path,
                 display_name: None,
                 read_root,
+                replace: self.import_replace,
             });
             self.refresh_sidebar_projects();
-            if let Ok(list) = self.store.list_projects() {
-                if list.iter().any(|p| p.id == project_id) {
-                    self.selected_project = Some(project_id);
-                    self.viz_project_key = None;
-                }
+            // Close and switch only when the import went through; a refusal stays on screen.
+            let imported = !self.last_action.starts_with("Error:");
+            if imported {
+                self.selected_project = Some(project_id);
+                self.viz_project_key = None;
+                self.refresh_gates();
+                self.import_open = false;
+                self.import_replace = false;
             }
-            self.import_open = false;
         }
     }
 }
@@ -659,6 +696,12 @@ impl eframe::App for BoardCraftApp {
         }
         if ui.input(|i| i.key_pressed(egui::Key::F1)) {
             self.help_open = true;
+        }
+        // Ctrl + mouse wheel (and pinch) zooms the whole window.
+        let zoom = ui.input(|i| i.zoom_delta());
+        if (zoom - 1.0).abs() > 1e-4 {
+            let ctx = ui.ctx();
+            ctx.set_zoom_factor((ctx.zoom_factor() * zoom).clamp(0.5, 3.0));
         }
         if ui.input(|i| i.modifiers.ctrl && i.key_pressed(egui::Key::K)) {
             self.command_palette_open = true;

@@ -48,8 +48,12 @@ pub fn validate_project_id(id: &str) -> Result<()> {
     }
 }
 
-/// Given a `.kicad_pro` file (or a directory containing exactly one), return project dir and
-/// schematic / PCB paths relative to that dir.
+/// Given a `.kicad_pro` file, a `.kicad_pcb` file (board saved without a project), or a
+/// directory containing exactly one `.kicad_pro`, return the project dir and the schematic /
+/// PCB paths relative to it.
+///
+/// The schematic path is empty for a PCB-only project (ERC and simulation are then skipped).
+/// A project with neither a root schematic nor a board is refused.
 pub fn discover_layout(kicad_pro: &Path) -> Result<(PathBuf, String, Option<String>)> {
     let pro_path = if kicad_pro.is_dir() {
         let mut matches: Vec<PathBuf> = std::fs::read_dir(kicad_pro)
@@ -75,15 +79,19 @@ pub fn discover_layout(kicad_pro: &Path) -> Result<(PathBuf, String, Option<Stri
     } else {
         kicad_pro.to_path_buf()
     };
-    if pro_path.extension().is_none_or(|e| e != "kicad_pro") {
+    if pro_path
+        .extension()
+        .is_none_or(|e| e != "kicad_pro" && e != "kicad_pcb")
+    {
         return Err(BoardError::InvalidInput(
-            "path must be a .kicad_pro file or a directory containing one".into(),
+            "path must be a .kicad_pro file, a .kicad_pcb file, or a directory containing one .kicad_pro".into(),
         ));
     }
     if !pro_path.is_file() {
-        return Err(BoardError::InvalidInput(
-            "kicad_pro file does not exist".into(),
-        ));
+        return Err(BoardError::InvalidInput(format!(
+            "{} does not exist",
+            pro_path.display()
+        )));
     }
     let project_dir = pro_path
         .parent()
@@ -94,19 +102,19 @@ pub fn discover_layout(kicad_pro: &Path) -> Result<(PathBuf, String, Option<Stri
         .and_then(|s| s.to_str())
         .ok_or_else(|| BoardError::InvalidInput("kicad_pro name not utf-8".into()))?;
     let sch_name = format!("{stem}.kicad_sch");
-    let sch_path = project_dir.join(&sch_name);
-    if !sch_path.is_file() {
+    let pcb_name = format!("{stem}.kicad_pcb");
+    let has_sch = project_dir.join(&sch_name).is_file();
+    let has_pcb = project_dir.join(&pcb_name).is_file();
+    if !has_sch && !has_pcb {
         return Err(BoardError::InvalidInput(format!(
-            "expected root schematic {sch_name} beside the project file"
+            "neither {sch_name} nor {pcb_name} exists beside the project file"
         )));
     }
-    let pcb_name = format!("{stem}.kicad_pcb");
-    let pcb_rel = if project_dir.join(&pcb_name).is_file() {
-        Some(pcb_name)
-    } else {
-        None
-    };
-    Ok((project_dir, sch_name, pcb_rel))
+    Ok((
+        project_dir,
+        if has_sch { sch_name } else { String::new() },
+        has_pcb.then_some(pcb_name),
+    ))
 }
 
 pub fn build_project(
@@ -150,40 +158,90 @@ pub fn build_project(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::paths::fixture_demo_rectifier;
+    use crate::paths::{fixture_demo_rectifier, fixture_saschirob_pdu};
+
+    type TestResult = std::result::Result<(), Box<dyn std::error::Error>>;
+
+    fn tmp(name: &str) -> std::io::Result<PathBuf> {
+        let dir = std::env::temp_dir().join("boardcraft-import").join(name);
+        if dir.exists() {
+            std::fs::remove_dir_all(&dir)?;
+        }
+        std::fs::create_dir_all(&dir)?;
+        Ok(dir)
+    }
 
     #[test]
-    fn discover_rectifier_fixture() {
+    fn discover_rectifier_fixture() -> TestResult {
         let dir = fixture_demo_rectifier();
-        let pro = dir.join("rectifier.kicad_pro");
-        assert!(
-            matches!(
-                discover_layout(&pro),
-                Ok((ref root, ref sch, None)) if root == &dir && sch == "rectifier.kicad_sch"
-            ),
-            "discover_layout should find rectifier root sch"
-        );
+        let (root, sch, pcb) = discover_layout(&dir.join("rectifier.kicad_pro"))?;
+        assert_eq!(root, dir);
+        assert_eq!(sch, "rectifier.kicad_sch");
+        assert_eq!(pcb, None);
+        Ok(())
+    }
+
+    #[test]
+    fn discover_finds_schematic_and_board() -> TestResult {
+        let (_, sch, pcb) = discover_layout(&fixture_saschirob_pdu())?;
+        assert_eq!(sch, "saschirob-pdu.kicad_sch");
+        assert_eq!(pcb.as_deref(), Some("saschirob-pdu.kicad_pcb"));
+        Ok(())
+    }
+
+    #[test]
+    fn pcb_only_project_is_accepted() -> TestResult {
+        let dir = tmp("pcb-only")?;
+        std::fs::write(dir.join("amp.kicad_pro"), "{}")?;
+        std::fs::write(dir.join("amp.kicad_pcb"), "(kicad_pcb)")?;
+        let (_, sch, pcb) = discover_layout(&dir.join("amp.kicad_pro"))?;
+        assert_eq!(sch, "");
+        assert_eq!(pcb.as_deref(), Some("amp.kicad_pcb"));
+        Ok(())
+    }
+
+    #[test]
+    fn bare_board_file_is_accepted() -> TestResult {
+        let dir = tmp("bare-board")?;
+        std::fs::write(dir.join("amp.kicad_pcb"), "(kicad_pcb)")?;
+        let (root, sch, pcb) = discover_layout(&dir.join("amp.kicad_pcb"))?;
+        assert_eq!(root, dir);
+        assert_eq!(sch, "");
+        assert_eq!(pcb.as_deref(), Some("amp.kicad_pcb"));
+        Ok(())
+    }
+
+    #[test]
+    fn project_file_with_nothing_beside_it_is_refused() -> TestResult {
+        let dir = tmp("empty-project")?;
+        std::fs::write(dir.join("amp.kicad_pro"), "{}")?;
+        assert!(discover_layout(&dir.join("amp.kicad_pro")).is_err());
+        Ok(())
     }
 
     #[test]
     fn rejects_bad_project_id() {
         assert!(validate_project_id("My-Board").is_err());
+        assert!(validate_project_id("").is_err());
+        assert!(validate_project_id("-lead").is_err());
         assert!(validate_project_id("ok-id_1").is_ok());
     }
 
     #[test]
-    fn import_under_read_root() {
+    fn import_under_read_root() -> TestResult {
         let read = fixture_demo_rectifier();
         let pro = read.join("rectifier.kicad_pro");
-        let built = build_project(&read, &pro, "user-rect-01", Some("Rectifier import".into()));
-        assert!(
-            built.as_ref().is_ok_and(|p| {
-                p.schematic_relpath == "rectifier.kicad_sch"
-                    && !p.is_demo
-                    && p.root_path.ends_with("demo_rectifier")
-            }),
-            "build_project: {:?}",
-            built.err()
-        );
+        let p = build_project(&read, &pro, "user-rect-01", Some("Rectifier import".into()))?;
+        assert_eq!(p.schematic_relpath, "rectifier.kicad_sch");
+        assert!(!p.is_demo);
+        assert!(p.root_path.ends_with("demo_rectifier"));
+        Ok(())
+    }
+
+    #[test]
+    fn project_outside_the_read_root_is_refused() {
+        let read = fixture_demo_rectifier();
+        let pro = fixture_saschirob_pdu().join("saschirob-pdu.kicad_pro");
+        assert!(build_project(&read, &pro, "escape-01", None).is_err());
     }
 }

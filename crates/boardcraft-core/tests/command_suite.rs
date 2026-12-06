@@ -364,32 +364,85 @@ fn get_missing_project_errors() {
     .is_err());
 }
 
+type TestResult = Result<(), Box<dyn std::error::Error>>;
+
+fn import_cmd(repo: &str, id: &str, fixture: &str, replace: bool) -> Command {
+    Command::ImportKiCadProject {
+        project_id: id.into(),
+        kicad_pro_path: format!("{repo}/fixtures/{fixture}"),
+        display_name: Some("Imported".into()),
+        read_root: Some(repo.to_string()),
+        replace,
+    }
+}
+
 #[test]
-fn import_kicad_rectifier_fixture() {
+fn import_kicad_rectifier_fixture() -> TestResult {
     let repo = format!("{}/../..", env!("CARGO_MANIFEST_DIR"));
-    std::env::set_var("BOARDCRAFT_REPO_ROOT", &repo);
-    let Some(store) = BoardStore::open_in_memory().ok() else {
-        return;
-    };
-    let pro = format!("{repo}/fixtures/demo_rectifier/rectifier.kicad_pro");
-    let Some(v) = dispatch(
+    let store = BoardStore::open_in_memory()?;
+    let v = dispatch(
         &store,
-        Command::ImportKiCadProject {
-            project_id: "imported-rect-01".into(),
-            kicad_pro_path: pro,
-            display_name: Some("Imported rectifier".into()),
-            read_root: Some(repo),
-        },
-    )
-    .ok() else {
-        return;
-    };
+        import_cmd(
+            &repo,
+            "imported-rect-01",
+            "demo_rectifier/rectifier.kicad_pro",
+            false,
+        ),
+    )?;
     assert_eq!(v.get("ok").and_then(|b| b.as_bool()), Some(true));
-    let Some(p) = store.get_project("imported-rect-01").ok() else {
-        return;
-    };
+    assert_eq!(v.get("replaced").and_then(|b| b.as_bool()), Some(false));
+    let p = store.get_project("imported-rect-01")?;
     assert_eq!(p.schematic_relpath, "rectifier.kicad_sch");
+    assert_eq!(p.board_pcb_relpath, None);
     assert!(!p.is_demo);
+    Ok(())
+}
+
+#[test]
+fn import_refuses_an_id_that_is_taken_unless_replace_is_set() -> TestResult {
+    let repo = format!("{}/../..", env!("CARGO_MANIFEST_DIR"));
+    let store = BoardStore::open_in_memory()?;
+    let id = "imported-dup-01";
+    dispatch(
+        &store,
+        import_cmd(&repo, id, "demo_rectifier/rectifier.kicad_pro", false),
+    )?;
+    // A second import under the same id must not silently overwrite the first.
+    let second = dispatch(
+        &store,
+        import_cmd(&repo, id, "saschirob_pdu/saschirob-pdu.kicad_pro", false),
+    );
+    assert!(second.is_err());
+    assert_eq!(
+        store.get_project(id)?.schematic_relpath,
+        "rectifier.kicad_sch"
+    );
+    // With replace it goes through and says so.
+    let v = dispatch(
+        &store,
+        import_cmd(&repo, id, "saschirob_pdu/saschirob-pdu.kicad_pro", true),
+    )?;
+    assert_eq!(v.get("replaced").and_then(|b| b.as_bool()), Some(true));
+    let p = store.get_project(id)?;
+    assert_eq!(p.schematic_relpath, "saschirob-pdu.kicad_sch");
+    assert_eq!(
+        p.board_pcb_relpath.as_deref(),
+        Some("saschirob-pdu.kicad_pcb")
+    );
+    Ok(())
+}
+
+#[test]
+fn import_json_without_replace_defaults_to_refusing() -> TestResult {
+    let cmd: Command = serde_json::from_value(serde_json::json!({
+        "command": "import_ki_cad_project",
+        "args": { "project_id": "x-01", "kicad_pro_path": "x.kicad_pro" }
+    }))?;
+    assert!(matches!(
+        cmd,
+        Command::ImportKiCadProject { replace: false, .. }
+    ));
+    Ok(())
 }
 
 #[test]

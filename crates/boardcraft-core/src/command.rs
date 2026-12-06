@@ -81,6 +81,8 @@ pub enum Command {
         stop: Option<String>,
     },
     /// Register a KiCad project directory from a `.kicad_pro` path under the automation read root.
+    /// An id that is already registered is refused unless `replace` is set; replacing resets
+    /// that project's gates, limits and waivers (gate history is kept).
     ImportKiCadProject {
         project_id: String,
         kicad_pro_path: String,
@@ -88,6 +90,8 @@ pub enum Command {
         display_name: Option<String>,
         #[serde(default)]
         read_root: Option<String>,
+        #[serde(default)]
+        replace: bool,
     },
     /// Probe the fleet kicad-mcp HTTP backend (`/api/v1/health`, `/api/v1/status`).
     ProbeKicadMesh,
@@ -326,14 +330,23 @@ pub fn dispatch(store: &BoardStore, cmd: Command) -> Result<Value> {
             kicad_pro_path,
             display_name,
             read_root,
+            replace,
         } => {
             let read =
                 import_kicad::resolve_read_root(read_root.as_deref().map(std::path::Path::new))?;
             let pro = std::path::Path::new(&kicad_pro_path);
             let project = import_kicad::build_project(&read, pro, &project_id, display_name)?;
+            let replaced = store.list_projects()?.iter().any(|p| p.id == project.id);
+            if replaced && !replace {
+                return Err(BoardError::InvalidInput(format!(
+                    "project id {} is already registered; choose another id, or pass replace to discard its gates, limits and waivers",
+                    project.id
+                )));
+            }
             store.upsert_project(&project)?;
             Ok(json!({
                 "ok": true,
+                "replaced": replaced,
                 "project_id": project.id,
                 "display_name": project.display_name,
                 "root_path": project.root_path,

@@ -101,13 +101,22 @@ enum SubCmd {
         stop: Option<String>,
     },
     /// Register a KiCad project from a .kicad_pro path under --automation-read-root
+    #[command(name = "import-kicad", alias = "import-ki-cad")]
     ImportKiCad {
         #[arg(long)]
         project_id: String,
-        #[arg(long, help = "Path to .kicad_pro or project directory")]
+        #[arg(
+            long,
+            help = "Path to .kicad_pro, a bare .kicad_pcb, or the project directory"
+        )]
         kicad_pro: PathBuf,
         #[arg(long)]
         display_name: Option<String>,
+        #[arg(
+            long,
+            help = "Replace an already registered id (discards its gates, limits and waivers)"
+        )]
+        replace: bool,
     },
 }
 
@@ -253,7 +262,8 @@ impl ToolHost for Host {
                     "properties": {
                         "project_id": pid.clone(),
                         "kicad_pro_path": { "type": "string", "description": "Absolute or read-root-relative path to .kicad_pro" },
-                        "display_name": { "type": "string" }
+                        "display_name": { "type": "string" },
+                        "replace": { "type": "boolean", "description": "Replace an already registered id; discards its gates, limits and waivers. Default false: an existing id is refused." }
                     },
                     "required": ["project_id", "kicad_pro_path"]
                 }),
@@ -378,6 +388,10 @@ impl ToolHost for Host {
                         .and_then(Value::as_str)
                         .map(|s| s.to_string()),
                     read_root: Some(self.read_root.display().to_string()),
+                    replace: args
+                        .get("replace")
+                        .and_then(Value::as_bool)
+                        .unwrap_or(false),
                 }
             }
             "boardcraft_set_sim_limits" => {
@@ -561,6 +575,7 @@ fn main() {
             project_id,
             kicad_pro,
             display_name,
+            replace,
         } => {
             let read_root = cli
                 .automation_read_root
@@ -574,6 +589,7 @@ fn main() {
                     kicad_pro_path: kicad_pro.display().to_string(),
                     display_name,
                     read_root,
+                    replace,
                 },
             ))
         }
