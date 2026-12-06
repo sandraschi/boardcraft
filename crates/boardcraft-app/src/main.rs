@@ -44,23 +44,65 @@ fn run_smoke() -> i32 {
         eprintln!("smoke: expected demo project");
         return 1;
     }
-    let id = projects[0].id.clone();
-    let tier2 = dispatch(
-        &store,
-        Command::RunTier2Walkthrough {
-            project_id: id.clone(),
-        },
-    );
-    if tier2.is_err() {
-        let _ = dispatch(
-            &store,
-            Command::EvaluateGates {
-                project_id: id.clone(),
-            },
-        );
+    // Smoke needs no KiCad and no bspice. It checks what must hold on any machine: every
+    // demo evaluates to five gates, and none of them is green before a tool has run.
+    for project in &projects {
+        let evals = evaluate_current(project);
+        if evals.len() != 5 {
+            eprintln!(
+                "smoke: {} evaluates to {} gates, expected 5",
+                project.id,
+                evals.len()
+            );
+            return 1;
+        }
+        if let Some(green) = evals
+            .iter()
+            .find(|e| matches!(e.status, GateStatus::Pass | GateStatus::Skipped))
+        {
+            eprintln!(
+                "smoke: {} shows {} as {} before any tool ran",
+                project.id,
+                green.gate.as_str(),
+                green.status.as_str()
+            );
+            return 1;
+        }
     }
-    eprintln!("boardcraft-app smoke OK (project {id})");
+    eprintln!(
+        "boardcraft-app smoke OK: store opens, {} demos load, 5 gates each, none green before a tool run (no tool was run)",
+        projects.len()
+    );
     0
+}
+
+/// `--screenshot <file.png>`: the app draws its own window, saves it and exits.
+struct ShotPlan {
+    out: PathBuf,
+    frames: u32,
+    requested: bool,
+    /// Set by the backend's callback once the picture is saved (or saving failed).
+    done: std::sync::Arc<std::sync::atomic::AtomicBool>,
+}
+
+/// Frames to draw before the capture, so layout and the mesh have settled.
+const SHOT_SETTLE_FRAMES: u32 = 10;
+
+fn save_png(path: &Path, image: &egui::ColorImage) -> Result<(), String> {
+    let w = u32::try_from(image.size[0]).map_err(|e| e.to_string())?;
+    let h = u32::try_from(image.size[1]).map_err(|e| e.to_string())?;
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    image::save_buffer(path, image.as_raw(), w, h, image::ExtendedColorType::Rgba8)
+        .map_err(|e| e.to_string())
+}
+
+fn arg_value(args: &[String], flag: &str) -> Option<String> {
+    args.iter()
+        .position(|a| a == flag)
+        .and_then(|i| args.get(i + 1))
+        .cloned()
 }
 
 fn repo_root_hint() -> String {
@@ -127,6 +169,7 @@ struct BoardCraftApp {
     sim_playing: bool,
     limits_editor: limits_ui::LimitsEditor,
     sidebar_projects: Vec<(String, String)>,
+    shot: Option<ShotPlan>,
 }
 
 impl BoardCraftApp {
@@ -174,6 +217,7 @@ impl BoardCraftApp {
             sim_playing: false,
             limits_editor: limits_ui::LimitsEditor::new(),
             sidebar_projects: Vec::new(),
+            shot: None,
         };
         app.refresh_sidebar_projects();
         app.refresh_toolchain_probe();
@@ -756,6 +800,81 @@ impl eframe::App for BoardCraftApp {
         help_ui::render_shortcuts(ui.ctx(), &mut self.shortcuts_open);
         help_ui::render_command_palette(ui.ctx(), &mut self.command_palette_open);
         self.render_import_dialog(ui.ctx());
+        self.drive_screenshot(ui.ctx());
+    }
+}
+
+impl BoardCraftApp {
+    /// Screenshot mode: draw a few frames, ask the backend for the frame, save it, close.
+    fn drive_screenshot(&mut self, ctx: &egui::Context) {
+        let Some(shot) = self.shot.as_mut() else {
+            return;
+        };
+        use std::sync::atomic::Ordering;
+        if shot.done.load(Ordering::SeqCst) {
+            self.shot = None;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            return;
+        }
+        shot.frames += 1;
+        if shot.frames >= SHOT_SETTLE_FRAMES && !shot.requested {
+            shot.requested = true;
+            let out = shot.out.clone();
+            let done = shot.done.clone();
+            ctx.request_screenshot(move |image| {
+                match save_png(&out, &image) {
+                    Ok(()) => eprintln!(
+                        "screenshot: {} ({} x {})",
+                        out.display(),
+                        image.size[0],
+                        image.size[1]
+                    ),
+                    Err(e) => eprintln!("screenshot failed: {e}"),
+                }
+                done.store(true, Ordering::SeqCst);
+            });
+        }
+        ctx.request_repaint();
+    }
+
+    /// Apply the `--project`, `--workbench`, `--view`, `--scrub` and `--run` options.
+    fn apply_cli_view(&mut self, args: &[String]) -> Result<(), String> {
+        if let Some(id) = arg_value(args, "--project") {
+            self.store
+                .get_project(&id)
+                .map_err(|e| format!("--project {id}: {e}"))?;
+            self.selected_project = Some(id);
+            self.viz_project_key = None;
+        }
+        if let Some(name) = arg_value(args, "--workbench") {
+            self.workbench = Workbench::ALL
+                .iter()
+                .copied()
+                .find(|w| w.label().eq_ignore_ascii_case(&name))
+                .ok_or_else(|| format!("--workbench {name}: unknown workbench"))?;
+        }
+        match arg_value(args, "--view").as_deref() {
+            None | Some("mesh") => {}
+            Some("stack") => self.board_view_mesh = false,
+            Some(other) => return Err(format!("--view {other}: expected mesh or stack")),
+        }
+        if let Some(s) = arg_value(args, "--scrub") {
+            let v: f32 = s
+                .parse()
+                .map_err(|_| format!("--scrub {s}: not a number"))?;
+            self.sim_scrub = v.clamp(0.0, 1.0);
+        }
+        // --run: run the real tools first, so the picture shows real results.
+        if args.iter().any(|a| a == "--run") {
+            if let Some(id) = self.project_id() {
+                self.run_cmd(Command::RunTier2Walkthrough {
+                    project_id: id.clone(),
+                });
+                self.run_cmd(Command::RunGerbers { project_id: id });
+            }
+        }
+        self.refresh_gates();
+        Ok(())
     }
 }
 
@@ -783,14 +902,48 @@ fn main() -> eframe::Result<()> {
         ..Default::default()
     };
 
-    eframe::run_native(
+    let shot_out = arg_value(&args, "--screenshot").map(PathBuf::from);
+    if let Some(out) = &shot_out {
+        // An older picture must not pass for this run's.
+        if out.is_file() && std::fs::remove_file(out).is_err() {
+            eprintln!("screenshot: cannot replace {}", out.display());
+            std::process::exit(1);
+        }
+    }
+    let theme = match arg_value(&args, "--theme").as_deref() {
+        Some("light") => Some(shell::ThemeChoice::Light),
+        Some("dark") => Some(shell::ThemeChoice::Dark),
+        _ => None,
+    };
+    let shot_for_app = shot_out.clone();
+    let cli_args = args.clone();
+
+    let ran = eframe::run_native(
         "BoardCraft",
         options,
-        Box::new(move |_cc| {
-            let app = BoardCraftApp::with_db(db_path).ok_or_else(|| {
+        Box::new(move |cc| {
+            let mut app = BoardCraftApp::with_db(db_path).ok_or_else(|| {
                 eframe::Error::AppCreation("failed to open boardcraft store".into())
             })?;
+            if let Some(theme) = theme {
+                apply_theme(&cc.egui_ctx, theme);
+            }
+            app.apply_cli_view(&cli_args)
+                .map_err(|e| eframe::Error::AppCreation(e.into()))?;
+            app.shot = shot_for_app.map(|out| ShotPlan {
+                out,
+                frames: 0,
+                requested: false,
+                done: Default::default(),
+            });
             Ok(Box::new(app) as Box<dyn eframe::App>)
         }),
-    )
+    );
+    if let Some(out) = shot_out {
+        if ran.is_err() || !out.is_file() {
+            eprintln!("screenshot: no picture was written to {}", out.display());
+            std::process::exit(1);
+        }
+    }
+    ran
 }

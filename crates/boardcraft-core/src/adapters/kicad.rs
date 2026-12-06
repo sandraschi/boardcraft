@@ -327,14 +327,146 @@ pub fn export_gerbers(pcb: &Path, output_dir: &Path, log_dir: &Path) -> Result<G
         "--board-plot-params",
     ];
     let run = run_logged(Path::new(&cli), &args, log_dir)?;
-    let file_count = std::fs::read_dir(output_dir)
-        .map(|entries| entries.flatten().filter(|e| e.path().is_file()).count())
-        .unwrap_or(0);
+    // Only plot files count: the folder also receives drill, position and BOM files.
+    let file_count = count_files(output_dir, |ext| {
+        ext.starts_with('g') && ext != "gbrjob" && ext.len() <= 3
+    });
     Ok(GerberOutcome {
         output_dir: output_dir.to_path_buf(),
         file_count,
         log_path: run.log_path,
         exit_code: run.exit_code,
+    })
+}
+
+fn count_files(dir: &Path, keep: impl Fn(&str) -> bool) -> usize {
+    std::fs::read_dir(dir)
+        .map(|entries| {
+            entries
+                .flatten()
+                .filter(|e| e.path().is_file())
+                .filter(|e| {
+                    e.path()
+                        .extension()
+                        .and_then(|x| x.to_str())
+                        .is_some_and(|x| keep(&x.to_ascii_lowercase()))
+                })
+                .count()
+        })
+        .unwrap_or(0)
+}
+
+/// Remove the files (not folders) in an output folder, so that only what this run writes
+/// is counted afterwards.
+pub fn clear_output_dir(dir: &Path) -> Result<()> {
+    if !dir.is_dir() {
+        return Ok(());
+    }
+    for entry in std::fs::read_dir(dir)?.flatten() {
+        if entry.path().is_file() {
+            std::fs::remove_file(entry.path())?;
+        }
+    }
+    Ok(())
+}
+
+/// One file of the fabrication pack that is not a gerber.
+#[derive(Debug)]
+pub struct FabFileOutcome {
+    pub log_path: PathBuf,
+    /// Drill files written, or data rows in the position file or BOM.
+    pub count: usize,
+}
+
+fn fab_step_failed(what: &str, run_exit: Option<i32>, log: &Path) -> BoardError {
+    BoardError::Toolchain(format!(
+        "{what} export failed (exit {run_exit:?}); log {}",
+        log.display()
+    ))
+}
+
+/// Data rows of a CSV written by kicad-cli (header line not counted).
+fn csv_rows(path: &Path) -> Result<usize> {
+    let text = std::fs::read_to_string(path)?;
+    Ok(text
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .count()
+        .saturating_sub(1))
+}
+
+/// `kicad-cli pcb export drill`: Excellon files into `output_dir`. KiCad writes a drill
+/// file even for a board without holes; no file at all is a failure.
+pub fn export_drill(pcb: &Path, output_dir: &Path, log_dir: &Path) -> Result<FabFileOutcome> {
+    let cli = cli()?;
+    std::fs::create_dir_all(output_dir)?;
+    let pcb_s = path_str(pcb, "PCB")?;
+    // kicad-cli treats the drill output as a folder only when it ends in a separator.
+    let out = format!(
+        "{}{}",
+        path_str(output_dir, "drill dir")?,
+        std::path::MAIN_SEPARATOR
+    );
+    let run = run_logged(
+        Path::new(&cli),
+        &["pcb", "export", "drill", pcb_s, "-o", &out],
+        log_dir,
+    )?;
+    let count = count_files(output_dir, |ext| ext == "drl");
+    if run.exit_code != Some(0) || count == 0 {
+        return Err(fab_step_failed("drill", run.exit_code, &run.log_path));
+    }
+    Ok(FabFileOutcome {
+        log_path: run.log_path,
+        count,
+    })
+}
+
+/// `kicad-cli pcb export pos`: placement CSV in millimetres. `count` is the number of
+/// placed footprints (0 is valid for a board without parts).
+pub fn export_position(pcb: &Path, output_csv: &Path, log_dir: &Path) -> Result<FabFileOutcome> {
+    let cli = cli()?;
+    clear_stale(output_csv)?;
+    let pcb_s = path_str(pcb, "PCB")?;
+    let out_s = path_str(output_csv, "position file")?;
+    let run = run_logged(
+        Path::new(&cli),
+        &[
+            "pcb", "export", "pos", pcb_s, "--format", "csv", "--units", "mm", "-o", out_s,
+        ],
+        log_dir,
+    )?;
+    if run.exit_code != Some(0) || !output_csv.is_file() {
+        return Err(fab_step_failed(
+            "position file",
+            run.exit_code,
+            &run.log_path,
+        ));
+    }
+    Ok(FabFileOutcome {
+        log_path: run.log_path,
+        count: csv_rows(output_csv)?,
+    })
+}
+
+/// `kicad-cli sch export bom`: BOM CSV from the schematic. `count` is the number of BOM
+/// lines.
+pub fn export_bom(schematic: &Path, output_csv: &Path, log_dir: &Path) -> Result<FabFileOutcome> {
+    let cli = cli()?;
+    clear_stale(output_csv)?;
+    let sch_s = path_str(schematic, "schematic")?;
+    let out_s = path_str(output_csv, "BOM file")?;
+    let run = run_logged(
+        Path::new(&cli),
+        &["sch", "export", "bom", sch_s, "-o", out_s],
+        log_dir,
+    )?;
+    if run.exit_code != Some(0) || !output_csv.is_file() {
+        return Err(fab_step_failed("BOM", run.exit_code, &run.log_path));
+    }
+    Ok(FabFileOutcome {
+        log_path: run.log_path,
+        count: csv_rows(output_csv)?,
     })
 }
 

@@ -10,7 +10,8 @@
 //! - DRC: the `.kicad_pcb`, plus `.kicad_pro` and `.kicad_dru` beside it. When a schematic
 //!   with the board's name sits beside it (DRC then checks schematic parity), every
 //!   `.kicad_sch` under that folder as well.
-//! - Fabrication: the `.kicad_pcb`.
+//! - Fabrication: the `.kicad_pcb`, plus every `.kicad_sch` of the project (the BOM is
+//!   made from the schematic).
 
 use crate::manifest::{BoardProject, GateId, GateRecord, GateStatus, InputHash};
 use crate::paths::{pcb_path, resolve_project_root, schematic_path};
@@ -151,7 +152,15 @@ pub fn gate_inputs(project: &BoardProject, gate: GateId) -> Result<Vec<InputHash
             fingerprint_all(files)
         }
         GateId::FabricationBom => match board_file(project) {
-            Some(pcb) => fingerprint_all(vec![pcb]),
+            Some(pcb) => {
+                let mut all = fingerprint_all(vec![pcb])?;
+                for input in schematic_inputs(project, &["kicad_sch"])? {
+                    if !all.iter().any(|i| i.path == input.path) {
+                        all.push(input);
+                    }
+                }
+                Ok(all)
+            }
             None => Ok(Vec::new()),
         },
     }

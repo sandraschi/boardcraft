@@ -1,6 +1,6 @@
-use crate::manifest::{
-    BoardProject, GateId, GateRecord, GateStatus, ImportReportSummary, ToolchainSnapshot,
-};
+use crate::manifest::{BoardProject, GateId, GateStatus};
+#[cfg(test)]
+use crate::manifest::{GateRecord, ImportReportSummary, ToolchainSnapshot};
 
 #[derive(Debug, Clone)]
 pub struct GateEvaluation {
@@ -185,7 +185,10 @@ fn gate_pass_or_skipped(project: &BoardProject, gate: GateId, msg: &str) -> Prer
     }
 }
 
-pub fn apply_demo_toolchain_pass(project: &mut BoardProject) {
+// Test fixtures for the evaluation logic below. They are compiled for tests only: no
+// shipped code path can plant a PASS that a tool did not produce.
+#[cfg(test)]
+pub(crate) fn apply_demo_toolchain_pass(project: &mut BoardProject) {
     project.toolchain = ToolchainSnapshot {
         kicad_cli: Some("demo-kicad-cli".into()),
         bspice: Some("demo-bspice".into()),
@@ -202,7 +205,8 @@ pub fn apply_demo_toolchain_pass(project: &mut BoardProject) {
     );
 }
 
-pub fn apply_demo_erc_pass(project: &mut BoardProject) {
+#[cfg(test)]
+pub(crate) fn apply_demo_erc_pass(project: &mut BoardProject) {
     project.set_gate(
         GateId::SchematicErc,
         GateRecord {
@@ -215,7 +219,8 @@ pub fn apply_demo_erc_pass(project: &mut BoardProject) {
     );
 }
 
-pub fn apply_demo_sim_import(project: &mut BoardProject) {
+#[cfg(test)]
+pub(crate) fn apply_demo_sim_import(project: &mut BoardProject) {
     project.sim_import = Some(ImportReportSummary {
         matched: 12,
         low_confidence: 1,

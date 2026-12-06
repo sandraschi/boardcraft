@@ -21,7 +21,7 @@ pub mod staleness;
 pub mod store;
 pub mod viz;
 
-pub use command::{dispatch, seed_demo_gates, Command};
+pub use command::{dispatch, Command};
 pub use error::{BoardError, Result};
 pub use help::{HelpPanel, HelpTopic, ABOUT_TEXT, LICENSES_TEXT};
 pub use manifest::GateStatus;

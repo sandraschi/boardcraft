@@ -502,35 +502,84 @@ pub fn run_gerbers(store: &BoardStore, project_id: &str) -> Result<Value> {
     let out_dir = gerber_output_dir(project_id);
     ensure_writable(&out_dir)?;
     std::fs::create_dir_all(&out_dir)?;
-    let inputs = inputs_or_fail(store, &mut p, GateId::FabricationBom, "gerber export")?;
+    let inputs = inputs_or_fail(store, &mut p, GateId::FabricationBom, "fabrication pack")?;
+    // Files of an earlier run must not be counted as output of this one.
+    if let Err(e) = kicad::clear_output_dir(&out_dir) {
+        return fail_and_return(store, &mut p, GateId::FabricationBom, "fabrication pack", e);
+    }
     let outcome = match kicad::export_gerbers(&pcb, &out_dir, &log_dir) {
         Ok(o) => o,
         Err(e) => {
             return fail_and_return(store, &mut p, GateId::FabricationBom, "gerber export", e)
         }
     };
-    let ok = outcome.exit_code == Some(0) && outcome.file_count > 0;
+    p.gerber_dir = Some(out_dir.display().to_string());
+    let gerbers_ok = outcome.exit_code == Some(0) && outcome.file_count > 0;
+
+    // The gate is named fabrication_bom: it passes on the whole pack or not at all.
+    // Gerbers, drill files, a placement file and a BOM. Each missing part is listed.
+    let mut missing: Vec<String> = Vec::new();
+    if !gerbers_ok {
+        missing.push(format!(
+            "gerbers (exit {:?}, {} files; log {})",
+            outcome.exit_code,
+            outcome.file_count,
+            outcome.log_path.display()
+        ));
+    }
+    let drill = kicad::export_drill(&pcb, &out_dir, &log_dir);
+    if let Err(e) = &drill {
+        missing.push(format!("drill files ({e})"));
+    }
+    let position_path = out_dir.join("position.csv");
+    let position = kicad::export_position(&pcb, &position_path, &log_dir);
+    if let Err(e) = &position {
+        missing.push(format!("position file ({e})"));
+    }
+    let bom_path = out_dir.join("bom.csv");
+    let bom = if has_schematic(&p) && project_schematic(&p).is_file() {
+        let r = kicad::export_bom(&project_schematic(&p), &bom_path, &log_dir);
+        match &r {
+            Err(e) => missing.push(format!("BOM ({e})")),
+            Ok(b) if b.count == 0 => {
+                missing.push("BOM (the schematic has no BOM lines)".to_string());
+            }
+            Ok(_) => {}
+        }
+        r.ok()
+    } else {
+        missing.push(
+            "BOM (the project has no schematic; kicad-cli makes a BOM from the schematic only)"
+                .to_string(),
+        );
+        None
+    };
+    let drill_count = drill.as_ref().map(|d| d.count).unwrap_or(0);
+    let placements = position.as_ref().map(|d| d.count).ok();
+    let bom_lines = bom.as_ref().map(|b| b.count);
+
+    let ok = missing.is_empty();
     let (status, msg) = if ok {
         (
             GateStatus::Pass,
             format!(
-                "{} gerber files exported to {} (no drill, BOM or position files yet)",
+                "fabrication pack in {}: {} gerbers, {} drill file(s), position.csv ({} placements), bom.csv ({} lines)",
+                out_dir.display(),
                 outcome.file_count,
-                out_dir.display()
+                drill_count,
+                placements.unwrap_or(0),
+                bom_lines.unwrap_or(0)
             ),
         )
     } else {
         (
             GateStatus::Fail,
             format!(
-                "gerber export failed (exit {:?}, {} files); log {}",
-                outcome.exit_code,
-                outcome.file_count,
-                outcome.log_path.display()
+                "fabrication pack incomplete, missing: {}",
+                missing.join("; ")
             ),
         )
     };
-    p.gerber_dir = Some(out_dir.display().to_string());
     record_with(
         store,
         &mut p,
@@ -543,6 +592,10 @@ pub fn run_gerbers(store: &BoardStore, project_id: &str) -> Result<Value> {
     Ok(json!({
         "gerber_dir": out_dir.display().to_string(),
         "file_count": outcome.file_count,
+        "drill_files": drill_count,
+        "placements": placements,
+        "bom_lines": bom_lines,
+        "missing": missing,
         "ok": ok,
     }))
 }

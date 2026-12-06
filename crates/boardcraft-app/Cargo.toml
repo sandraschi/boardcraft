@@ -16,6 +16,8 @@ boardcraft-core = { path = "../boardcraft-core" }
 eframe.workspace = true
 egui.workspace = true
 serde_json = { workspace = true }
+# PNG encoding for `--screenshot` (already in the tree through gltf).
+image = { version = "0.25", default-features = false, features = ["png"] }
 
 [lints]
 workspace = true

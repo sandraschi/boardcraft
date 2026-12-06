@@ -237,13 +237,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn demo_roundtrip() {
-        if let Ok(store) = BoardStore::open_in_memory() {
-            if let Ok(demo) = store.load_embedded_demo() {
-                if let Ok(again) = store.get_project(&demo.id) {
-                    assert_eq!(again.display_name, demo.display_name);
-                }
-            }
-        }
+    fn demo_roundtrip() -> std::result::Result<(), Box<dyn std::error::Error>> {
+        let store = BoardStore::open_in_memory()?;
+        let demo = store.load_embedded_demo()?;
+        let again = store.get_project(&demo.id)?;
+        assert_eq!(again.display_name, demo.display_name);
+        // A freshly loaded demo carries no gate result at all.
+        assert!(again.gates.is_empty());
+        Ok(())
     }
 }

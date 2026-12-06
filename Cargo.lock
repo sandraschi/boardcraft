@@ -550,6 +550,7 @@ dependencies = [
  "boardcraft-core",
  "eframe",
  "egui",
+ "image",
  "serde_json",
 ]
 

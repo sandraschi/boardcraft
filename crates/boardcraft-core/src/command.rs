@@ -2,7 +2,7 @@ use crate::adapters;
 use crate::adapters::spice::valid_stop;
 use crate::bridge_http;
 use crate::command_parse::{parse_gate, parse_gate_status};
-use crate::gates::{self, apply_demo_erc_pass, apply_demo_sim_import, apply_demo_toolchain_pass};
+use crate::gates;
 use crate::import_kicad;
 use crate::manifest::{BoardProject, GateId, GateRecord, GateStatus, SimLimit};
 use crate::pipeline;
@@ -177,6 +177,13 @@ pub fn dispatch(store: &BoardStore, cmd: Command) -> Result<Value> {
         } => {
             let gate_id = parse_gate(&gate)?;
             let gate_status = parse_gate_status(&status)?;
+            // A gate goes green only through its tool run, and is skipped only by the
+            // pipeline or a written waiver. Nobody marks a gate as passed by hand.
+            if matches!(gate_status, GateStatus::Pass | GateStatus::Skipped) {
+                return Err(BoardError::InvalidInput(format!(
+                    "a gate cannot be marked {status} by hand: run its tool (or waive-gate for simulation); MarkGate accepts fail, blocked and unknown"
+                )));
+            }
             let mut p = store.get_project(&project_id)?;
             p.set_gate(
                 gate_id,
@@ -381,28 +388,16 @@ pub fn dispatch(store: &BoardStore, cmd: Command) -> Result<Value> {
     }
 }
 
-pub fn seed_demo_gates(store: &BoardStore, project_id: &str) -> Result<()> {
-    let mut p = store.get_project(project_id)?;
-    apply_demo_toolchain_pass(&mut p);
-    apply_demo_erc_pass(&mut p);
-    apply_demo_sim_import(&mut p);
-    store.upsert_project(&p)?;
-    Ok(())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::store::BoardStore;
 
     #[test]
-    fn status_lists_tier() {
-        let store = BoardStore::open_in_memory();
-        if let Ok(store) = store {
-            let v = dispatch(&store, Command::Status);
-            if let Ok(v) = v {
-                assert_eq!(v.get("tier").and_then(|t| t.as_str()), Some("3"));
-            }
-        }
+    fn status_lists_tier() -> std::result::Result<(), Box<dyn std::error::Error>> {
+        let store = BoardStore::open_in_memory()?;
+        let v = dispatch(&store, Command::Status)?;
+        assert_eq!(v.get("tier").and_then(|t| t.as_str()), Some("3"));
+        Ok(())
     }
 }
