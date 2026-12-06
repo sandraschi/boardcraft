@@ -50,6 +50,79 @@ fn copy_dir(from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()>
     Ok(())
 }
 
+/// The fabrication gate passes on the whole pack or not at all. A board without a
+/// schematic passes DRC (parity cannot be checked, and the message says so) but has no
+/// BOM, so fabrication must fail and name what is missing.
+#[test]
+fn live_board_without_schematic_cannot_pass_fabrication() -> TestResult {
+    if !live("live_board_without_schematic_cannot_pass_fabrication") {
+        return Ok(());
+    }
+    kicad::resolve_cli_path().ok_or("kicad-cli not found")?;
+    let work = std::env::temp_dir().join("boardcraft-live-pcb-only");
+    if work.exists() {
+        std::fs::remove_dir_all(&work)?;
+    }
+    std::fs::create_dir_all(&work)?;
+    let src = boardcraft_core::paths::fixture_saschirob_pdu();
+    std::fs::copy(
+        src.join("saschirob-pdu.kicad_pcb"),
+        work.join("coupon.kicad_pcb"),
+    )?;
+
+    let store = BoardStore::open_in_memory()?;
+    let id = "pcb-only-01";
+    dispatch(
+        &store,
+        Command::ImportKiCadProject {
+            project_id: id.into(),
+            kicad_pro_path: work.join("coupon.kicad_pcb").display().to_string(),
+            display_name: None,
+            read_root: Some(work.display().to_string()),
+            replace: false,
+        },
+    )?;
+    let drc = dispatch(
+        &store,
+        Command::RunDrc {
+            project_id: id.into(),
+        },
+    )?;
+    assert_eq!(
+        drc.get("parity_checked").and_then(|b| b.as_bool()),
+        Some(false),
+        "{drc}"
+    );
+    let drc_record = store.get_project(id)?.gate(GateId::LayoutDrc);
+    assert_eq!(
+        drc_record.status,
+        GateStatus::Pass,
+        "{}",
+        drc_record.message
+    );
+    assert!(
+        drc_record.message.contains("parity not checked"),
+        "{}",
+        drc_record.message
+    );
+
+    let fab = dispatch(
+        &store,
+        Command::RunGerbers {
+            project_id: id.into(),
+        },
+    )?;
+    assert_eq!(
+        fab.get("ok").and_then(|b| b.as_bool()),
+        Some(false),
+        "{fab}"
+    );
+    let fab_record = store.get_project(id)?.gate(GateId::FabricationBom);
+    assert_eq!(fab_record.status, GateStatus::Fail);
+    assert!(fab_record.message.contains("BOM"), "{}", fab_record.message);
+    Ok(())
+}
+
 /// The board must match its schematic. A copy of the PDU whose board says R1 is 47k while
 /// the schematic says 100k has no DRC violation and no unrouted net, and must still fail.
 #[test]
@@ -319,6 +392,42 @@ fn live_saschirob_pdu_is_green_through_simulation() -> TestResult {
         .inputs
         .iter()
         .any(|i| i.path.ends_with("power_arch.kicad_sch")));
+
+    // Fabrication: the whole pack, counted from what this run wrote.
+    let fab = dispatch(
+        &store,
+        Command::RunGerbers {
+            project_id: id.to_string(),
+        },
+    )?;
+    assert_eq!(fab.get("ok").and_then(|b| b.as_bool()), Some(true), "{fab}");
+    assert!(
+        fab.get("file_count").and_then(|n| n.as_u64()) >= Some(5),
+        "{fab}"
+    );
+    assert!(
+        fab.get("drill_files").and_then(|n| n.as_u64()) >= Some(1),
+        "{fab}"
+    );
+    // R1, R2, C1 are placed and are on the BOM; the source V1 is on neither.
+    assert_eq!(
+        fab.get("placements").and_then(|n| n.as_u64()),
+        Some(3),
+        "{fab}"
+    );
+    assert_eq!(
+        fab.get("bom_lines").and_then(|n| n.as_u64()),
+        Some(3),
+        "{fab}"
+    );
+    let fab_dir = std::path::PathBuf::from(
+        fab.get("gerber_dir")
+            .and_then(|s| s.as_str())
+            .ok_or("no gerber_dir")?,
+    );
+    assert!(fab_dir.join("bom.csv").is_file());
+    assert!(fab_dir.join("position.csv").is_file());
+    assert_eq!(gate(&store, id, GateId::FabricationBom)?, GateStatus::Pass);
 
     // A limit the divider cannot meet must fail the gate.
     dispatch(

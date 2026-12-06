@@ -18,16 +18,33 @@ fn store_with_demos() -> Result<BoardStore, Box<dyn std::error::Error>> {
     Ok(store)
 }
 
+/// Test setup only: write a gate record straight into the store, the way a tool run
+/// would. `MarkGate` refuses pass, so an earlier PASS has to be planted here.
 fn mark(store: &BoardStore, project: &str, gate: &str, status: &str) -> TestResult {
-    dispatch(
-        store,
-        Command::MarkGate {
-            project_id: project.into(),
-            gate: gate.into(),
-            status: status.into(),
+    let gate_id = match gate {
+        "schematic_erc" => GateId::SchematicErc,
+        "simulation_transient" => GateId::SimulationTransient,
+        "layout_drc" => GateId::LayoutDrc,
+        other => return Err(format!("test setup: unknown gate {other}").into()),
+    };
+    let status = match status {
+        "pass" => GateStatus::Pass,
+        "fail" => GateStatus::Fail,
+        other => return Err(format!("test setup: unknown status {other}").into()),
+    };
+    let mut p = store.get_project(project)?;
+    p.set_gate(
+        gate_id,
+        boardcraft_core::manifest::GateRecord {
+            status,
             message: "test setup".into(),
+            ran_at: None,
+            log_path: None,
+            inputs: Vec::new(),
         },
-    )?;
+    );
+    store.append_history(project, gate_id, &p.gate(gate_id))?;
+    store.upsert_project(&p)?;
     Ok(())
 }
 

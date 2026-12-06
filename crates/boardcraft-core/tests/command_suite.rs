@@ -1,262 +1,264 @@
+//! Command surface tests that need no external tool.
+//!
+//! Every test returns a `Result` and uses `?`: a setup step that fails makes the test
+//! fail. No test here may return early and count as a pass.
+
+use boardcraft_core::manifest::GateId;
 use boardcraft_core::{dispatch, BoardStore, Command, GateStatus};
+use serde_json::Value;
 
-fn mem_store_with_demos() -> Option<BoardStore> {
-    std::env::set_var(
-        "BOARDCRAFT_REPO_ROOT",
-        format!("{}/../..", env!("CARGO_MANIFEST_DIR")),
-    );
-    let store = BoardStore::open_in_memory().ok()?;
-    store.load_embedded_demo().ok()?;
-    Some(store)
+type TestResult = Result<(), Box<dyn std::error::Error>>;
+
+const DEMOS: [&str; 3] = ["demo-psu-01", "demo-pcb-01", "saschirob-pdu-01"];
+const GATES: [&str; 5] = [
+    "toolchain_ready",
+    "schematic_erc",
+    "simulation_transient",
+    "layout_drc",
+    "fabrication_bom",
+];
+
+fn repo() -> String {
+    format!("{}/../..", env!("CARGO_MANIFEST_DIR"))
 }
 
-#[test]
-fn status_tier_three() {
-    let Some(store) = BoardStore::open_in_memory().ok() else {
-        return;
-    };
-    let Some(v) = dispatch(&store, Command::Status).ok() else {
-        return;
-    };
-    assert_eq!(v.get("tier").and_then(|t| t.as_str()), Some("3"));
+fn store_with_demos() -> Result<BoardStore, Box<dyn std::error::Error>> {
+    std::env::set_var("BOARDCRAFT_REPO_ROOT", repo());
+    let store = BoardStore::open_in_memory()?;
+    store.load_embedded_demo()?;
+    Ok(store)
 }
 
-#[test]
-fn list_projects_includes_demos() {
-    let Some(store) = mem_store_with_demos() else {
-        return;
-    };
-    let Some(v) = dispatch(&store, Command::ListProjects).ok() else {
-        return;
-    };
-    let n = v
-        .get("projects")
-        .and_then(|p| p.as_array())
-        .map(|a| a.len());
-    assert!(n.unwrap_or(0) >= 3);
-}
-
-#[test]
-fn get_saschirob_pdu_demo() {
-    let Some(store) = mem_store_with_demos() else {
-        return;
-    };
-    let Some(v) = dispatch(
-        &store,
+fn get_project(store: &BoardStore, id: &str) -> Result<Value, Box<dyn std::error::Error>> {
+    Ok(dispatch(
+        store,
         Command::GetProject {
-            project_id: "saschirob-pdu-01".into(),
+            project_id: id.into(),
         },
-    )
-    .ok() else {
-        return;
-    };
-    assert_eq!(
-        v.get("root_path").and_then(|s| s.as_str()),
-        Some("fixtures/saschirob_pdu")
-    );
-    assert_eq!(
-        v.get("schematic_relpath").and_then(|s| s.as_str()),
-        Some("saschirob-pdu.kicad_sch")
-    );
-    assert_eq!(
-        v.get("board_pcb_relpath").and_then(|s| s.as_str()),
-        Some("saschirob-pdu.kicad_pcb")
-    );
+    )?)
 }
 
-#[test]
-fn get_demo_psu_project() {
-    let Some(store) = mem_store_with_demos() else {
-        return;
-    };
-    let Some(v) = dispatch(
-        &store,
-        Command::GetProject {
-            project_id: "demo-psu-01".into(),
-        },
-    )
-    .ok() else {
-        return;
-    };
-    assert_eq!(
-        v.get("root_path").and_then(|s| s.as_str()),
-        Some("fixtures/demo_rectifier")
-    );
+fn str_field<'a>(v: &'a Value, key: &str) -> Option<&'a str> {
+    v.get(key).and_then(|s| s.as_str())
 }
 
-#[test]
-fn get_demo_pcb_project() {
-    let Some(store) = mem_store_with_demos() else {
-        return;
-    };
-    let Some(v) = dispatch(
-        &store,
-        Command::GetProject {
-            project_id: "demo-pcb-01".into(),
-        },
-    )
-    .ok() else {
-        return;
-    };
-    assert_eq!(
-        v.get("board_pcb_relpath").and_then(|s| s.as_str()),
-        Some("microwave.kicad_pcb")
-    );
-}
-
-#[test]
-fn probe_toolchain_returns_json() {
-    let Some(store) = BoardStore::open_in_memory().ok() else {
-        return;
-    };
-    let Some(v) = dispatch(&store, Command::ProbeToolchain).ok() else {
-        return;
-    };
-    assert!(v.get("kicad_cli").is_some());
-}
-
-#[test]
-fn evaluate_gates_unknown_initially() {
-    let Some(store) = mem_store_with_demos() else {
-        return;
-    };
-    let Some(v) = dispatch(
-        &store,
-        Command::EvaluateGates {
-            project_id: "demo-psu-01".into(),
-        },
-    )
-    .ok() else {
-        return;
-    };
-    assert!(v.get("gates").and_then(|g| g.as_array()).is_some());
-}
-
-#[test]
-fn mark_gate_roundtrip() {
-    let Some(store) = mem_store_with_demos() else {
-        return;
-    };
-    if dispatch(
-        &store,
+fn mark(store: &BoardStore, gate: &str, status: &str) -> boardcraft_core::Result<Value> {
+    dispatch(
+        store,
         Command::MarkGate {
             project_id: "demo-psu-01".into(),
-            gate: "toolchain_ready".into(),
-            status: "pass".into(),
+            gate: gate.into(),
+            status: status.into(),
             message: "test".into(),
         },
     )
-    .is_err()
-    {
-        return;
+}
+
+#[test]
+fn status_tier_three() -> TestResult {
+    let store = BoardStore::open_in_memory()?;
+    let v = dispatch(&store, Command::Status)?;
+    assert_eq!(str_field(&v, "tier"), Some("3"));
+    Ok(())
+}
+
+#[test]
+fn list_projects_includes_demos() -> TestResult {
+    let store = store_with_demos()?;
+    let v = dispatch(&store, Command::ListProjects)?;
+    let listed = v.to_string();
+    for id in DEMOS {
+        assert!(listed.contains(id), "{id} missing from {listed}");
     }
-    let Ok(p) = store.get_project("demo-psu-01") else {
-        return;
-    };
+    Ok(())
+}
+
+#[test]
+fn get_saschirob_pdu_demo() -> TestResult {
+    let store = store_with_demos()?;
+    let v = get_project(&store, "saschirob-pdu-01")?;
+    assert_eq!(str_field(&v, "root_path"), Some("fixtures/saschirob_pdu"));
     assert_eq!(
-        p.gate(boardcraft_core::manifest::GateId::ToolchainReady)
-            .status,
-        GateStatus::Pass
+        str_field(&v, "schematic_relpath"),
+        Some("saschirob-pdu.kicad_sch")
     );
+    assert_eq!(
+        str_field(&v, "board_pcb_relpath"),
+        Some("saschirob-pdu.kicad_pcb")
+    );
+    Ok(())
 }
 
 #[test]
-fn clear_and_reload_demo() {
-    let Some(store) = mem_store_with_demos() else {
-        return;
-    };
-    let Ok(n) = store.clear_demo_projects() else {
-        return;
-    };
-    assert!(n >= 2);
-    if dispatch(&store, Command::LoadDemoData).is_err() {
-        return;
+fn get_demo_psu_project() -> TestResult {
+    let store = store_with_demos()?;
+    let v = get_project(&store, "demo-psu-01")?;
+    assert_eq!(str_field(&v, "root_path"), Some("fixtures/demo_rectifier"));
+    Ok(())
+}
+
+#[test]
+fn get_demo_pcb_project() -> TestResult {
+    let store = store_with_demos()?;
+    let v = get_project(&store, "demo-pcb-01")?;
+    assert_eq!(
+        str_field(&v, "board_pcb_relpath"),
+        Some("microwave.kicad_pcb")
+    );
+    Ok(())
+}
+
+#[test]
+fn get_missing_project_errors() -> TestResult {
+    let store = BoardStore::open_in_memory()?;
+    assert!(get_project(&store, "missing").is_err());
+    Ok(())
+}
+
+#[test]
+fn probe_toolchain_returns_json() -> TestResult {
+    let store = BoardStore::open_in_memory()?;
+    let v = dispatch(&store, Command::ProbeToolchain)?;
+    assert!(v.get("kicad_cli").is_some());
+    assert!(v.get("bspice").is_some());
+    Ok(())
+}
+
+/// The central promise: nothing is green until a tool has run. A demo that was only
+/// loaded shows all five gates and none of them reads pass or skipped.
+#[test]
+fn freshly_loaded_demos_have_no_green_gate() -> TestResult {
+    let store = store_with_demos()?;
+    for id in DEMOS {
+        let v = dispatch(
+            &store,
+            Command::EvaluateGates {
+                project_id: id.into(),
+            },
+        )?;
+        let gates = v
+            .get("gates")
+            .and_then(|g| g.as_array())
+            .ok_or("no gates array")?;
+        assert_eq!(gates.len(), GATES.len(), "{id}: {v}");
+        for g in gates {
+            let status = str_field(g, "status").ok_or("gate without status")?;
+            assert!(
+                status != "pass" && status != "skipped",
+                "{id}: a gate is {status} before any tool ran: {g}"
+            );
+        }
     }
-    let Ok(list) = store.list_projects() else {
-        return;
-    };
-    assert!(list.len() >= 2);
+    Ok(())
 }
 
 #[test]
-fn drc_skips_without_pcb_path_on_psu_demo() {
-    let Some(store) = mem_store_with_demos() else {
-        return;
-    };
-    let Some(v) = dispatch(
+fn no_gate_can_be_marked_pass_or_skipped_by_hand() -> TestResult {
+    let store = store_with_demos()?;
+    for gate in GATES {
+        for status in ["pass", "skipped"] {
+            assert!(
+                mark(&store, gate, status).is_err(),
+                "{gate} could be marked {status} by hand"
+            );
+        }
+    }
+    let p = store.get_project("demo-psu-01")?;
+    for gate in GateId::PIPELINE {
+        assert_eq!(p.gate(gate).status, GateStatus::Unknown);
+    }
+    Ok(())
+}
+
+#[test]
+fn a_gate_can_be_marked_failed_by_hand() -> TestResult {
+    let store = store_with_demos()?;
+    mark(&store, "layout_drc", "fail")?;
+    let p = store.get_project("demo-psu-01")?;
+    assert_eq!(p.gate(GateId::LayoutDrc).status, GateStatus::Fail);
+    Ok(())
+}
+
+#[test]
+fn invalid_gate_rejected() -> TestResult {
+    let store = store_with_demos()?;
+    assert!(mark(&store, "not_a_gate", "fail").is_err());
+    Ok(())
+}
+
+#[test]
+fn invalid_status_rejected() -> TestResult {
+    let store = store_with_demos()?;
+    assert!(mark(&store, "toolchain_ready", "purple").is_err());
+    Ok(())
+}
+
+#[test]
+fn clear_and_reload_demo() -> TestResult {
+    let store = store_with_demos()?;
+    assert_eq!(store.clear_demo_projects()?, 3);
+    assert!(store.list_projects()?.is_empty());
+    dispatch(&store, Command::LoadDemoData)?;
+    assert_eq!(store.list_projects()?.len(), DEMOS.len());
+    Ok(())
+}
+
+#[test]
+fn drc_skips_without_pcb_path_on_psu_demo() -> TestResult {
+    let store = store_with_demos()?;
+    let v = dispatch(
         &store,
         Command::RunDrc {
             project_id: "demo-psu-01".into(),
         },
-    )
-    .ok() else {
-        return;
-    };
+    )?;
     assert_eq!(v.get("skipped").and_then(|s| s.as_bool()), Some(true));
+    let p = store.get_project("demo-psu-01")?;
+    assert_eq!(p.gate(GateId::LayoutDrc).status, GateStatus::Skipped);
+    Ok(())
 }
 
 #[test]
-fn gerbers_skips_on_psu_without_layout() {
-    let Some(store) = mem_store_with_demos() else {
-        return;
-    };
-    let _ = dispatch(
+fn fabrication_is_skipped_not_passed_without_a_board() -> TestResult {
+    let store = store_with_demos()?;
+    dispatch(
         &store,
         Command::RunDrc {
             project_id: "demo-psu-01".into(),
         },
-    );
-    let Some(v) = dispatch(
+    )?;
+    let v = dispatch(
         &store,
         Command::RunGerbers {
             project_id: "demo-psu-01".into(),
         },
-    )
-    .ok() else {
-        return;
-    };
+    )?;
     assert_eq!(v.get("skipped").and_then(|s| s.as_bool()), Some(true));
+    let p = store.get_project("demo-psu-01")?;
+    assert_eq!(p.gate(GateId::FabricationBom).status, GateStatus::Skipped);
+    Ok(())
 }
 
 #[test]
-fn invalid_gate_rejected() {
-    let Some(store) = mem_store_with_demos() else {
-        return;
-    };
-    assert!(dispatch(
-        &store,
-        Command::MarkGate {
-            project_id: "demo-psu-01".into(),
-            gate: "not_a_gate".into(),
-            status: "pass".into(),
-            message: "x".into(),
-        },
-    )
-    .is_err());
+fn fabrication_is_refused_before_drc_has_run() -> TestResult {
+    let store = store_with_demos()?;
+    for id in ["demo-pcb-01", "saschirob-pdu-01"] {
+        assert!(dispatch(
+            &store,
+            Command::RunGerbers {
+                project_id: id.into(),
+            },
+        )
+        .is_err());
+        let p = store.get_project(id)?;
+        assert_ne!(p.gate(GateId::FabricationBom).status, GateStatus::Pass);
+    }
+    Ok(())
 }
 
 #[test]
-fn invalid_status_rejected() {
-    let Some(store) = mem_store_with_demos() else {
-        return;
-    };
-    assert!(dispatch(
-        &store,
-        Command::MarkGate {
-            project_id: "demo-psu-01".into(),
-            gate: "toolchain_ready".into(),
-            status: "purple".into(),
-            message: "x".into(),
-        },
-    )
-    .is_err());
-}
-
-#[test]
-fn spice_tran_errors_without_import() {
-    let Some(store) = mem_store_with_demos() else {
-        return;
-    };
+fn spice_tran_errors_without_import() -> TestResult {
+    let store = store_with_demos()?;
     assert!(dispatch(
         &store,
         Command::RunSpiceTran {
@@ -264,126 +266,50 @@ fn spice_tran_errors_without_import() {
         },
     )
     .is_err());
+    let p = store.get_project("demo-psu-01")?;
+    assert_ne!(p.gate(GateId::SimulationTransient).status, GateStatus::Pass);
+    Ok(())
 }
 
+/// With or without KiCad on the machine: the toolchain gate is green exactly when
+/// kicad-cli was found.
 #[test]
-fn help_topics_non_empty() {
-    use boardcraft_core::HelpTopic;
-    for topic in HelpTopic::ALL {
-        assert!(!topic.label().is_empty());
-        assert!(topic.body().len() > 20);
-    }
-}
-
-#[test]
-fn licenses_notice_non_empty() {
-    use boardcraft_core::LICENSES_TEXT;
-    assert!(LICENSES_TEXT.contains("KiCad"));
-}
-
-macro_rules! mark_gate_ok {
-    ($name:ident, $gate:expr) => {
-        #[test]
-        fn $name() {
-            let Some(store) = mem_store_with_demos() else {
-                return;
-            };
-            if dispatch(
-                &store,
-                Command::MarkGate {
-                    project_id: "demo-psu-01".into(),
-                    gate: $gate.into(),
-                    status: "pass".into(),
-                    message: "ok".into(),
-                },
-            )
-            .is_err()
-            {
-                return;
-            }
+fn toolchain_gate_mirrors_the_probe() -> TestResult {
+    let store = store_with_demos()?;
+    for id in ["demo-psu-01", "demo-pcb-01"] {
+        let ran = dispatch(
+            &store,
+            Command::RefreshToolchain {
+                project_id: id.into(),
+            },
+        );
+        let p = store.get_project(id)?;
+        let green = p.gate(GateId::ToolchainReady).status == GateStatus::Pass;
+        match ran {
+            Ok(_) => assert_eq!(green, p.toolchain.kicad_cli.is_some(), "{id}"),
+            Err(e) => assert!(!green, "{id}: refresh failed ({e}) but the gate is green"),
         }
-    };
+    }
+    Ok(())
 }
 
-mark_gate_ok!(mark_toolchain_gate, "toolchain_ready");
-mark_gate_ok!(mark_erc_gate, "schematic_erc");
-mark_gate_ok!(mark_sim_gate, "simulation_transient");
-mark_gate_ok!(mark_drc_gate, "layout_drc");
-mark_gate_ok!(mark_fab_gate, "fabrication_bom");
-
-#[test]
-fn refresh_toolchain_psu() {
-    let Some(store) = mem_store_with_demos() else {
-        return;
-    };
-    let _ = dispatch(
-        &store,
-        Command::RefreshToolchain {
-            project_id: "demo-psu-01".into(),
-        },
-    );
-}
-
-#[test]
-fn refresh_toolchain_pcb_demo() {
-    let Some(store) = mem_store_with_demos() else {
-        return;
-    };
-    let _ = dispatch(
-        &store,
-        Command::RefreshToolchain {
-            project_id: "demo-pcb-01".into(),
-        },
-    );
-}
-
-#[test]
-fn evaluate_pcb_demo_gates() {
-    let Some(store) = mem_store_with_demos() else {
-        return;
-    };
-    let _ = dispatch(
-        &store,
-        Command::EvaluateGates {
-            project_id: "demo-pcb-01".into(),
-        },
-    );
-}
-
-#[test]
-fn get_missing_project_errors() {
-    let Some(store) = BoardStore::open_in_memory().ok() else {
-        return;
-    };
-    assert!(dispatch(
-        &store,
-        Command::GetProject {
-            project_id: "missing".into(),
-        },
-    )
-    .is_err());
-}
-
-type TestResult = Result<(), Box<dyn std::error::Error>>;
-
-fn import_cmd(repo: &str, id: &str, fixture: &str, replace: bool) -> Command {
+fn import_cmd(id: &str, fixture: &str, replace: bool) -> Command {
+    let repo = repo();
     Command::ImportKiCadProject {
         project_id: id.into(),
         kicad_pro_path: format!("{repo}/fixtures/{fixture}"),
         display_name: Some("Imported".into()),
-        read_root: Some(repo.to_string()),
+        read_root: Some(repo),
         replace,
     }
 }
 
 #[test]
 fn import_kicad_rectifier_fixture() -> TestResult {
-    let repo = format!("{}/../..", env!("CARGO_MANIFEST_DIR"));
     let store = BoardStore::open_in_memory()?;
     let v = dispatch(
         &store,
         import_cmd(
-            &repo,
             "imported-rect-01",
             "demo_rectifier/rectifier.kicad_pro",
             false,
@@ -400,17 +326,16 @@ fn import_kicad_rectifier_fixture() -> TestResult {
 
 #[test]
 fn import_refuses_an_id_that_is_taken_unless_replace_is_set() -> TestResult {
-    let repo = format!("{}/../..", env!("CARGO_MANIFEST_DIR"));
     let store = BoardStore::open_in_memory()?;
     let id = "imported-dup-01";
     dispatch(
         &store,
-        import_cmd(&repo, id, "demo_rectifier/rectifier.kicad_pro", false),
+        import_cmd(id, "demo_rectifier/rectifier.kicad_pro", false),
     )?;
     // A second import under the same id must not silently overwrite the first.
     let second = dispatch(
         &store,
-        import_cmd(&repo, id, "saschirob_pdu/saschirob-pdu.kicad_pro", false),
+        import_cmd(id, "saschirob_pdu/saschirob-pdu.kicad_pro", false),
     );
     assert!(second.is_err());
     assert_eq!(
@@ -420,7 +345,7 @@ fn import_refuses_an_id_that_is_taken_unless_replace_is_set() -> TestResult {
     // With replace it goes through and says so.
     let v = dispatch(
         &store,
-        import_cmd(&repo, id, "saschirob_pdu/saschirob-pdu.kicad_pro", true),
+        import_cmd(id, "saschirob_pdu/saschirob-pdu.kicad_pro", true),
     )?;
     assert_eq!(v.get("replaced").and_then(|b| b.as_bool()), Some(true));
     let p = store.get_project(id)?;
@@ -443,6 +368,21 @@ fn import_json_without_replace_defaults_to_refusing() -> TestResult {
         Command::ImportKiCadProject { replace: false, .. }
     ));
     Ok(())
+}
+
+#[test]
+fn help_topics_non_empty() {
+    use boardcraft_core::HelpTopic;
+    for topic in HelpTopic::ALL {
+        assert!(!topic.label().is_empty());
+        assert!(topic.body().len() > 20);
+    }
+}
+
+#[test]
+fn licenses_notice_non_empty() {
+    use boardcraft_core::LICENSES_TEXT;
+    assert!(LICENSES_TEXT.contains("KiCad"));
 }
 
 #[test]
