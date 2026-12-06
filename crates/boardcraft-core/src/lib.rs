@@ -6,6 +6,7 @@ pub use adapters::kicad;
 pub mod command;
 mod command_parse;
 pub mod error;
+pub mod fab_pack;
 pub mod gates;
 pub mod help;
 pub mod import_kicad;

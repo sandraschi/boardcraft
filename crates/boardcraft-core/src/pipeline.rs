@@ -558,12 +558,22 @@ pub fn run_gerbers(store: &BoardStore, project_id: &str) -> Result<Value> {
     let placements = position.as_ref().map(|d| d.count).ok();
     let bom_lines = bom.as_ref().map(|b| b.count);
 
-    let ok = missing.is_empty();
+    let mut ok = missing.is_empty();
+    let mut fab_zip: Option<String> = None;
+    if ok {
+        match crate::fab_pack::finalize_pack(&out_dir) {
+            Ok(zip) => fab_zip = Some(zip.display().to_string()),
+            Err(e) => {
+                missing.push(format!("fabrication zip / vendor stubs ({e})"));
+                ok = false;
+            }
+        }
+    }
     let (status, msg) = if ok {
         (
             GateStatus::Pass,
             format!(
-                "fabrication pack in {}: {} gerbers, {} drill file(s), position.csv ({} placements), bom.csv ({} lines)",
+                "fabrication pack in {}: {} gerbers, {} drill file(s), position.csv ({} placements), bom.csv ({} lines), fabrication-pack.zip + JLCPCB/Aisler stubs",
                 out_dir.display(),
                 outcome.file_count,
                 drill_count,
@@ -591,6 +601,7 @@ pub fn run_gerbers(store: &BoardStore, project_id: &str) -> Result<Value> {
     )?;
     Ok(json!({
         "gerber_dir": out_dir.display().to_string(),
+        "fabrication_zip": fab_zip,
         "file_count": outcome.file_count,
         "drill_files": drill_count,
         "placements": placements,
