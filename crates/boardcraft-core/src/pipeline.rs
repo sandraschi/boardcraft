@@ -416,7 +416,9 @@ pub fn run_drc(store: &BoardStore, project_id: &str) -> Result<Value> {
     }
     let inputs = inputs_or_fail(store, &mut p, GateId::LayoutDrc, "DRC")?;
     let log_dir = adapters::runs_dir_for(project_id);
-    let outcome = match kicad::run_drc(&pcb, &log_dir) {
+    // A board is checked against its schematic whenever one sits beside it.
+    let parity = kicad::parity_schematic(&pcb).is_some();
+    let outcome = match kicad::run_drc(&pcb, &log_dir, parity) {
         Ok(o) => o,
         Err(e) => return fail_and_return(store, &mut p, GateId::LayoutDrc, "DRC", e),
     };
@@ -424,8 +426,13 @@ pub fn run_drc(store: &BoardStore, project_id: &str) -> Result<Value> {
         (
             GateStatus::Pass,
             format!(
-                "DRC clean ({} warnings, 0 unconnected); report {}",
+                "DRC clean ({} warnings, 0 unconnected, {}); report {}",
                 outcome.warning_count,
+                if parity {
+                    "matches schematic"
+                } else {
+                    "no schematic beside the board, parity not checked"
+                },
                 outcome.report_path.display()
             ),
         )
@@ -456,6 +463,7 @@ pub fn run_drc(store: &BoardStore, project_id: &str) -> Result<Value> {
         "warning_count": outcome.warning_count,
         "unconnected_count": outcome.unconnected_count,
         "parity_count": outcome.parity_count,
+        "parity_checked": parity,
         "report_path": outcome.report_path.display().to_string(),
     }))
 }

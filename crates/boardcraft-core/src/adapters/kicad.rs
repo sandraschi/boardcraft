@@ -210,7 +210,8 @@ pub struct DrcCounts {
     pub warnings: usize,
     /// Items of `unconnected_items` (unrouted nets); also included in `errors`/`warnings`.
     pub unconnected: usize,
-    /// Items of `schematic_parity`; also included in `errors`/`warnings`.
+    /// Items of `schematic_parity`. Every one is counted in `errors`, whatever severity
+    /// KiCad gives it: a board that does not match its schematic is not signed off.
     pub parity: usize,
 }
 
@@ -225,7 +226,10 @@ pub struct DrcOutcome {
     pub exit_code: Option<i32>,
 }
 
-pub fn run_drc(pcb: &Path, log_dir: &Path) -> Result<DrcOutcome> {
+/// `schematic_parity` adds `--schematic-parity`: KiCad then compares the board with the
+/// schematic beside it (missing or extra footprints, pads on the wrong net, changed values).
+/// Use it whenever the project has a schematic.
+pub fn run_drc(pcb: &Path, log_dir: &Path, schematic_parity: bool) -> Result<DrcOutcome> {
     if !has_extension(pcb, "kicad_pcb") {
         return Err(BoardError::InvalidInput(format!(
             "DRC needs a .kicad_pcb file, got {}",
@@ -238,7 +242,7 @@ pub fn run_drc(pcb: &Path, log_dir: &Path) -> Result<DrcOutcome> {
     clear_stale(&report_path)?;
     let pcb_s = path_str(pcb, "PCB")?;
     let report_s = path_str(&report_path, "DRC report")?;
-    let args = [
+    let mut args = vec![
         "pcb",
         "drc",
         pcb_s,
@@ -250,6 +254,9 @@ pub fn run_drc(pcb: &Path, log_dir: &Path) -> Result<DrcOutcome> {
         "--severity-warning",
         "--exit-code-violations",
     ];
+    if schematic_parity {
+        args.push("--schematic-parity");
+    }
     let run = run_logged(Path::new(&cli), &args, log_dir)?;
     require_report(
         "kicad-cli pcb drc",
@@ -292,7 +299,7 @@ pub fn parse_drc_json(report_path: &Path) -> Result<DrcCounts> {
     }
     if let Some(items) = v.get("schematic_parity").and_then(Value::as_array) {
         counts.parity = items.len();
-        tally(items, &mut counts.errors, &mut counts.warnings);
+        counts.errors += items.len();
     }
     Ok(counts)
 }
@@ -338,50 +345,64 @@ pub struct CadExportOutcome {
     pub exit_code: Option<i32>,
 }
 
-/// `kicad-cli pcb export glb` for the Board workbench mesh preview.
-pub fn export_glb(pcb: &Path, output_glb: &Path, log_dir: &Path) -> Result<CadExportOutcome> {
+/// A CAD export counts only when this run exits 0 and writes the file. A file left by an
+/// earlier run is removed first so it cannot stand in for a failed export.
+fn run_cad_export(
+    what: &str,
+    args: &[&str],
+    output: &Path,
+    log_dir: &Path,
+) -> Result<CadExportOutcome> {
     let cli = cli()?;
-    if let Some(parent) = output_glb.parent() {
+    if let Some(parent) = output.parent() {
         std::fs::create_dir_all(parent)?;
     }
-    let pcb_s = path_str(pcb, "PCB")?;
-    let out_s = path_str(output_glb, "GLB output")?;
-    let args = ["pcb", "export", "glb", pcb_s, "--output", out_s];
-    let run = run_logged(Path::new(&cli), &args, log_dir)?;
-    if !output_glb.is_file() {
+    clear_stale(output)?;
+    let run = run_logged(Path::new(&cli), args, log_dir)?;
+    if run.exit_code != Some(0) || !output.is_file() {
         return Err(BoardError::Toolchain(format!(
-            "glb export produced no file; log {}",
+            "{what} export failed (exit {:?}, file written: {}); log {}",
+            run.exit_code,
+            output.is_file(),
             run.log_path.display()
         )));
     }
     Ok(CadExportOutcome {
-        output_path: output_glb.to_path_buf(),
+        output_path: output.to_path_buf(),
         log_path: run.log_path,
         exit_code: run.exit_code,
     })
 }
 
+/// `kicad-cli pcb export glb` for the Board workbench mesh preview.
+pub fn export_glb(pcb: &Path, output_glb: &Path, log_dir: &Path) -> Result<CadExportOutcome> {
+    let pcb_s = path_str(pcb, "PCB")?;
+    let out_s = path_str(output_glb, "GLB output")?;
+    run_cad_export(
+        "glb",
+        &["pcb", "export", "glb", pcb_s, "--output", out_s],
+        output_glb,
+        log_dir,
+    )
+}
+
 /// `kicad-cli pcb export step` for CAD interchange (viewport uses GLB).
 pub fn export_step(pcb: &Path, output_step: &Path, log_dir: &Path) -> Result<CadExportOutcome> {
-    let cli = cli()?;
-    if let Some(parent) = output_step.parent() {
-        std::fs::create_dir_all(parent)?;
-    }
     let pcb_s = path_str(pcb, "PCB")?;
     let out_s = path_str(output_step, "STEP output")?;
-    let args = ["pcb", "export", "step", pcb_s, "--output", out_s];
-    let run = run_logged(Path::new(&cli), &args, log_dir)?;
-    if !output_step.is_file() {
-        return Err(BoardError::Toolchain(format!(
-            "step export produced no file; log {}",
-            run.log_path.display()
-        )));
-    }
-    Ok(CadExportOutcome {
-        output_path: output_step.to_path_buf(),
-        log_path: run.log_path,
-        exit_code: run.exit_code,
-    })
+    run_cad_export(
+        "step",
+        &["pcb", "export", "step", pcb_s, "--output", out_s],
+        output_step,
+        log_dir,
+    )
+}
+
+/// The schematic KiCad compares a board with: same folder, same file stem.
+/// `None` for a board that has no schematic beside it (parity cannot be checked).
+pub fn parity_schematic(pcb: &Path) -> Option<std::path::PathBuf> {
+    let sch = pcb.with_extension("kicad_sch");
+    sch.is_file().then_some(sch)
 }
 
 #[cfg(test)]
@@ -477,8 +498,38 @@ mod tests {
         let c = parse_drc_json(&path)?;
         assert_eq!(c.unconnected, 2);
         assert_eq!(c.parity, 1);
-        assert_eq!(c.errors, 2);
-        assert_eq!(c.warnings, 1);
+        // The parity item counts as an error although KiCad rates it a warning.
+        assert_eq!(c.errors, 3);
+        assert_eq!(c.warnings, 0);
+        Ok(())
+    }
+
+    #[test]
+    fn a_parity_warning_alone_fails_drc() -> TestResult {
+        let path = write_tmp(
+            "boardcraft-drc-parity",
+            "drc.json",
+            r#"{"violations":[],"unconnected_items":[],"schematic_parity":[{"severity":"warning","type":"footprint_symbol_mismatch"}]}"#,
+        )?;
+        let c = parse_drc_json(&path)?;
+        assert_eq!(c.parity, 1);
+        assert_eq!(c.errors, 1);
+        Ok(())
+    }
+
+    #[test]
+    fn parity_schematic_is_the_sibling_with_the_board_name() -> TestResult {
+        let dir = std::env::temp_dir().join("boardcraft-parity-sibling");
+        std::fs::create_dir_all(&dir)?;
+        let pcb = dir.join("amp.kicad_pcb");
+        let sch = dir.join("amp.kicad_sch");
+        std::fs::write(&pcb, "(kicad_pcb)")?;
+        if sch.exists() {
+            std::fs::remove_file(&sch)?;
+        }
+        assert_eq!(parity_schematic(&pcb), None);
+        std::fs::write(&sch, "(kicad_sch)")?;
+        assert_eq!(parity_schematic(&pcb), Some(sch));
         Ok(())
     }
 

@@ -33,7 +33,10 @@ Statuses: **pass**, **fail**, **blocked** (prerequisite), **skipped** (not appli
 
 - **ERC / DRC:** the report must be written by this run and must parse. No report, an
   unexpected exit code or an unknown report shape is FAIL. DRC counts `violations`,
-  `unconnected_items` (unrouted nets) and `schematic_parity`.
+  `unconnected_items` (unrouted nets) and `schematic_parity`. When a schematic with the
+  board's name sits beside the board, DRC runs with `--schematic-parity` and every
+  parity item fails the gate (2026-12-06; before that the parity check was never run).
+  The gate message says "matches schematic" or "parity not checked".
 - **PCB-only project** (empty `schematic_relpath`): ERC is skipped, not passed.
 - **Simulation:** `bspice import` and `bspice validate` can only fail the gate. Only
   `bspice tran` with limits that hold records PASS. No limits, a probe that is not in the

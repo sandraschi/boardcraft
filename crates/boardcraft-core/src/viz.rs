@@ -215,25 +215,24 @@ mod tests {
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data/bspice_tran_rectifier.json")
     }
 
+    type TestResult = std::result::Result<(), Box<dyn std::error::Error>>;
+
     #[test]
-    fn loads_rectifier_tran_fixture() {
-        let plot = match load_tran_plot(&fixture_tran()) {
-            Ok(p) => p,
-            Err(e) => {
-                assert!(e.to_string().is_empty(), "load failed: {e}");
-                return;
-            }
-        };
-        assert!(!plot.t.is_empty() && !plot.series.is_empty());
+    fn loads_rectifier_tran_fixture() -> TestResult {
+        let plot = load_tran_plot(&fixture_tran())?;
+        assert!(!plot.t.is_empty());
+        assert!(plot.series.iter().any(|s| s.name == "V(RECT_OUT)"));
+        assert!(plot.series.iter().all(|s| s.values.len() == plot.t.len()));
+        Ok(())
     }
 
     #[test]
-    fn sample_at_midpoint() {
-        let Ok(plot) = load_tran_plot(&fixture_tran()) else {
-            return;
-        };
+    fn sample_at_midpoint() -> TestResult {
+        let plot = load_tran_plot(&fixture_tran())?;
         let samples = sample_tran_at(&plot, 0.5);
-        assert!(!samples.is_empty());
+        assert_eq!(samples.len(), plot.series.len());
+        assert!(samples.iter().all(|(_, v, _)| v.is_finite()));
+        Ok(())
     }
 
     #[test]

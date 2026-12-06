@@ -7,7 +7,9 @@
 //! Inputs per gate:
 //! - ERC: every `.kicad_sch` and `.kicad_pro` under the root schematic's folder.
 //! - Simulation: every `.kicad_sch` and SPICE model file under that folder.
-//! - DRC: the `.kicad_pcb`, plus `.kicad_pro` and `.kicad_dru` beside it.
+//! - DRC: the `.kicad_pcb`, plus `.kicad_pro` and `.kicad_dru` beside it. When a schematic
+//!   with the board's name sits beside it (DRC then checks schematic parity), every
+//!   `.kicad_sch` under that folder as well.
 //! - Fabrication: the `.kicad_pcb`.
 
 use crate::manifest::{BoardProject, GateId, GateRecord, GateStatus, InputHash};
@@ -139,6 +141,11 @@ pub fn gate_inputs(project: &BoardProject, gate: GateId) -> Result<Vec<InputHash
                             files.push(path);
                         }
                     }
+                }
+            }
+            if crate::adapters::kicad::parity_schematic(&pcb).is_some() {
+                if let Some(dir) = pcb.parent() {
+                    collect(dir, &["kicad_sch"], 0, &mut files)?;
                 }
             }
             fingerprint_all(files)

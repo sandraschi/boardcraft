@@ -36,10 +36,78 @@ fn gate(
     Ok(store.get_project(project)?.gate(gate).status)
 }
 
-fn drc_gate_not_skipped(store: &BoardStore, project: &str) -> bool {
-    gate(store, project, GateId::LayoutDrc)
-        .map(|s| s != GateStatus::Skipped)
-        .unwrap_or(false)
+fn copy_dir(from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for entry in std::fs::read_dir(from)? {
+        let entry = entry?;
+        let target = to.join(entry.file_name());
+        if entry.path().is_dir() {
+            copy_dir(&entry.path(), &target)?;
+        } else {
+            std::fs::copy(entry.path(), &target)?;
+        }
+    }
+    Ok(())
+}
+
+/// The board must match its schematic. A copy of the PDU whose board says R1 is 47k while
+/// the schematic says 100k has no DRC violation and no unrouted net, and must still fail.
+#[test]
+fn live_board_that_disagrees_with_its_schematic_fails_drc() -> TestResult {
+    if !live("live_board_that_disagrees_with_its_schematic_fails_drc") {
+        return Ok(());
+    }
+    kicad::resolve_cli_path().ok_or("kicad-cli not found")?;
+    let work = std::env::temp_dir().join("boardcraft-live-parity");
+    if work.exists() {
+        std::fs::remove_dir_all(&work)?;
+    }
+    copy_dir(&boardcraft_core::paths::fixture_saschirob_pdu(), &work)?;
+    let pcb = work.join("saschirob-pdu.kicad_pcb");
+    let text = std::fs::read_to_string(&pcb)?;
+    assert!(
+        text.contains("\"100k\""),
+        "fixture board no longer has R1 100k"
+    );
+    std::fs::write(&pcb, text.replace("\"100k\"", "\"47k\""))?;
+
+    let store = BoardStore::open_in_memory()?;
+    let id = "pdu-parity-01";
+    dispatch(
+        &store,
+        Command::ImportKiCadProject {
+            project_id: id.into(),
+            kicad_pro_path: work.join("saschirob-pdu.kicad_pro").display().to_string(),
+            display_name: None,
+            read_root: Some(work.display().to_string()),
+            replace: false,
+        },
+    )?;
+    let drc = dispatch(
+        &store,
+        Command::RunDrc {
+            project_id: id.into(),
+        },
+    )?;
+    assert_eq!(
+        drc.get("parity_checked").and_then(|b| b.as_bool()),
+        Some(true),
+        "{drc}"
+    );
+    assert!(
+        drc.get("parity_count").and_then(|n| n.as_u64()) >= Some(1),
+        "{drc}"
+    );
+    assert_eq!(gate(&store, id, GateId::LayoutDrc)?, GateStatus::Fail);
+    // Gerbers are refused for a board that does not match its schematic.
+    assert!(dispatch(
+        &store,
+        Command::RunGerbers {
+            project_id: id.into()
+        }
+    )
+    .is_err());
+    Ok(())
 }
 
 #[test]
@@ -233,12 +301,24 @@ fn live_saschirob_pdu_is_green_through_simulation() -> TestResult {
         Some("pass"),
         "{walk}"
     );
-    // Alpha PCB: layout DRC runs (may pass or fail; must not stay skipped).
-    assert_ne!(status("layout_drc").as_deref(), Some("skipped"), "{walk}");
+    // The board is a routed coupon of the same circuit: DRC is clean, nothing is
+    // unrouted, and it matches the schematic.
+    assert_eq!(status("layout_drc").as_deref(), Some("pass"), "{walk}");
+    let drc_record = store.get_project(id)?.gate(GateId::LayoutDrc);
     assert!(
-        drc_gate_not_skipped(&store, id),
-        "layout_drc should be recorded after tier2"
+        drc_record.message.contains("matches schematic"),
+        "{}",
+        drc_record.message
     );
+    // The DRC result is tied to the board and to the schematic it was compared with.
+    assert!(drc_record
+        .inputs
+        .iter()
+        .any(|i| i.path.ends_with("saschirob-pdu.kicad_pcb")));
+    assert!(drc_record
+        .inputs
+        .iter()
+        .any(|i| i.path.ends_with("power_arch.kicad_sch")));
 
     // A limit the divider cannot meet must fail the gate.
     dispatch(
