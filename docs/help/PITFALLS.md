@@ -1,5 +1,12 @@
 # Pitfalls and safety
 
+## Portable paths (all developers)
+
+- **Do not** hardcode `D:\...` in scripts, docs, or MCP config. Other machines use other drives and layouts.
+- Set `BOARDCRAFT_REPO_ROOT` to the **absolute path of this clone** when resolving fixture paths (`fixtures/...`, `electronics/...`).
+- MCP sandboxes: pick any read folder (your KiCad projects) and a write folder under it (`boardcraft-out` is a common default).
+- Gate scripts: `scripts\verify.ps1` sets `BOARDCRAFT_REPO_ROOT` from the repo location automatically.
+
 ## Licences and subprocess boundary
 
 - **BoardCraft** is MIT OR Apache-2.0.

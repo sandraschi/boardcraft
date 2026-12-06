@@ -12,10 +12,6 @@ Tier 3 open workshop: import KiCad projects, 3D viewport, fleet mesh to kicad-mc
 ## Verify
 
 ```powershell
-Set-Location D:\Dev\repos\boardcraft
 $env:BOARDCRAFT_REPO_ROOT = (Get-Location).Path
-cargo test --workspace
-cargo clippy --workspace --all-targets --all-features -- -D warnings
-cargo run -p boardcraft-app -- --smoke
-powershell -NoProfile -File scripts\craft-floor.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify.ps1
 ```

@@ -36,6 +36,8 @@ green on a board that did not match its schematic; that is corrected here.
   rewritten.
 - Removed: `tests/data/tiny_probe_pcb.kicad_pcb` (synthetic; parser tests use real KiCad
   files now).
+- Added: `scripts/verify.ps1` (portable local gate) and `scripts/merge-craft-ai-apps.ps1`
+  (craft-ai `apps.json` merge). Docs no longer use hardcoded `D:\` paths in examples.
 
 ## 0.3.0 - 2026-12-05
 

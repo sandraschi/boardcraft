@@ -59,10 +59,7 @@ Depends on running **Spice tran** on a project with bspice; use `demo-pcb-01` fo
 ## Verify each phase
 
 ```powershell
-Set-Location D:\Dev\repos\boardcraft
 $env:BOARDCRAFT_REPO_ROOT = (Get-Location).Path
-cargo test --workspace
-cargo clippy --workspace --all-targets --all-features -- -D warnings
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify.ps1
 cargo run -p boardcraft-mcp -- import-kicad --project-id my-01 --kicad-pro fixtures\demo_rectifier\rectifier.kicad_pro
-powershell -NoProfile -File scripts\craft-floor.ps1
 ```

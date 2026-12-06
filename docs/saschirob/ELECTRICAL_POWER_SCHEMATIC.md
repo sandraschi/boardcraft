@@ -60,7 +60,7 @@
    * Pole 1 physically de-energizes the coil of the 24V 60A automotive safety relay, instantly severing power to all actuator buses and the drive base motors within $15\text{ ms}$ (hardware target).
 2. **Software Notification (Category 1 Graceful Halt):**
    * Pole 2 signals the microcontroller and host PC via optocoupled digital input.
-   * The software watchdog ([`06_hardware_watchdog.py`](file:///D:/Dev/repos/isaac-mcp/pipeline/06_hardware_watchdog.py)) latches an internal software halt, zeroing `/cmd_vel` and logging the timestamp.
+   * The software watchdog (`isaac-mcp/pipeline/06_hardware_watchdog.py` in the fleet repo) latches an internal software halt, zeroing `/cmd_vel` and logging the timestamp.
    * Host compute remains powered through the isolated 19V rail so telemetry, logs, and cameras remain alive for diagnostic inspection.
 
 ---

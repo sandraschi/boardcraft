@@ -1,7 +1,7 @@
 # BoardCraft - PRD
 
 **Status:** spec v0.1 scaffold, 2026-12-05.  
-**Planned repo:** `D:\Dev\repos\boardcraft` (GitHub `sandraschi/boardcraft`, private until Storytold beta ready)  
+**Repo:** [github.com/sandraschi/boardcraft](https://github.com/sandraschi/boardcraft) (clone to any path; set `BOARDCRAFT_REPO_ROOT` to that directory)  
 **Family:** ArtCraft pure-Rust craft app; Storytold community beta candidate (paired with **MakerCraft**)  
 **Name:** BoardCraft (display). Repo folder `boardcraft`.  
 **Name check 2026-12-05:** no `boardcraft` / BoardCraft app on GitHub in the EDA space; generic "board craft" hits are unrelated hobbies.  

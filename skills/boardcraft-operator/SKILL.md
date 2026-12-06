@@ -12,7 +12,7 @@ Use BoardCraft when an agent must **prove** KiCad schematic, simulation, layout,
 
 ## Sandboxes
 
-- Reads stay under `BOARDCRAFT_AUTOMATION_READ_ROOT` or `BOARDCRAFT_REPO_ROOT`.
+- Reads stay under `BOARDCRAFT_AUTOMATION_READ_ROOT` or `BOARDCRAFT_REPO_ROOT` (absolute paths on the host machine - never assume a particular drive letter).
 - Writes (`.boardcraft.bsc`, gerbers) stay under `BOARDCRAFT_AUTOMATION_WRITE_ROOT` when set.
 
 ## Fleet mesh

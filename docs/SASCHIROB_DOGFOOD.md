@@ -20,7 +20,7 @@ electronics/saschirob-pdu/          <-- edit in KiCad
 fixtures/saschirob_pdu/             <-- tests + embedded demo seed
 ```
 
-**Retired:** `rust-saschirob-mcp` (GitHub archived). Local clone: `D:\Dev\repos\rust-saschirob-mcp` read-only reference. See `robotcraft/docs/lineage/RUST_SASCHIROB_MCP_RETIREMENT.md`.
+**Retired:** `rust-saschirob-mcp` (GitHub archived). Optional read-only checkout beside your fleet tree; see `robotcraft/docs/lineage/RUST_SASCHIROB_MCP_RETIREMENT.md`.
 
 ## Demo project
 
@@ -37,10 +37,9 @@ fixtures/saschirob_pdu/             <-- tests + embedded demo seed
 ## Operator commands
 
 ```powershell
-Set-Location D:\Dev\repos\boardcraft
 $env:BOARDCRAFT_REPO_ROOT = (Get-Location).Path
 cargo run -p boardcraft-mcp -- load-demo
-cargo run -p boardcraft-mcp -- erc --project-id saschirob-pdu-01
+cargo run -p boardcraft-mcp -- run-erc --project-id saschirob-pdu-01
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\sync-saschirob-pdu-fixture.ps1
 ```
 

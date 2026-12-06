@@ -36,11 +36,23 @@ Database default: `%LOCALAPPDATA%\boardcraft\boardcraft.db`. Override with `--db
 
 ## MCP stdio
 
+Use absolute paths on **your** machine (examples use `%USERPROFILE%`, not a fleet drive letter):
+
 ```powershell
+$read = Join-Path $env:USERPROFILE "KiCadProjects"
+$write = Join-Path $read "boardcraft-out"
 cargo run -p boardcraft-mcp -- mcp `
-  --automation-read-root D:\KiCadProjects `
-  --automation-write-root D:\KiCadProjects\out
+  --automation-read-root $read `
+  --automation-write-root $write
 ```
+
+After `cargo build -p boardcraft-mcp --release`, you can register the server in the craft-ai gateway:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\merge-craft-ai-apps.ps1
+```
+
+Optional: `-ReadRoot`, `-WriteRoot`, `-McpExe`, `-WhatIf`. Defaults use `BOARDCRAFT_AUTOMATION_*` env vars when set.
 
 Tools include `boardcraft_run_tier2`, `boardcraft_run_drc`, `boardcraft_run_gerbers`, `boardcraft_run_spice_tran`, plus Tier 1 tools.
 

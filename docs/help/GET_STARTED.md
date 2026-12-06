@@ -14,12 +14,14 @@ BetterSPICE installs per-user under `%LOCALAPPDATA%\BetterSPICE\`.
 
 ## 2. Clone and verify
 
+Clone anywhere (no fixed drive letter). From the repo root:
+
 ```powershell
-Set-Location D:\Dev\repos\boardcraft
 $env:BOARDCRAFT_REPO_ROOT = (Get-Location).Path
-cargo test --workspace
-cargo run -p boardcraft-app -- --smoke
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify.ps1
 ```
+
+Or run the steps manually: `cargo test --workspace`, `cargo run -p boardcraft-app -- --smoke`.
 
 ## 3. First project (demo)
 
@@ -31,9 +33,10 @@ Logs: `%LOCALAPPDATA%\boardcraft\runs\<project-id>\`
 
 ## 4. Your own KiCad project
 
-1. Register the project in the store (Tier 2+: import flow planned; today use manifest fields in SQLite or extend seed).
-2. Set `root_path`, `schematic_relpath`, and when layout exists `board_pcb_relpath` (for example `myboard.kicad_pcb`).
-3. Set `BOARDCRAFT_REPO_ROOT` only when paths are relative to the boardcraft repo.
+1. Keep KiCad trees under a folder you own (for example `%USERPROFILE%\KiCadProjects`).
+2. **Insert > Import KiCad project** in the app, or CLI `boardcraft-mcp import-kicad --project-id my-01 --kicad-pro path\to\foo.kicad_pro` with `BOARDCRAFT_REPO_ROOT` or `--automation-read-root` pointing at that folder.
+3. For MCP agents, set matching `--automation-write-root` for `.bsc` and gerber output (see `docs/help/USAGE.md`).
+4. Relative paths in the manifest resolve under `BOARDCRAFT_REPO_ROOT` when you dogfood fixtures inside this repo.
 
 ## 5. Where to read next
 

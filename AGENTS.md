@@ -12,12 +12,10 @@ Pure-Rust ArtCraft (`boardcraft-core`, `boardcraft-mcp`, `boardcraft-app`). Foll
 ## Gates
 
 ```powershell
-cargo fmt --all --check
-cargo clippy --workspace --all-targets --all-features -- -D warnings
-cargo test --workspace
-cargo run -p boardcraft-app -- --smoke
-powershell -NoProfile -File scripts\craft-floor.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify.ps1
 ```
+
+(`verify.ps1` runs fmt, clippy, tests, smoke, and craft-floor from the repo root; sets `BOARDCRAFT_REPO_ROOT` automatically.)
 
 ## Rules
 

@@ -9,6 +9,6 @@
       "BOARDCRAFT_REPO_ROOT": "{repo_root}"
     },
     "skills": ["skill://boardcraft-operator/SKILL.md"],
-    "notes": "Merge this entry into %LOCALAPPDATA%\\ArtCraft\\mcp\\apps.json via craft-ai-mcp sync when automation roots are configured."
+    "notes": "Run scripts/merge-craft-ai-apps.ps1 from the repo root (portable paths; see docs/help/USAGE.md)."
   }
 }
