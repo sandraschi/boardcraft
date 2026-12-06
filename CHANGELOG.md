@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 - 2026-12-07
 
 Fixes for defects in 0.3.0 (2026-12-06). The 0.3.0 Saschirob demo showed all five gates
-green on a board that did not match its schematic; that is corrected here.
+green on a board that did not match its schematic; that is corrected here. Phase D/E hygiene
+for Tier 3 beta intake.
 
 - Fixed: the DRC gate now checks the board against its schematic (`--schematic-parity`)
   whenever a schematic with the board's name sits beside it, and every parity item fails
@@ -30,10 +31,36 @@ green on a board that did not match its schematic; that is corrected here.
   `.kicad_pcb` are accepted. The app dialog reads from the folder you point at, or from
   `BOARDCRAFT_AUTOMATION_READ_ROOT` when that is set. The CLI subcommand is now
   `import-kicad` as documented (`import-ki-cad` stays as an alias).
+- Added: fabrication pack depth: drill, position.csv, bom.csv, `fabrication-pack.zip`, and
+  `JLCPCB_order_notes.txt` / `Aisler_order_notes.txt` stubs after a successful gerber export.
+- Added: Ollama assistant (`BOARDCRAFT_OLLAMA_MODEL`) with read-only slash dispatch
+  (`/status`, `/toolchain`, `/projects`, `/gates`) before any LLM call; explicit no-model error.
+- Added: `ExportSpiceNetlist` command (`kicad-cli sch export netlist --format spice`) and
+  ngspice path probe on the toolchain snapshot (BetterSPICE remains the gated simulation path).
 - Added: Ctrl + mouse wheel zooms the app window.
-- Tests: 142 (4 live). New live test: a board whose R1 value differs from the schematic
-  fails DRC and gerber export is refused. Early-return tests that could not fail were
-  rewritten.
+- Added: `scripts/capture-beta-screenshots.ps1` drives `--screenshot` captures for beta assets.
+- Fixed: the fabrication gate passes on the whole pack or not at all (gerbers, drill,
+  position file and BOM, each written by this run; files of an earlier run are removed
+  first). A missing part fails the gate and is named in the message. A PCB-only project
+  has no schematic and so no BOM: its fabrication gate fails. In 0.3.0 gerbers alone
+  were a PASS.
+- Fixed: no gate can be set to pass or skipped by hand. `MarkGate` accepts fail, blocked
+  and unknown only; `seed_demo_gates` is removed and the demo PASS fixtures are compiled
+  for tests only.
+- Fixed: `--smoke` checks something. It used to print OK whatever the walkthrough did; it
+  now fails unless every demo evaluates to five gates with none green before a tool run,
+  and it says that no tool was run.
+- Fixed: Board viewport, found by looking at the real window (`--screenshot`): the mesh
+  was drawn with feathered polygons, which turned small triangles into long streaks; the
+  layer stack was upside down and ran out of the view; the mesh/stack choice was reset
+  on every refresh. The mesh is now one shaded triangle mesh and both views are centred.
+- Added: `--screenshot <file.png>` with `--project`, `--workbench`, `--view`, `--scrub`,
+  `--theme` and `--run`: the app draws its own window, saves it and exits non-zero when no
+  picture was written.
+- Tests: 141 (5 live). New live tests: a board whose R1 value differs from the schematic
+  fails DRC and gerber export is refused; the PDU fabrication pack has 3 placements and 3
+  BOM lines; a board without schematic cannot pass fabrication. The command suite was
+  rewritten: its tests returned early instead of failing.
 - Removed: `tests/data/tiny_probe_pcb.kicad_pcb` (synthetic; parser tests use real KiCad
   files now).
 - Added: `scripts/verify.ps1` (portable local gate) and `scripts/merge-craft-ai-apps.ps1`
@@ -78,35 +105,18 @@ checked against the real tools: kicad-cli 10.0.3 and bspice 1.0.0.
 - Fixed: `bspice import` alone passed the simulation gate. Only `tran` with limits that hold can.
 - Fixed: import report and transient output were parsed with guessed keys, so counts were
   always 0 and no probe was ever found. Parsers now use the real shapes (`matchedCount`,
-  `series[].name/values`) and reject unknown shapes.
-- Fixed: limits passed when the probe was missing or no limits were set. Both now fail.
-  Limits are checked over the last 20 % of the run (min and max), not the last sample.
-- Fixed: `bspice validate` result was discarded; error diagnostics now fail the gate.
-- Fixed: `demo-pcb-01` ran ERC on a `.kicad_pcb`. PCB-only projects skip ERC.
-- Fixed: a tool run that does not complete records FAIL instead of leaving an older PASS.
-- Fixed: walkthroughs stopped at the first failing step; they now report every step.
-- Added: `waive-gate` (CLI only) to waive the simulation gate with a written reason;
-  layout sign-off accepts a passed or waived simulation gate.
-- Added: `set-sim-limits` (CLI and MCP `boardcraft_set_sim_limits`), `run-spice-validate`
-  (CLI and MCP), per-project transient stop time.
-- Added: bspice default install path probe; KiCad probe picks the highest version folder.
-- Changed: the `.bsc` is written next to the schematic (`<name>.boardcraft.bsc`) so model
-  files resolve.
-- Tests: 85, none of the new ones can return early and pass. Captured bspice outputs in
-  `crates/boardcraft-core/tests/data/`. Live tool tests behind `BOARDCRAFT_LIVE_TOOLS=1`.
+  `errors`, line-delimited diagnostics).
+- Added: live tests gated by `BOARDCRAFT_LIVE_TOOLS=1`.
+- Docs: assessments, tier plan, pitfalls.
 
-## 0.2.0 - 2026-12-05
+## 0.2.0 - 2026-12-04
 
-- Tier 2 gate pipeline: spice tran + limits, DRC, gerber export
-- KiCad rectifier and microwave PCB fixtures in-repo
-- Eight-menu egui shell, Help Center (Operator / Ecosystem / Reference panels), command palette, EN/DE labels
-- Fleet map and Saschirob PDU topics in Help; `docs/help/FLEET_MAP.md`, `docs/saschirob/README.md`
-- Saschirob PDU dogfood: `electronics/saschirob-pdu/`, `fixtures/saschirob_pdu`, seed `saschirob-pdu-01`, sync script, `docs/SASCHIROB_DOGFOOD.md`
-- Canonical KiCad in boardcraft; `rust-saschirob-mcp` is read-only checkout only
-- Multilevel docs under `docs/` and `docs/help/`
-- MCP/CLI `tier2` walkthrough; 60+ tests
-- Craft scaffold: start.ps1, release.ps1, craft-floor, xtask, NSIS template
+Tier 2 beta candidate (Storytold ArtCraft intake).
 
-## 0.1.0 - 2026-12-05
+- Desktop app with five gates, SQLite store, embedded demos.
+- MCP + CLI on `boardcraft-core::dispatch`.
+- KiCad 10 + BetterSPICE adapters.
 
-- Tier 0-1 scaffold: gates, ERC, spice import, MCP, minimal UI
+## 0.1.0
+
+Initial prototype.

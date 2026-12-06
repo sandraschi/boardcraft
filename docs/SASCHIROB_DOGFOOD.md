@@ -31,8 +31,8 @@ fixtures/saschirob_pdu/             <-- tests + embedded demo seed
 | Schematic | `saschirob-pdu.kicad_sch` |
 | Real content | rev 0.2: battery voltage sense divider on `power_arch` (4 parts). The other sheets are empty |
 | Simulation limits | `V(VBAT_SENSE)` 2.25 V to 2.40 V at 25.6 V (seeded) |
-| Gate state with KiCad 10 + bspice 1.0.0 | toolchain PASS, ERC PASS, simulation PASS, layout DRC PASS with schematic parity (routed divider coupon, 2026-12-06), fabrication PASS (gerbers only) |
-| PCB | not yet |
+| Gate state with KiCad 10 + bspice 1.0.0 | toolchain PASS, ERC PASS, simulation PASS, layout DRC PASS with schematic parity (routed divider coupon, 2026-12-06), fabrication PASS (full pack + zip when live tools run) |
+| PCB | routed 30 mm x 20 mm divider coupon (`saschirob-pdu.kicad_pcb`); full PDU layout still planned |
 
 ## Operator commands
 

@@ -1,13 +1,21 @@
-# BoardCraft v0.3.0
+# BoardCraft v0.3.1
 
-Tier 3 open workshop: import KiCad projects, 3D viewport, fleet mesh to kicad-mcp, Saschirob alpha PCB.
+Gate parity and Saschirob coupon fix from 0.3.0, plus Tier 3 assistant, fab zip, and screenshot automation.
 
 ## Highlights
 
-- **Open project:** `import-kicad`, MCP `boardcraft_import_kicad`, Insert dialog, write-root enforcement, project picker, simulation limits editor.
-- **Viewport:** exploded layer stack, bspice tran scrub/play, KiCad GLB mesh, probe-linked highlight, net-aware pad placement.
-- **Fleet mesh:** `boardcraft_kicad_mesh_health` / `boardcraft_kicad_mesh_call` (HTTP to kicad-mcp default `127.0.0.1:11016`), bundled `skill://boardcraft-operator/SKILL.md`, MCP resources, `metadata/craft-launcher.json` and craft-ai fragment.
-- **Saschirob PDU:** alpha `saschirob-pdu.kicad_pcb` with `VBAT_SENSE`; live tier2 no longer skips layout DRC when a PCB is linked.
+- **No false green:** v0.3.0 showed the Saschirob demo green on a board that did not match its schematic. Now DRC checks schematic parity, the fabrication gate needs the whole pack, no gate can be marked pass by hand, and `--smoke` fails if anything is green before a tool ran.
+- **Integrity:** real routed Saschirob divider coupon, parser/mesh/viewport fixes (viewport checked by eye through `--screenshot`).
+- **Fab pack:** gerbers + drill + CPL + BOM + `fabrication-pack.zip` + JLCPCB/Aisler checklist notes. A board without a schematic has no BOM and does not pass.
+- **Assistant:** Ollama chat with read-only `/status` `/gates` dispatch; `BOARDCRAFT_OLLAMA_MODEL`.
+- **SPICE fallback path:** `ExportSpiceNetlist` + ngspice on toolchain probe (bspice still gates simulation).
+- **Beta assets:** `scripts/capture-beta-screenshots.ps1` uses `--screenshot`.
+
+## Known limits
+
+- The only green demo is a three-part divider coupon. The other two demos are red because their fixtures have real ERC/DRC errors.
+- The 3D mesh shows board body and parts, no copper or silkscreen.
+- Gated simulation needs BetterSPICE; the ngspice path only exports a netlist.
 
 ## Verify
 

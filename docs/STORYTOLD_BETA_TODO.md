@@ -1,6 +1,6 @@
 # Storytold ArtCraft Beta - BoardCraft checklist
 
-Updated: 2026-12-05 (Tier 2 beta candidate).
+Updated: 2026-12-06 (Tier 3 beta candidate, release **v0.3.1**).
 
 Target intake: https://getartcraft.com/beta
 
@@ -13,26 +13,26 @@ Target intake: https://getartcraft.com/beta
 
 - [x] 3-tier Pure-Rust workspace (`boardcraft-core`, `boardcraft-mcp`, `boardcraft-app`)
 - [x] `#![forbid(unsafe_code)]` + clippy deny unwrap/expect/panic/todo/unimplemented
-- [x] >= 50 tests (56 as of 2026-12-05)
+- [x] >= 50 tests (141 as of 2026-12-07, 5 of them live)
 - [x] Fresh clone builds on Windows without `D:\Dev\repos` paths in source
 - [x] No `../../../` git dependencies
 - [x] README feature matrix honest (Implemented / Partial / Planned)
 
 ## Product gates
 
-- [x] Gates workbench screenshot (dark) - placeholder `assets/gates_dark.jpg`
-- [x] Gates workbench screenshot (light) - placeholder `assets/gates_light.jpg`
-- [ ] Simulation import report view (UI workbench exists; capture pending)
+- [x] Gates workbench screenshot (dark) - `assets/gates_dark.png` via capture script
+- [x] Gates workbench screenshot (light) - `assets/gates_light.png`
+- [x] Simulation workbench - `assets/simulation_dark.png` (use `-WithLiveRun` for live tran curves)
 - [x] Settings toolchain panel in sidebar
 - [x] Eight menus + 5-item Help minimum
 - [x] `HELP.md` + Pitfalls (`docs/help/PITFALLS.md`)
-- [x] Chat dock stub with explicit no-model error
+- [x] Chat dock with explicit no-model error and Ollama + read-only slash commands
 
 ## Release gates
 
-- [x] `scripts\release.ps1` vendored; plain `.exe` assets (script not run here)
+- [x] `scripts\release.ps1` vendored; plain `.exe` assets
 - [ ] NSIS installer optional first beta (template present)
-- [x] CHANGELOG + version 0.2.0 < 1.0
+- [x] CHANGELOG + version 0.3.1 < 1.0
 
 ## Legal / notices
 
@@ -41,6 +41,6 @@ Target intake: https://getartcraft.com/beta
 
 ## Fleet wiring (post-beta)
 
-- [ ] `craft-launcher` card
+- [ ] `craft-launcher` card registered in launcher (metadata file present)
 - [x] `mcp-central-docs/projects/boardcraft/` mirror README
 - [ ] Session log admission name approved

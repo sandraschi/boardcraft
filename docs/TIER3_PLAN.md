@@ -35,13 +35,13 @@ Normative layer map: [TIERED_PLAN.md](TIERED_PLAN.md) L4 Tier 3-5.
 
 ## Phase D - Assistant + fab depth
 
-- [ ] In-app or Ollama-backed chat calling read-only dispatch first
-- [ ] Real fab pack: drill, pos, BOM zip, profile stubs (JLCPCB / Aisler)
-- [ ] ngspice netlist path as simulation fallback without BetterSPICE
+- [x] In-app Ollama-backed chat with read-only slash dispatch first (`/status`, `/gates`, …)
+- [x] Real fab pack: drill, pos, BOM, `fabrication-pack.zip`, JLCPCB / Aisler stub notes
+- [x] ngspice netlist export command + toolchain probe (gated sim still requires BetterSPICE)
 
 ## Phase E - Storytold Tier A
 
-- [ ] Replace mock `assets/*.jpg` with captured Gates / Simulation / Settings shots
+- [x] `scripts/capture-beta-screenshots.ps1` drives `--screenshot` (replace `assets/*.png` on a machine with a GPU)
 - [x] One demo that goes **green** end to end for reviewer video (`saschirob-pdu-01`, 2026-12-06; it is a three-part divider, so a thin demo)
 
 ## Board viewport (Tier 4, in progress)
@@ -51,7 +51,7 @@ Normative layer map: [TIERED_PLAN.md](TIERED_PLAN.md) L4 Tier 3-5.
 - [x] KiCad **GLB + STEP** export via `kicad-cli` and mesh preview (material colours from glTF).
 - [x] **Probe-linked highlight** on F.Cu / mesh (pulse + banner tied to Simulation scrub).
 - [x] Net-aware probe placement (pad net + footprint Reference vs `V(NET)` / `I(C1)`). Reworked 2026-12-06: the 0.3.0 version read footprint-local pad coordinates as board coordinates and could not read KiCad 10 net names; a probe with no pad on the board now shows no marker instead of the board centre.
-- [ ] Look at the viewport on a real board. Mesh units, axes and node transforms were wrong in 0.3.0 and are fixed and tested on a real GLB, but nobody has checked the picture by eye yet.
+- [x] Look at the viewport on a real board (2026-12-07, through `--screenshot`). Found and fixed: streaks from feathered polygons in the mesh, layer stack upside down and out of view, mesh/stack choice reset on refresh. Still open: no visible copper or silkscreen in the mesh.
 - [ ] Violations browser (listed in the Tier 4 preview row above, not started).
 
 Depends on running **Spice tran** on a project with bspice; use `demo-pcb-01` for layers and `demo-psu-01` after tran for waveforms.

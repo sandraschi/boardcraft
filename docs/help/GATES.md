@@ -38,6 +38,11 @@ Statuses: **pass**, **fail**, **blocked** (prerequisite), **skipped** (not appli
   parity item fails the gate (2026-12-06; before that the parity check was never run).
   The gate message says "matches schematic" or "parity not checked".
 - **PCB-only project** (empty `schematic_relpath`): ERC is skipped, not passed.
+- **Fabrication:** passes only when this run wrote gerbers, drill files, `position.csv`
+  and `bom.csv` (then the zip). Anything missing fails the gate and is named. The BOM
+  comes from the schematic, so a PCB-only project cannot pass fabrication.
+- **By hand:** nobody can mark a gate pass or skipped. `MarkGate` sets fail, blocked or
+  unknown; the simulation gate can be waived with a written reason (CLI only).
 - **Simulation:** `bspice import` and `bspice validate` can only fail the gate. Only
   `bspice tran` with limits that hold records PASS. No limits, a probe that is not in the
   output, or an import with 0 components is FAIL.

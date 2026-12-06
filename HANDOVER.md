@@ -4,17 +4,19 @@ Updated: 2026-12-06.
 
 ## State
 
-**v0.3.0** (published 2026-12-05): Tier 3 open workshop + Tier 4 viewport + fleet mesh hooks.
+**v0.3.1** (on master, 2026-12-06): gate parity + Saschirob coupon fixes from 0.3.0, fab zip/stubs, Ollama assistant with slash dispatch, spice netlist export + ngspice probe, beta PNG captures. See `CHANGELOG.md` 0.3.1. Tag/release not cut unless the operator runs `scripts\release.ps1 -Publish`.
 
-**After v0.3.0, on master, not released (2026-12-06, Claude Fable 5.2):** fixes for 0.3.0 defects, see `CHANGELOG.md` "Unreleased". The 0.3.0 Saschirob demo was green on a board that did not match its schematic; the DRC gate now checks schematic parity and the board is a real routed coupon. Board parser, GLB mesh and viewport projection were wrong for real KiCad files and are fixed. Import no longer overwrites an existing id.
+**v0.3.0** (published 2026-12-05): Tier 3 open workshop + Tier 4 viewport + fleet mesh hooks.
 
 Prior releases: **v0.2.0** beta, **v0.2.1** gate integrity (staleness, history, fail-closed adapters).
 
-**142 tests** (`cargo test --workspace`, 4 of them live), clippy `-D warnings`, craft-floor `ok`. Live KiCad/bspice tests behind `BOARDCRAFT_LIVE_TOOLS=1`.
+**141 workspace tests, 5 of them live** (`scripts\verify.ps1`), clippy `-D warnings`, craft-floor `ok`. Live KiCad/bspice tests behind `BOARDCRAFT_LIVE_TOOLS=1`.
 
 **Maintainer note (Goliath):** kicad-cli 10.0.3, bspice 1.0.0 under `%LOCALAPPDATA%\BetterSPICE\`; optional upstream **docs** checkout beside your fleet tree (never import GPL/AGPL source). Paths vary per machine - do not hardcode drive letters in shared docs.
 
-Not verified: the Board viewport was checked by tests on a real KiCad GLB and on the projection maths, not by looking at the window. Look at `saschirob-pdu-01` in the Board workbench once before a release.
+Board viewport: looked at on 2026-12-07 through `--screenshot` (mesh and layer stack of `saschirob-pdu-01`, see `assets/board_dark.png`). That found and fixed three drawing defects the tests had not caught. Known limits: the KiCad mesh shows board body and parts, no visible copper or silkscreen; the probe marker in mesh view sits at the height of the tallest part, not on the copper.
+
+No false green, what holds now: a gate passes only through its own tool run (`MarkGate` cannot set pass or skipped), DRC includes schematic parity, fabrication needs the whole pack, results go stale when their input files change, and `--smoke` fails if any demo is green before a tool ran.
 
 ## Verify
 
@@ -34,7 +36,8 @@ Demos: `demo-psu-01` (ERC fails, 1 real error), `demo-pcb-01` (PCB only, DRC fai
 ## Not done (next)
 
 - Saschirob: the real PDU (power path, E-stop, bucks, servo buses). Today only the sense divider exists, as schematic and coupon.
-- Fabrication gate still passes on gerbers alone (no drill, BOM or position files).
-- Phase D assistant chat + real fab pack.
-- Phase E real UI screenshots (replace `assets/*.jpg` mocks).
+- Cut **v0.3.1** tag via `scripts\release.ps1 -Publish` when ready.
+- Violations browser (Tier 4).
+- The two other demos are red on purpose of their fixtures (`demo-psu-01` ERC error, `demo-pcb-01` DRC errors); the only green project is a three-part divider coupon.
+- `assets/gates_dark.jpg` and `assets/gates_light.jpg` are the old mock images; nothing refers to them any more. Delete them when Sandra says so.
 - Run `scripts\merge-craft-ai-apps.ps1` once per machine when automation roots are set (optional `-WhatIf`).

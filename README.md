@@ -2,7 +2,7 @@
 
 ![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)
 ![Rust 1.90+](https://img.shields.io/badge/rust-1.90%2B-orange?logo=rust)
-![Tier](https://img.shields.io/badge/tier-2-green)
+![Tier](https://img.shields.io/badge/tier-3-green)
 
 **Simulate before you route** - a pure-Rust ArtCraft workstation that orchestrates **KiCad** (headless CLI, fleet-aligned with `kicad-mcp`) and **BetterSPICE** (`bspice`) behind one gate pipeline and one MCP server. Pairs with **MakerCraft** on the physical bench.
 
@@ -27,18 +27,18 @@
 | ERC, DRC: fail-closed (no report or bad exit is FAIL; unconnected items and schematic parity counted) | **Implemented**, verified against kicad-cli 10.0.3. Schematic parity is actually run since 2026-12-06 (unreleased); v0.3.0 and earlier never ran it |
 | Spice import / validate / tran + limits over the settled window | **Implemented**, verified against bspice 1.0.0 |
 | Simulation waiver with a written reason (CLI only) | **Implemented** |
-| Gerber export (when `board_pcb_relpath` set) | **Partial** - gerbers only, no drill, BOM or position files |
+| Fabrication pack (when `board_pcb_relpath` set) | **Implemented** - gerbers, drill, position file, BOM and a zip; the gate fails if any part is missing (a PCB-only project has no BOM and cannot pass) |
 | Open your own KiCad project (`import-kicad`, MCP, app dialog) | **Implemented** in v0.3.0; overwrite protection, PCB-only projects and the documented CLI name since 2026-12-06 (unreleased) |
 | Gate staleness (input SHA-256) and gate history | **Implemented** (v0.3.0) |
 | MCP path sandbox (`--automation-*-root`) | **Partial** - import is confined to the read root, `.bsc` and gerber output to the write root; not audited beyond that |
 | MCP stdio (19 tools) | **Implemented** |
-| Board viewport (layer stack, KiCad GLB mesh, probe marker) | **Partial** - v0.3.0 drew real boards wrongly (units, axes, pad positions); fixed 2026-12-06 and tested on real KiCad files, not yet checked by eye |
+| Board viewport (layer stack, KiCad GLB mesh, probe marker) | **Partial** - v0.3.0 drew real boards wrongly (units, axes, pad positions); fixed and checked by eye on `saschirob-pdu-01` (2026-12-07). The mesh shows board body and parts, no copper or silkscreen |
 | Simulation workbench (tran scrub and play, limit bands) | **Implemented** (v0.3.0) |
 | Fleet mesh to kicad-mcp (health, delegated calls) | **Implemented** (v0.3.0), not exercised against a running kicad-mcp in tests |
 | 8-menu shell, workbenches, Help Center | **Partial** - Insert/Modify menus, command palette and the Deutsch toggle are inert |
-| Chat dock (model required) | **Stub** (Tier 3) |
+| Chat dock (Ollama + slash dispatch) | **Partial** (read-only `/gates` without model) |
 | NSIS installer | **Implemented** |
-| Beta screenshots | **Mock images only** (`assets/*.jpg`); real captures pending |
+| Beta screenshots | **Real captures** (`assets/*.png`, written by the app's own `--screenshot`); the old `assets/*.jpg` are mock images and no longer referenced |
 
 Open findings and the order of work: [docs/assessments/2026-12-05_fable-5.2_assessment.md](docs/assessments/2026-12-05_fable-5.2_assessment.md).
 
