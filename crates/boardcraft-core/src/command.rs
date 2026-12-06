@@ -1,10 +1,12 @@
 use crate::adapters;
+use crate::adapters::kicad;
 use crate::adapters::spice::valid_stop;
 use crate::bridge_http;
 use crate::command_parse::{parse_gate, parse_gate_status};
 use crate::gates;
 use crate::import_kicad;
 use crate::manifest::{BoardProject, GateId, GateRecord, GateStatus, SimLimit};
+use crate::paths;
 use crate::pipeline;
 use crate::store::{BoardStore, EMBEDDED_DEMO_SEEDS};
 use crate::BoardError;
@@ -92,6 +94,11 @@ pub enum Command {
         read_root: Option<String>,
         #[serde(default)]
         replace: bool,
+    },
+    /// Export a SPICE netlist from the schematic (`kicad-cli sch export netlist --format spice`).
+    /// Read-only review path when BetterSPICE is unavailable; does not change gates.
+    ExportSpiceNetlist {
+        project_id: String,
     },
     /// Probe the fleet kicad-mcp HTTP backend (`/api/v1/health`, `/api/v1/status`).
     ProbeKicadMesh,
@@ -359,6 +366,24 @@ pub fn dispatch(store: &BoardStore, cmd: Command) -> Result<Value> {
                 "root_path": project.root_path,
                 "schematic_relpath": project.schematic_relpath,
                 "board_pcb_relpath": project.board_pcb_relpath,
+            }))
+        }
+        Command::ExportSpiceNetlist { project_id } => {
+            let p = store.get_project(&project_id)?;
+            let root = paths::resolve_project_root(&p.root_path);
+            let sch = root.join(&p.schematic_relpath);
+            if !sch.is_file() {
+                return Err(BoardError::InvalidInput(
+                    "no schematic file for spice netlist export".into(),
+                ));
+            }
+            let log_dir = adapters::runs_dir_for(&project_id);
+            let out = log_dir.join("spice_netlist.cir");
+            let outcome = kicad::export_spice_netlist(&sch, &out, &log_dir)?;
+            Ok(json!({
+                "path": outcome.output_path.display().to_string(),
+                "ngspice": adapters::ngspice::resolve_cli_path(),
+                "note": "Gated simulation still requires BetterSPICE. Export is for ngspice review only.",
             }))
         }
         Command::ProbeKicadMesh => {

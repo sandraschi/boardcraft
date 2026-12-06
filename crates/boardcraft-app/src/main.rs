@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 mod board_viz;
+mod chat_assistant;
 mod help_ui;
 mod limits_ui;
 mod shell;
@@ -153,8 +154,7 @@ struct BoardCraftApp {
     import_kicad_pro: String,
     import_replace: bool,
     locale: AppLocale,
-    chat_input: String,
-    chat_log: String,
+    chat: chat_assistant::ChatAssistant,
     viz_project_key: Option<String>,
     tran_plot: Option<TranPlot>,
     stack_model: Option<PcbStackModel>,
@@ -180,6 +180,7 @@ impl BoardCraftApp {
             .list_projects()
             .ok()
             .and_then(|v| v.first().map(|p| p.id.clone()));
+        let chat = chat_assistant::ChatAssistant::new(selected_project.clone());
         let mut app = Self {
             store,
             selected_project,
@@ -200,9 +201,7 @@ impl BoardCraftApp {
             import_kicad_pro: String::new(),
             import_replace: false,
             locale: AppLocale::English,
-            chat_input: String::new(),
-            chat_log: "Assistant: select a model in Tier 3; chat sends are disabled until then.\n"
-                .into(),
+            chat,
             viz_project_key: None,
             tran_plot: None,
             stack_model: None,
@@ -318,9 +317,7 @@ impl BoardCraftApp {
                 self.board_mesh = load_board_mesh_glb(&paths.glb).ok();
             }
         }
-        if self.board_mesh.is_some() {
-            self.board_view_mesh = true;
-        }
+        // The mesh/stack choice is the user's (checkbox, or --view): it is not reset here.
         self.viz_project_key = Some(pid);
     }
 
@@ -634,6 +631,9 @@ impl BoardCraftApp {
         ) {
             if let Some(dir) = &project.gerber_dir {
                 ui.monospace(format!("Gerbers: {dir}"));
+                ui.label(
+                    "Pack includes drill, position.csv, bom.csv, fabrication-pack.zip, JLCPCB_order_notes.txt and Aisler_order_notes.txt when the fab gate passes.",
+                );
             } else {
                 ui.label("Gerbers not exported yet. Commands > Export gerbers when a PCB exists.");
             }
@@ -647,22 +647,8 @@ impl BoardCraftApp {
     }
 
     fn render_assistant(&mut self, ui: &mut egui::Ui) {
-        ui.heading("Assistant");
-        ui.label(&self.chat_log);
-        ui.horizontal(|ui| {
-            ui.text_edit_singleline(&mut self.chat_input);
-            if ui.button("Send").clicked() {
-                if self.chat_input.trim().is_empty() {
-                    return;
-                }
-                let _msg = self.chat_input.clone();
-                self.chat_input.clear();
-                self.chat_log.push_str("\nUser: ");
-                self.chat_log.push_str(&_msg);
-                self.chat_log
-                    .push_str("\nAssistant: No model selected. Configure chat in Tier 3.\n");
-            }
-        });
+        self.chat.set_project(self.selected_project.clone());
+        self.chat.ui(ui, &self.store);
     }
 
     fn render_import_dialog(&mut self, ctx: &egui::Context) {
@@ -730,6 +716,7 @@ impl BoardCraftApp {
 
 impl eframe::App for BoardCraftApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.chat.poll();
         let mut menu_actions = MenuActions::default();
         egui::Panel::top("boardcraft_menubar").show(ui, |ui| {
             menu_bar(ui, &mut menu_actions);

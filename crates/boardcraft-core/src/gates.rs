@@ -192,6 +192,7 @@ pub(crate) fn apply_demo_toolchain_pass(project: &mut BoardProject) {
     project.toolchain = ToolchainSnapshot {
         kicad_cli: Some("demo-kicad-cli".into()),
         bspice: Some("demo-bspice".into()),
+        ngspice: None,
     };
     project.set_gate(
         GateId::ToolchainReady,
@@ -265,6 +266,7 @@ mod tests {
             toolchain: ToolchainSnapshot {
                 kicad_cli: None,
                 bspice: None,
+                ngspice: None,
             },
             is_demo: true,
         }

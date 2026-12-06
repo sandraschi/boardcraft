@@ -1,4 +1,5 @@
 pub mod kicad;
+pub mod ngspice;
 pub mod process;
 pub mod spice;
 
@@ -10,6 +11,7 @@ pub fn probe_toolchain() -> Result<ToolchainSnapshot> {
     Ok(ToolchainSnapshot {
         kicad_cli: kicad::resolve_cli_path(),
         bspice: spice::resolve_cli_path(),
+        ngspice: ngspice::resolve_cli_path(),
     })
 }
 

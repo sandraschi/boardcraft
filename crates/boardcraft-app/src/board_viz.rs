@@ -97,7 +97,11 @@ pub fn render_board_viewport(
             return render_glb_mesh(ui, mesh, explode, yaw_deg, probe, probe_point, pulse);
         }
     }
-    ui.label("Exploded fab stack (colour layers); the GLB mesh needs kicad-cli");
+    ui.label(if mesh.is_some() {
+        "Exploded fab stack (colour layers, heights not to scale)"
+    } else {
+        "Exploded fab stack (colour layers, heights not to scale); the 3D mesh needs kicad-cli"
+    });
     render_exploded_board(
         ui,
         model,
@@ -133,16 +137,25 @@ pub fn render_exploded_board(
     painter.rect_filled(rect, 4.0, egui::Color32::from_rgb(15, 23, 42));
     // The gap between layers is drawn in board units so it grows with the board.
     let gap = explode.max(0.0) * model.width_mm.max(model.height_mm) * 0.08;
-    let mut tops: Vec<f32> = Vec::with_capacity(model.layers.len());
+    // `model.layers` lists the stack from the top side down (F.SilkS first), so heights
+    // are assigned from the last layer upwards and the slabs are painted bottom first.
+    let mut tops: Vec<f32> = vec![0.0; model.layers.len()];
     let mut z = 0.0_f32;
-    for layer in &model.layers {
+    for (idx, layer) in model.layers.iter().enumerate().rev() {
         z += layer.thickness_mm;
-        tops.push(z);
+        if let Some(slot) = tops.get_mut(idx) {
+            *slot = z;
+        }
         z += gap;
     }
-    let stack_height = tops.last().copied().unwrap_or(0.0);
+    let stack_height = tops.first().copied().unwrap_or(0.0);
+    // Centre the stack on the view: half of it above the centre line, half below.
+    let z_mid = stack_height * 0.5;
+    for top in &mut tops {
+        *top -= z_mid;
+    }
     let view = View::fit(rect, model.width_mm, model.height_mm, stack_height, yaw_deg);
-    for (idx, layer) in model.layers.iter().enumerate() {
+    for (idx, layer) in model.layers.iter().enumerate().rev() {
         let top = tops.get(idx).copied().unwrap_or(0.0);
         let highlight = idx == F_CU_LAYER_INDEX && probe.is_some();
         draw_layer_slab(
@@ -159,7 +172,7 @@ pub fn render_exploded_board(
         );
     }
     if let Some(probe) = probe {
-        let z_fcu = tops.get(F_CU_LAYER_INDEX).copied().unwrap_or(stack_height);
+        let z_fcu = tops.get(F_CU_LAYER_INDEX).copied().unwrap_or(z_mid);
         let anchor = probe_point.map(|p| {
             view.project(
                 p.board_x_mm - board_center_mm[0],
@@ -188,13 +201,14 @@ pub fn render_glb_mesh(
     let painter = ui.painter_at(rect);
     painter.rect_filled(rect, 4.0, egui::Color32::from_rgb(10, 16, 28));
     let b = &mesh.bounds_mm;
-    let z0 = b.min[2];
     let z_scale = 1.0 + explode.max(0.0) * 1.5;
+    // Heights are taken from the middle of the mesh, so it sits centred in the view.
+    let z0 = (b.min[2] + b.max[2]) * 0.5;
     let view = View::fit(
         rect,
         b.max[0] - b.min[0],
         b.max[1] - b.min[1],
-        (b.max[2] - z0) * z_scale,
+        (b.max[2] - b.min[2]) * z_scale,
         yaw_deg,
     );
     let lift = |v: &[f32; 3]| (v[2] - z0) * z_scale;
@@ -210,6 +224,9 @@ pub fn render_glb_mesh(
         })
         .collect();
     ranked.sort_by(|a, b| a.0.total_cmp(&b.0));
+    // One plain triangle mesh, painted back to front. Not `convex_polygon`: its edge
+    // feathering turns the sub-pixel triangles of component models into long spikes.
+    let mut out = egui::Mesh::default();
     for (_, i) in ranked {
         let Some(tri) = mesh.triangles.get(i) else {
             continue;
@@ -219,16 +236,17 @@ pub fn render_glb_mesh(
             .get(i)
             .copied()
             .unwrap_or([200, 150, 60]);
-        let pts: Vec<egui::Pos2> = tri
-            .iter()
-            .map(|v| view.project(v[0], v[1], lift(v)))
-            .collect();
-        painter.add(egui::Shape::convex_polygon(
-            pts,
-            egui::Color32::from_rgb(col[0], col[1], col[2]),
-            egui::Stroke::NONE,
-        ));
+        let color = shade(col, facing(tri));
+        let base = u32::try_from(out.vertices.len()).unwrap_or(u32::MAX);
+        if base > u32::MAX - 3 {
+            break;
+        }
+        for v in tri {
+            out.colored_vertex(view.project(v[0], v[1], lift(v)), color);
+        }
+        out.add_triangle(base, base + 1, base + 2);
     }
+    painter.add(egui::Shape::mesh(out));
     if let Some(probe) = probe {
         // Mesh vertices are stored relative to `center_mm`, so the pad goes there too.
         let anchor = probe_point.map(|p| {
@@ -241,6 +259,39 @@ pub fn render_glb_mesh(
         draw_probe_highlight(&painter, rect, anchor, probe, pulse);
     }
     response
+}
+
+/// How much a triangle faces the light (0..1). The light comes from above and a little
+/// from the near left, so top faces are bright and side walls are readable.
+fn facing(tri: &[[f32; 3]; 3]) -> f32 {
+    let a = [
+        tri[1][0] - tri[0][0],
+        tri[1][1] - tri[0][1],
+        tri[1][2] - tri[0][2],
+    ];
+    let b = [
+        tri[2][0] - tri[0][0],
+        tri[2][1] - tri[0][1],
+        tri[2][2] - tri[0][2],
+    ];
+    let n = [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ];
+    let len = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt();
+    if len <= f32::EPSILON {
+        return 1.0;
+    }
+    const LIGHT: [f32; 3] = [-0.35, 0.45, 0.82];
+    // Winding is not trusted (both sides are drawn), so the sign is dropped.
+    ((n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]) / len).abs()
+}
+
+fn shade(rgb: [u8; 3], facing: f32) -> egui::Color32 {
+    let k = 0.45 + 0.55 * facing.clamp(0.0, 1.0);
+    let ch = |c: u8| (f32::from(c) * k).round().clamp(0.0, 255.0) as u8;
+    egui::Color32::from_rgb(ch(rgb[0]), ch(rgb[1]), ch(rgb[2]))
 }
 
 /// Value banner always; the ring only when the probe maps to a pad on this board.
@@ -391,6 +442,18 @@ mod tests {
         assert!(down.y > c.y && (down.x - c.x).abs() < 1e-3);
         let up = v.project(0.0, 0.0, 5.0);
         assert!(up.y < c.y && (up.x - c.x).abs() < 1e-3);
+    }
+
+    #[test]
+    fn top_faces_are_brighter_than_side_walls() {
+        let top = [[0.0, 0.0, 1.0], [1.0, 0.0, 1.0], [0.0, 1.0, 1.0]];
+        let wall = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]];
+        assert!(facing(&top) > facing(&wall));
+        // Winding must not matter.
+        let flipped = [top[0], top[2], top[1]];
+        assert!((facing(&top) - facing(&flipped)).abs() < 1e-6);
+        // A degenerate triangle does not produce NaN.
+        assert!(facing(&[[1.0; 3]; 3]).is_finite());
     }
 
     #[test]

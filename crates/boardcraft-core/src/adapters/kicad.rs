@@ -506,6 +506,24 @@ fn run_cad_export(
     })
 }
 
+/// `kicad-cli sch export netlist --format spice` for ngspice review (not a gated sim path).
+pub fn export_spice_netlist(
+    schematic: &Path,
+    output_cir: &Path,
+    log_dir: &Path,
+) -> Result<CadExportOutcome> {
+    let sch_s = path_str(schematic, "schematic")?;
+    let out_s = path_str(output_cir, "spice netlist")?;
+    run_cad_export(
+        "spice netlist",
+        &[
+            "sch", "export", "netlist", sch_s, "--format", "spice", "-o", out_s,
+        ],
+        output_cir,
+        log_dir,
+    )
+}
+
 /// `kicad-cli pcb export glb` for the Board workbench mesh preview.
 pub fn export_glb(pcb: &Path, output_glb: &Path, log_dir: &Path) -> Result<CadExportOutcome> {
     let pcb_s = path_str(pcb, "PCB")?;

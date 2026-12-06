@@ -128,6 +128,8 @@ pub struct ImportReportSummary {
 pub struct ToolchainSnapshot {
     pub kicad_cli: Option<String>,
     pub bspice: Option<String>,
+    #[serde(default)]
+    pub ngspice: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
