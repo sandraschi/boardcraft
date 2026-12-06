@@ -2,7 +2,40 @@
 
 ## Unreleased
 
-(nothing yet)
+Fixes for defects in 0.3.0 (2026-12-06). The 0.3.0 Saschirob demo showed all five gates
+green on a board that did not match its schematic; that is corrected here.
+
+- Fixed: the DRC gate now checks the board against its schematic (`--schematic-parity`)
+  whenever a schematic with the board's name sits beside it, and every parity item fails
+  the gate whatever severity KiCad gives it. The gate message says whether parity was
+  checked. The DRC fingerprint includes the schematic files, so a schematic edit makes a
+  DRC result stale.
+- Replaced: the Saschirob PDU board. The 0.3.0 file was a hand-written stand-in (one pad,
+  100 mm x 70 mm outline). It is now a routed 30 mm x 20 mm coupon of the sense divider
+  (R1, R2, C1 from KiCad's own footprint libraries, five tracks), written by
+  `scripts/gen-saschirob-pdu-pcb.py` and normalised by `kicad-cli pcb upgrade`. DRC: 0
+  violations, 0 unconnected, 0 parity. The demo is green end to end on real files.
+- Fixed: board parser. Pad positions are footprint-local in `.kicad_pcb` and are now
+  transformed by footprint position and rotation; KiCad 10 net names (`(net "NAME")`,
+  no net table) are read; probes match a net exactly or by its last path segment, never
+  by substring; a board without an Edge.Cuts outline has no size (no 80 mm x 50 mm
+  stand-in).
+- Fixed: GLB mesh. glTF metres and Y-up are converted to board millimetres, and node
+  transforms are applied (component models were stacked at the origin before).
+- Fixed: Board viewport. Layer stack, mesh and probe marker share one projection; the
+  probe ring is drawn only when the probe maps to a pad.
+- Fixed: `export_glb` / `export_step` remove an older output first and require exit code 0.
+- Fixed: import. An id that is already registered is refused unless `replace` is set
+  (CLI `--replace`, MCP `replace`, a checkbox in the dialog). PCB-only projects and a bare
+  `.kicad_pcb` are accepted. The app dialog reads from the folder you point at, or from
+  `BOARDCRAFT_AUTOMATION_READ_ROOT` when that is set. The CLI subcommand is now
+  `import-kicad` as documented (`import-ki-cad` stays as an alias).
+- Added: Ctrl + mouse wheel zooms the app window.
+- Tests: 142 (4 live). New live test: a board whose R1 value differs from the schematic
+  fails DRC and gerber export is refused. Early-return tests that could not fail were
+  rewritten.
+- Removed: `tests/data/tiny_probe_pcb.kicad_pcb` (synthetic; parser tests use real KiCad
+  files now).
 
 ## 0.3.0 - 2026-12-05
 

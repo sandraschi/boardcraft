@@ -6,6 +6,8 @@ Hierarchical KiCad 10 schematic placeholder for the **Saschirob power distributi
 
 The sheet was bootstrapped by `scripts/gen-saschirob-pdu-power-arch.py` from the installed KiCad standard libraries. From here on KiCad is the editor of record; do not re-run the script over hand edits.
 
+**Layout (rev 0.3, 2026-12-06):** `saschirob-pdu.kicad_pcb` is a routed 30 mm x 20 mm coupon of the sense divider only (R1, R2 0603, C1 0603, five tracks on F.Cu). It was bootstrapped by `scripts/gen-saschirob-pdu-pcb.py` from KiCad's footprint libraries and normalised by `kicad-cli pcb upgrade`; from here on KiCad is the editor of record. DRC with schematic parity: 0 violations, 0 unconnected, 0 parity. It is a test coupon, not the PDU board: there is no connector, no mounting hole and nothing of the power path. Mirror to the fixture with `scripts/sync-saschirob-pdu-fixture.ps1`.
+
 **Earlier status:** schematic skeleton (2026-12-05). No PCB layout yet; BoardCraft `layout_drc` and `fabrication_bom` stay skipped or blocked until `saschirob-pdu.kicad_pcb` exists.
 
 ## Sheets

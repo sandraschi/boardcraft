@@ -17,21 +17,24 @@
 | **Integration** | [docs/MAKERCRAFT_BRIDGE.md](docs/MAKERCRAFT_BRIDGE.md) |
 | **Beta** | [docs/STORYTOLD_BETA_TODO.md](docs/STORYTOLD_BETA_TODO.md) |
 
-## Feature matrix (v0.2.1 Tier 2)
+## Feature matrix (master after v0.3.0, 2026-12-06)
 
 | Area | Status |
 |------|--------|
 | Gate model + pure evaluation | **Implemented** |
 | SQLite project store + fixture demo | **Implemented** |
 | Toolchain probe (KiCad + bspice, incl. default install paths) | **Implemented** |
-| ERC, DRC: fail-closed (no report or bad exit is FAIL; unconnected items and schematic parity counted) | **Implemented**, verified against kicad-cli 10.0.3 |
+| ERC, DRC: fail-closed (no report or bad exit is FAIL; unconnected items and schematic parity counted) | **Implemented**, verified against kicad-cli 10.0.3. Schematic parity is actually run since 2026-12-06 (unreleased); v0.3.0 and earlier never ran it |
 | Spice import / validate / tran + limits over the settled window | **Implemented**, verified against bspice 1.0.0 |
 | Simulation waiver with a written reason (CLI only) | **Implemented** |
 | Gerber export (when `board_pcb_relpath` set) | **Partial** - gerbers only, no drill, BOM or position files |
-| Open your own KiCad project | **Missing** - demo projects only |
-| Gate staleness (input SHA-256) and gate history | **Implemented** (after v0.2.1, unreleased) |
-| MCP path sandbox (`--automation-*-root`) | **Not enforced** - flags are required but unused |
-| MCP stdio (14 tools) | **Implemented** |
+| Open your own KiCad project (`import-kicad`, MCP, app dialog) | **Implemented** in v0.3.0; overwrite protection, PCB-only projects and the documented CLI name since 2026-12-06 (unreleased) |
+| Gate staleness (input SHA-256) and gate history | **Implemented** (v0.3.0) |
+| MCP path sandbox (`--automation-*-root`) | **Partial** - import is confined to the read root, `.bsc` and gerber output to the write root; not audited beyond that |
+| MCP stdio (19 tools) | **Implemented** |
+| Board viewport (layer stack, KiCad GLB mesh, probe marker) | **Partial** - v0.3.0 drew real boards wrongly (units, axes, pad positions); fixed 2026-12-06 and tested on real KiCad files, not yet checked by eye |
+| Simulation workbench (tran scrub and play, limit bands) | **Implemented** (v0.3.0) |
+| Fleet mesh to kicad-mcp (health, delegated calls) | **Implemented** (v0.3.0), not exercised against a running kicad-mcp in tests |
 | 8-menu shell, workbenches, Help Center | **Partial** - Insert/Modify menus, command palette and the Deutsch toggle are inert |
 | Chat dock (model required) | **Stub** (Tier 3) |
 | NSIS installer | **Implemented** |

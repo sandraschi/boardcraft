@@ -16,7 +16,7 @@ Normative layer map: [TIERED_PLAN.md](TIERED_PLAN.md) L4 Tier 3-5.
 ## Phase A - Open project (done)
 
 - [x] `ImportKiCadProject` command: parse `.kicad_pro`, sandbox under read root, SQLite upsert
-- [x] CLI `import-kicad`, MCP `boardcraft_import_kicad`, Insert menu dialog in app
+- [x] CLI `import-kicad`, MCP `boardcraft_import_kicad`, Insert menu dialog in app (2026-12-06: existing id refused unless `replace`; PCB-only and bare `.kicad_pcb` accepted; the CLI name was `import-ki-cad` in 0.3.0)
 - [x] Enforce write root on spice artifacts and gerber export paths
 - [x] Limits editor UI (Modify menu) wired to `SetSimLimits`
 - [x] Project picker in sidebar (all registered ids, not last demo only)
@@ -25,7 +25,7 @@ Normative layer map: [TIERED_PLAN.md](TIERED_PLAN.md) L4 Tier 3-5.
 
 - [ ] Flesh out `electronics/saschirob-pdu/` sheets beyond power_arch; production-routed PCB
 - [x] Limits and tran PASS on real PDU content (live test with `BOARDCRAFT_LIVE_TOOLS=1`)
-- [x] Sync fixture + live ERC/DRC proof in CI when `BOARDCRAFT_LIVE_TOOLS=1` (alpha PCB; DRC may fail)
+- [x] Sync fixture + live ERC/DRC proof when `BOARDCRAFT_LIVE_TOOLS=1` (2026-12-06: routed coupon of the divider, DRC and schematic parity clean; GitHub CI has no KiCad, so live tests run on Goliath only)
 
 ## Phase C - Fleet mesh (done)
 
@@ -42,7 +42,7 @@ Normative layer map: [TIERED_PLAN.md](TIERED_PLAN.md) L4 Tier 3-5.
 ## Phase E - Storytold Tier A
 
 - [ ] Replace mock `assets/*.jpg` with captured Gates / Simulation / Settings shots
-- [ ] One demo that goes **green** end to end for reviewer video
+- [x] One demo that goes **green** end to end for reviewer video (`saschirob-pdu-01`, 2026-12-06; it is a three-part divider, so a thin demo)
 
 ## Board viewport (Tier 4, in progress)
 
@@ -50,7 +50,9 @@ Normative layer map: [TIERED_PLAN.md](TIERED_PLAN.md) L4 Tier 3-5.
 - [x] **BetterSPICE tran animation** in Simulation workbench (`tran.json` scrub + play, limit bands).
 - [x] KiCad **GLB + STEP** export via `kicad-cli` and mesh preview (material colours from glTF).
 - [x] **Probe-linked highlight** on F.Cu / mesh (pulse + banner tied to Simulation scrub).
-- [x] Net-aware probe placement (pad net + footprint Reference vs `V(NET)` / `I(C1)`; centre fallback).
+- [x] Net-aware probe placement (pad net + footprint Reference vs `V(NET)` / `I(C1)`). Reworked 2026-12-06: the 0.3.0 version read footprint-local pad coordinates as board coordinates and could not read KiCad 10 net names; a probe with no pad on the board now shows no marker instead of the board centre.
+- [ ] Look at the viewport on a real board. Mesh units, axes and node transforms were wrong in 0.3.0 and are fixed and tested on a real GLB, but nobody has checked the picture by eye yet.
+- [ ] Violations browser (listed in the Tier 4 preview row above, not started).
 
 Depends on running **Spice tran** on a project with bspice; use `demo-pcb-01` for layers and `demo-psu-01` after tran for waveforms.
 
