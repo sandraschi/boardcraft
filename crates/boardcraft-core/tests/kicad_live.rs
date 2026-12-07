@@ -313,20 +313,45 @@ fn live_pcb_demo_drc_mirrors_the_report() -> TestResult {
     let erc = dispatch(&store, Command::RunErc { project_id: pid() })?;
     assert_eq!(erc.get("skipped").and_then(|s| s.as_bool()), Some(true));
 
+    // No schematic: nothing to simulate, so the gate is skipped, not passed.
+    let sim = dispatch(&store, Command::RunSpiceTran { project_id: pid() })?;
+    assert_eq!(sim.get("skipped").and_then(|s| s.as_bool()), Some(true));
+
+    // The RF lines are net-tie footprints since 2026-12-07: DRC is clean, warnings too.
     let drc = dispatch(&store, Command::RunDrc { project_id: pid() })?;
     assert_eq!(drc.get("skipped").and_then(|s| s.as_bool()), Some(false));
-    let errors = drc
-        .get("error_count")
-        .and_then(|n| n.as_u64())
-        .ok_or("no error_count")?;
-    let drc_gate = gate(&store, id, GateId::LayoutDrc)?;
-    if errors == 0 {
-        assert_eq!(drc_gate, GateStatus::Pass);
-    } else {
-        assert_eq!(drc_gate, GateStatus::Fail);
-        // Gerbers are refused while DRC fails.
-        assert!(dispatch(&store, Command::RunGerbers { project_id: pid() }).is_err());
-    }
+    assert_eq!(
+        drc.get("error_count").and_then(|n| n.as_u64()),
+        Some(0),
+        "{drc}"
+    );
+    assert_eq!(
+        drc.get("warning_count").and_then(|n| n.as_u64()),
+        Some(0),
+        "{drc}"
+    );
+    assert_eq!(
+        drc.get("parity_checked").and_then(|b| b.as_bool()),
+        Some(false)
+    );
+    assert_eq!(gate(&store, id, GateId::LayoutDrc)?, GateStatus::Pass);
+
+    // A bare board: no parts to place, so no BOM. The board's plot settings leave the
+    // outline out; the pack must carry it anyway.
+    let fab = dispatch(&store, Command::RunGerbers { project_id: pid() })?;
+    assert_eq!(fab.get("ok").and_then(|b| b.as_bool()), Some(true), "{fab}");
+    assert_eq!(
+        fab.get("outline").and_then(|b| b.as_bool()),
+        Some(true),
+        "{fab}"
+    );
+    assert_eq!(fab.get("bare_board").and_then(|b| b.as_bool()), Some(true));
+    assert_eq!(fab.get("placements").and_then(|n| n.as_u64()), Some(0));
+    assert!(fab.get("bom_lines").is_some_and(|v| v.is_null()), "{fab}");
+    assert!(fab.to_string().contains("plotted separately"), "{fab}");
+    let record = store.get_project(id)?.gate(GateId::FabricationBom);
+    assert_eq!(record.status, GateStatus::Pass, "{}", record.message);
+    assert!(record.message.contains("bare board"), "{}", record.message);
     Ok(())
 }
 

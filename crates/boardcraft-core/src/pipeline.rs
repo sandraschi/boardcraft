@@ -544,8 +544,10 @@ pub fn run_gerbers(store: &BoardStore, project_id: &str) -> Result<Value> {
     let gerbers_ok = outcome.exit_code == Some(0) && outcome.file_count > 0;
 
     // The gate is named fabrication_bom: it passes on the whole pack or not at all.
-    // Gerbers, drill files, a placement file and a BOM. Each missing part is listed.
+    // Gerbers with the board outline and drill files always; a placement file and a BOM
+    // when the board has parts to place. Each missing part is listed.
     let mut missing: Vec<String> = Vec::new();
+    let mut notes: Vec<String> = Vec::new();
     if !gerbers_ok {
         missing.push(format!(
             "gerbers (exit {:?}, {} files; log {})",
@@ -553,6 +555,23 @@ pub fn run_gerbers(store: &BoardStore, project_id: &str) -> Result<Value> {
             outcome.file_count,
             outcome.log_path.display()
         ));
+    }
+    // The board must have an outline, and the pack must carry it. Gerber files alone are
+    // not a board: without Edge.Cuts no board house knows where to cut.
+    let has_outline = std::fs::read_to_string(&pcb)
+        .ok()
+        .and_then(|text| crate::pcb_parse::board_frame_from_pcb_text(&text))
+        .is_some();
+    if !has_outline {
+        missing.push("board outline (the board has no shape on Edge.Cuts)".to_string());
+    } else if gerbers_ok && kicad::outline_gerber(&out_dir).is_none() {
+        match kicad::export_outline_gerber(&pcb, &out_dir, &log_dir) {
+            Ok(_) => notes.push(
+                "board outline plotted separately (the board's plot settings leave Edge.Cuts out)"
+                    .to_string(),
+            ),
+            Err(e) => missing.push(format!("board outline gerber ({e})")),
+        }
     }
     let drill = kicad::export_drill(&pcb, &out_dir, &log_dir);
     if let Err(e) = &drill {
@@ -563,8 +582,14 @@ pub fn run_gerbers(store: &BoardStore, project_id: &str) -> Result<Value> {
     if let Err(e) = &position {
         missing.push(format!("position file ({e})"));
     }
+    // No parts to place (every footprint is excluded from position files, or there are
+    // none): a bare board. Assembly files do not apply, so no BOM is required.
+    let bare_board = matches!(&position, Ok(pos) if pos.count == 0);
     let bom_path = out_dir.join("bom.csv");
-    let bom = if has_schematic(&p) && project_schematic(&p).is_file() {
+    let bom = if bare_board {
+        notes.push("bare board: no parts to place, so no BOM".to_string());
+        None
+    } else if has_schematic(&p) && project_schematic(&p).is_file() {
         let r = kicad::export_bom(&project_schematic(&p), &bom_path, &log_dir);
         match &r {
             Err(e) => missing.push(format!("BOM ({e})")),
@@ -596,16 +621,27 @@ pub fn run_gerbers(store: &BoardStore, project_id: &str) -> Result<Value> {
             }
         }
     }
+    let gerber_count = crate::adapters::kicad::count_gerbers(&out_dir);
     let (status, msg) = if ok {
+        let bom_text = match bom_lines {
+            Some(n) => format!("bom.csv ({n} lines)"),
+            None => "no BOM".to_string(),
+        };
+        let notes_text = if notes.is_empty() {
+            String::new()
+        } else {
+            format!("; {}", notes.join("; "))
+        };
         (
             GateStatus::Pass,
             format!(
-                "fabrication pack in {}: {} gerbers, {} drill file(s), position.csv ({} placements), bom.csv ({} lines), fabrication-pack.zip + JLCPCB/Aisler stubs",
+                "fabrication pack in {}: {} gerbers with outline, {} drill file(s), position.csv ({} placements), {}, fabrication-pack.zip + JLCPCB/Aisler notes{}",
                 out_dir.display(),
-                outcome.file_count,
+                gerber_count,
                 drill_count,
                 placements.unwrap_or(0),
-                bom_lines.unwrap_or(0)
+                bom_text,
+                notes_text
             ),
         )
     } else {
@@ -629,7 +665,10 @@ pub fn run_gerbers(store: &BoardStore, project_id: &str) -> Result<Value> {
     Ok(json!({
         "gerber_dir": out_dir.display().to_string(),
         "fabrication_zip": fab_zip,
-        "file_count": outcome.file_count,
+        "file_count": gerber_count,
+        "outline": kicad::outline_gerber(&out_dir).is_some(),
+        "bare_board": bare_board,
+        "notes": notes,
         "drill_files": drill_count,
         "placements": placements,
         "bom_lines": bom_lines,

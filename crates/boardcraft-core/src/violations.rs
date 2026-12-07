@@ -150,7 +150,8 @@ mod tests {
         Ok(())
     }
 
-    /// Real report of the microwave demo board (8 errors, 16 warnings).
+    /// Real report of KiCad's original microwave demo board (8 errors, 16 warnings),
+    /// kept as test data; the fixture board itself was fixed on 2026-12-07.
     #[test]
     fn drc_report_lists_errors_and_warnings() -> TestResult {
         let list = load_drc(&data("drc_report_microwave.json"))?;

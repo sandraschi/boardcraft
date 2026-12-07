@@ -327,15 +327,20 @@ pub fn export_gerbers(pcb: &Path, output_dir: &Path, log_dir: &Path) -> Result<G
         "--board-plot-params",
     ];
     let run = run_logged(Path::new(&cli), &args, log_dir)?;
-    // Only plot files count: the folder also receives drill, position and BOM files.
-    let file_count = count_files(output_dir, |ext| {
-        ext.starts_with('g') && ext != "gbrjob" && ext.len() <= 3
-    });
+    let file_count = count_gerbers(output_dir);
     Ok(GerberOutcome {
         output_dir: output_dir.to_path_buf(),
         file_count,
         log_path: run.log_path,
         exit_code: run.exit_code,
+    })
+}
+
+/// Gerber plot files in `dir` (`.gbr`, or Protel style such as `.gtl` and `.gm1`). The
+/// folder also holds drill, position and BOM files and the job file; those do not count.
+pub fn count_gerbers(dir: &Path) -> usize {
+    count_files(dir, |ext| {
+        ext.starts_with('g') && ext != "gbrjob" && ext.len() <= 3
     })
 }
 
@@ -368,6 +373,52 @@ pub fn clear_output_dir(dir: &Path) -> Result<()> {
         }
     }
     Ok(())
+}
+
+/// The board-outline gerber in `dir`, if there is one. KiCad names plot files
+/// `<board>-<layer>.<ext>` whatever extension style is chosen, so the layer name
+/// `Edge_Cuts` is in the file name (`.gbr`, or `.gm1` with Protel extensions).
+pub fn outline_gerber(dir: &Path) -> Option<PathBuf> {
+    std::fs::read_dir(dir)
+        .ok()?
+        .flatten()
+        .map(|e| e.path())
+        .find(|p| {
+            p.is_file()
+                && p.file_name()
+                    .and_then(|n| n.to_str())
+                    .is_some_and(|n| n.contains("-Edge_Cuts."))
+        })
+}
+
+/// Plot only the Edge.Cuts layer into `output_dir`. Used when the board's own plot
+/// settings leave the outline out: a board house cannot cut a board without it.
+pub fn export_outline_gerber(pcb: &Path, output_dir: &Path, log_dir: &Path) -> Result<PathBuf> {
+    let cli = cli()?;
+    let pcb_s = path_str(pcb, "PCB")?;
+    let out_s = path_str(output_dir, "gerber dir")?;
+    let run = run_logged(
+        Path::new(&cli),
+        &[
+            "pcb",
+            "export",
+            "gerbers",
+            pcb_s,
+            "-o",
+            out_s,
+            "--layers",
+            "Edge.Cuts",
+        ],
+        log_dir,
+    )?;
+    match outline_gerber(output_dir) {
+        Some(path) if run.exit_code == Some(0) => Ok(path),
+        _ => Err(fab_step_failed(
+            "board outline",
+            run.exit_code,
+            &run.log_path,
+        )),
+    }
 }
 
 /// One file of the fabrication pack that is not a gerber.
@@ -666,6 +717,26 @@ mod tests {
         // The parity item counts as an error although KiCad rates it a warning.
         assert_eq!(c.errors, 3);
         assert_eq!(c.warnings, 0);
+        Ok(())
+    }
+
+    #[test]
+    fn outline_gerber_is_found_by_layer_name_in_either_extension_style() -> TestResult {
+        let dir = std::env::temp_dir().join("boardcraft-outline-name");
+        if dir.exists() {
+            std::fs::remove_dir_all(&dir)?;
+        }
+        std::fs::create_dir_all(&dir)?;
+        std::fs::write(dir.join("amp-F_Cu.gtl"), "G04*")?;
+        std::fs::write(dir.join("amp-job.gbrjob"), "{}")?;
+        assert_eq!(outline_gerber(&dir), None);
+        assert_eq!(count_gerbers(&dir), 1);
+        std::fs::write(dir.join("amp-Edge_Cuts.gm1"), "G04*")?;
+        assert_eq!(outline_gerber(&dir), Some(dir.join("amp-Edge_Cuts.gm1")));
+        assert_eq!(count_gerbers(&dir), 2);
+        std::fs::remove_file(dir.join("amp-Edge_Cuts.gm1"))?;
+        std::fs::write(dir.join("amp-Edge_Cuts.gbr"), "G04*")?;
+        assert_eq!(outline_gerber(&dir), Some(dir.join("amp-Edge_Cuts.gbr")));
         Ok(())
     }
 
