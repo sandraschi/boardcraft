@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-Bugs, gaps and stale files after 0.3.1 (2026-12-07).
+(nothing yet)
+
+## 0.3.2 - 2026-12-07
+
+Bugs, gaps and stale files after 0.3.1.
 
 - Fixed: light theme. The workbench area was drawn on the dark window background with dark
   text and could not be read. It is a proper panel now, and the gate status colours have

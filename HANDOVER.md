@@ -10,7 +10,7 @@ Updated: 2026-12-07.
 
 Prior releases: **v0.2.0** beta, **v0.2.1** gate integrity (staleness, history, fail-closed adapters).
 
-**141 workspace tests, 5 of them live** (`scripts\verify.ps1`), clippy `-D warnings`, craft-floor `ok`. Live KiCad/bspice tests behind `BOARDCRAFT_LIVE_TOOLS=1`.
+**152 workspace tests, 5 of them live** (`scripts\verify.ps1`), clippy `-D warnings`, craft-floor `ok`. Live KiCad/bspice tests behind `BOARDCRAFT_LIVE_TOOLS=1`.
 
 **Maintainer note (Goliath):** kicad-cli 10.0.3, bspice 1.0.0 under `%LOCALAPPDATA%\BetterSPICE\`; optional upstream **docs** checkout beside your fleet tree (never import GPL/AGPL source). Paths vary per machine - do not hardcode drive letters in shared docs.
 
@@ -27,9 +27,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify.ps1
 
 Demos: `demo-psu-01` (ERC fails, 1 real error), `demo-pcb-01` (PCB only, DRC fails, real errors), `saschirob-pdu-01` (all five gates green on real files: divider schematic plus its routed coupon).
 
-## After v0.3.1, on master, not released (2026-12-07)
+## v0.3.2 (released 2026-12-07)
 
-See `CHANGELOG.md` "Unreleased": light theme readable, depth-buffered board view with copper and silkscreen, ERC/DRC findings listed in the app, working command palette, real German menu texts, home folder shown as `~`, rectifier demo ERC-clean, stale files removed.
+See `CHANGELOG.md` 0.3.2: light theme readable, depth-buffered board view with copper and silkscreen, ERC/DRC findings listed in the app, working command palette, real German menu texts, home folder shown as `~`, rectifier demo ERC-clean, stale files removed.
 
 ## Fleet mesh
 

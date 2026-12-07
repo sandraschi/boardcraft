@@ -17,7 +17,7 @@
 | **Integration** | [docs/MAKERCRAFT_BRIDGE.md](docs/MAKERCRAFT_BRIDGE.md) |
 | **Beta** | [docs/STORYTOLD_BETA_TODO.md](docs/STORYTOLD_BETA_TODO.md) |
 
-## Feature matrix (master after v0.3.0, 2026-12-06)
+## Feature matrix (v0.3.2, 2026-12-07)
 
 | Area | Status |
 |------|--------|

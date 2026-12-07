@@ -1,6 +1,6 @@
 # Storytold ArtCraft Beta - BoardCraft checklist
 
-Updated: 2026-12-06 (Tier 3 beta candidate, release **v0.3.1**).
+Updated: 2026-12-07 (Tier 3 beta candidate, release **v0.3.2**).
 
 Target intake: https://getartcraft.com/beta
 
@@ -13,7 +13,7 @@ Target intake: https://getartcraft.com/beta
 
 - [x] 3-tier Pure-Rust workspace (`boardcraft-core`, `boardcraft-mcp`, `boardcraft-app`)
 - [x] `#![forbid(unsafe_code)]` + clippy deny unwrap/expect/panic/todo/unimplemented
-- [x] >= 50 tests (141 as of 2026-12-07, 5 of them live)
+- [x] >= 50 tests (152 as of 2026-12-07, 5 of them live)
 - [x] Fresh clone builds on Windows without `D:\Dev\repos` paths in source
 - [x] No `../../../` git dependencies
 - [x] README feature matrix honest (Implemented / Partial / Planned)
@@ -32,7 +32,7 @@ Target intake: https://getartcraft.com/beta
 
 - [x] `scripts\release.ps1` vendored; plain `.exe` assets
 - [ ] NSIS installer optional first beta (template present)
-- [x] CHANGELOG + version 0.3.1 < 1.0
+- [x] CHANGELOG + version 0.3.2 < 1.0
 
 ## Legal / notices
 
