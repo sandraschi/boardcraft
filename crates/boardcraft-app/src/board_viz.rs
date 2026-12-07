@@ -316,6 +316,10 @@ fn rasterize(
     let edge = |a: egui::Pos2, b: egui::Pos2, p: egui::Pos2| {
         (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)
     };
+    // A pixel is drawn when its centre lies inside the triangle or within half a pixel of
+    // it. Long thin triangles (copper outlines are fanned into hundreds of them) miss most
+    // pixel centres, and plain centre sampling draws them as dashes and stripes.
+    const REACH_PX: f32 = 0.5;
     for (i, tri) in mesh.triangles.iter().enumerate() {
         let lifted = tri.map(|v| [v[0], v[1], (v[2] - z0) * z_scale]);
         let p = lifted.map(|v| view.project(v[0], v[1], v[2]));
@@ -324,10 +328,22 @@ fn rasterize(
         if area.abs() < 1e-6 {
             continue;
         }
-        let min_x = p[0].x.min(p[1].x).min(p[2].x).floor().max(0.0) as usize;
-        let min_y = p[0].y.min(p[1].y).min(p[2].y).floor().max(0.0) as usize;
-        let max_x = (p[0].x.max(p[1].x).max(p[2].x).ceil().max(0.0) as usize).min(w - 1);
-        let max_y = (p[0].y.max(p[1].y).max(p[2].y).ceil().max(0.0) as usize).min(h - 1);
+        // Edge lengths in pixels, to turn edge functions into distances.
+        let len = |a: egui::Pos2, b: egui::Pos2| (b - a).length().max(1e-6);
+        let lens = [len(p[1], p[2]), len(p[2], p[0]), len(p[0], p[1])];
+        let min_x = (p[0].x.min(p[1].x).min(p[2].x) - REACH_PX).floor().max(0.0) as usize;
+        let min_y = (p[0].y.min(p[1].y).min(p[2].y) - REACH_PX).floor().max(0.0) as usize;
+        let max_x =
+            ((p[0].x.max(p[1].x).max(p[2].x) + REACH_PX).ceil().max(0.0) as usize).min(w - 1);
+        let max_y =
+            ((p[0].y.max(p[1].y).max(p[2].y) + REACH_PX).ceil().max(0.0) as usize).min(h - 1);
+        // w_i * |area| / len_i is the distance to edge i (positive inside, either winding),
+        // so "within REACH_PX outside" is w_i >= -REACH_PX * len_i / |area|.
+        let reach = [
+            REACH_PX * lens[0] / area.abs(),
+            REACH_PX * lens[1] / area.abs(),
+            REACH_PX * lens[2] / area.abs(),
+        ];
         if min_x > max_x || min_y > max_y {
             continue;
         }
@@ -343,10 +359,14 @@ fn rasterize(
                 let w0 = edge(p[1], p[2], s) / area;
                 let w1 = edge(p[2], p[0], s) / area;
                 let w2 = edge(p[0], p[1], s) / area;
-                if w0 < 0.0 || w1 < 0.0 || w2 < 0.0 {
+                if w0 < -reach[0] || w1 < -reach[1] || w2 < -reach[2] {
                     continue;
                 }
-                let z = w0 * d[0] + w1 * d[1] + w2 * d[2];
+                // Depth from the weights clamped into the triangle, so the extra fringe
+                // does not extrapolate the depth.
+                let (c0, c1, c2) = (w0.max(0.0), w1.max(0.0), w2.max(0.0));
+                let sum = (c0 + c1 + c2).max(1e-6);
+                let z = (c0 * d[0] + c1 * d[1] + c2 * d[2]) / sum;
                 if let (Some(slot), Some(px)) =
                     (depth.get_mut(y * w + x), pixels.get_mut(y * w + x))
                 {
@@ -570,6 +590,32 @@ mod tests {
             let px = image.pixels[(centre.y as usize) * 200 + centre.x as usize];
             assert!(px.r() > px.b(), "the lower face shows through: {px:?}");
         }
+    }
+
+    /// A long sliver a fifth of a pixel wide, like the fanned copper of an RF line: it
+    /// must come out as one unbroken line, not as dashes.
+    #[test]
+    fn a_thin_sliver_is_drawn_without_gaps() {
+        let sliver = (
+            [[-20.0, 0.0, 0.0], [20.0, 0.0, 0.0], [20.0, 0.05, 0.0]],
+            [255, 255, 255],
+        );
+        let view = View::new(egui::pos2(100.0, 60.0), 4.0, 0.0);
+        let image = rasterize(
+            &one_triangle_mesh(vec![sliver]),
+            &view,
+            [200, 120],
+            0.0,
+            1.0,
+        );
+        let row = view.project(0.0, 0.0, 0.0).y as usize;
+        let lit: Vec<bool> = (30..=170)
+            .map(|x| {
+                (row.saturating_sub(1)..=row + 1)
+                    .any(|y| image.pixels[y * 200 + x] != MESH_BACKGROUND)
+            })
+            .collect();
+        assert!(lit.iter().all(|&l| l), "the sliver has gaps");
     }
 
     #[test]
