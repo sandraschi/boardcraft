@@ -12,3 +12,7 @@ dist/
 # bspice import output, written next to the schematic by boardcraft
 *.boardcraft.bsc
 .DS_Store
+
+# editor and agent backup files
+*.bak-*
+*.bak_*
