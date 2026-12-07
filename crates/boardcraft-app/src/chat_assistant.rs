@@ -109,7 +109,12 @@ impl ChatAssistant {
         }
 
         self.busy = true;
-        let preprompt = assemble_preprompt(store, self.selected_project.as_deref());
+        // The model gets paths with the home folder shortened: the account name is not
+        // needed to answer, and the chat endpoint may not be on this machine.
+        let preprompt = boardcraft_core::paths::shorten_home(&assemble_preprompt(
+            store,
+            self.selected_project.as_deref(),
+        ));
         let user = trimmed;
         let base = self.llm.base_url.trim_end_matches('/').to_string();
         let model = self.llm.model.clone();
@@ -184,8 +189,12 @@ fn read_only_slash(store: &BoardStore, line: &str, project_id: Option<&str>) -> 
 
 fn dispatch_json(store: &BoardStore, cmd: Command) -> Option<String> {
     match dispatch(store, cmd) {
-        Ok(v) => serde_json::to_string_pretty(&v).ok(),
-        Err(e) => Some(format!("dispatch error: {e}")),
+        Ok(v) => serde_json::to_string_pretty(&v)
+            .ok()
+            .map(|s| boardcraft_core::paths::shorten_home(&s)),
+        Err(e) => Some(boardcraft_core::paths::shorten_home(&format!(
+            "dispatch error: {e}"
+        ))),
     }
 }
 

@@ -9,6 +9,9 @@ mod sim_viz;
 
 use board_viz::BoardViewMode;
 use boardcraft_core::gates::evaluate_current;
+use boardcraft_core::manifest::{BoardProject, GateId};
+use boardcraft_core::paths::shorten_home;
+use boardcraft_core::violations::{self, Violation};
 use boardcraft_core::{
     board_extents_from_pcb, board_frame_from_pcb_text, default_db_path, default_tran_json_path,
     dispatch, load_board_mesh_glb, load_tran_plot, pad_anchors_from_pcb_text,
@@ -99,6 +102,108 @@ fn save_png(path: &Path, image: &egui::ColorImage) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+/// Status colours that stay readable on both themes (pale green or yellow on white
+/// is not).
+fn status_colour(status: GateStatus, dark: bool) -> egui::Color32 {
+    let (on_dark, on_light) = match status {
+        GateStatus::Pass => ((134, 239, 172), (21, 128, 61)),
+        GateStatus::Fail => ((252, 165, 165), (185, 28, 28)),
+        GateStatus::Blocked => ((253, 224, 71), (133, 77, 14)),
+        GateStatus::Stale => ((251, 146, 60), (194, 65, 12)),
+        _ => ((203, 213, 225), (71, 85, 105)),
+    };
+    let (r, g, b) = if dark { on_dark } else { on_light };
+    egui::Color32::from_rgb(r, g, b)
+}
+
+/// One gate as the user must see it: evaluated against the files as they are now (so
+/// stale and blocked show up), with the home folder shortened.
+fn gate_line(project: &BoardProject, gate: GateId) -> String {
+    evaluate_current(project)
+        .into_iter()
+        .find(|e| e.gate == gate)
+        .map(|e| {
+            format!(
+                "{}: {} - {}",
+                gate.as_str(),
+                status_label(e.status),
+                shorten_home(&e.message)
+            )
+        })
+        .unwrap_or_default()
+}
+
+/// Files of the fabrication pack folder with their sizes, by name.
+fn pack_files(dir: &Path) -> Vec<(String, u64)> {
+    let mut files: Vec<(String, u64)> = std::fs::read_dir(dir)
+        .map(|entries| {
+            entries
+                .flatten()
+                .filter(|e| e.path().is_file())
+                .filter_map(|e| {
+                    let len = e.metadata().ok()?.len();
+                    Some((e.file_name().to_string_lossy().into_owned(), len))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    files.sort();
+    files
+}
+
+/// The entries of the last ERC or DRC report. `loaded` is `None` when no report exists.
+fn render_violations(
+    ui: &mut egui::Ui,
+    id: &str,
+    tool: &str,
+    loaded: Option<boardcraft_core::Result<Vec<Violation>>>,
+) {
+    let list = match loaded {
+        None => {
+            ui.label(format!(
+                "No {tool} report yet. Run {tool} from the Commands menu."
+            ));
+            return;
+        }
+        Some(Err(e)) => {
+            ui.colored_label(
+                egui::Color32::from_rgb(220, 38, 38),
+                shorten_home(&format!("The {tool} report cannot be read: {e}")),
+            );
+            return;
+        }
+        Some(Ok(list)) => list,
+    };
+    let failing = list.iter().filter(|v| v.fails_gate()).count();
+    ui.label(format!(
+        "Last {tool} report: {} entries, {failing} of them fail the gate. KiCad writes these texts in its own language.",
+        list.len()
+    ));
+    if list.is_empty() {
+        return;
+    }
+    egui::ScrollArea::vertical()
+        .id_salt(id)
+        .max_height(260.0)
+        .show(ui, |ui| {
+            for v in &list {
+                let (tag, colour) = if v.fails_gate() {
+                    ("FAILS", egui::Color32::from_rgb(220, 38, 38))
+                } else {
+                    ("warning", egui::Color32::from_rgb(202, 138, 4))
+                };
+                ui.horizontal_wrapped(|ui| {
+                    ui.colored_label(colour, tag);
+                    ui.monospace(format!("{} / {}", v.source.label(), v.kind));
+                    ui.label(&v.description);
+                });
+                for item in &v.items {
+                    ui.label(format!("      {item}"));
+                }
+            }
+        });
+}
+
 fn arg_value(args: &[String], flag: &str) -> Option<String> {
     args.iter()
         .position(|a| a == flag)
@@ -153,7 +258,11 @@ struct BoardCraftApp {
     import_project_id: String,
     import_kicad_pro: String,
     import_replace: bool,
+    import_error: Option<String>,
     locale: AppLocale,
+    palette_filter: String,
+    /// Actions chosen in the command palette; they run at the start of the next frame.
+    pending_actions: MenuActions,
     chat: chat_assistant::ChatAssistant,
     viz_project_key: Option<String>,
     tran_plot: Option<TranPlot>,
@@ -200,7 +309,10 @@ impl BoardCraftApp {
             import_project_id: String::new(),
             import_kicad_pro: String::new(),
             import_replace: false,
-            locale: AppLocale::English,
+            import_error: None,
+            locale: AppLocale::default(),
+            palette_filter: String::new(),
+            pending_actions: MenuActions::default(),
             chat,
             viz_project_key: None,
             tran_plot: None,
@@ -239,10 +351,12 @@ impl BoardCraftApp {
     fn refresh_toolchain_probe(&mut self) {
         match dispatch(&self.store, Command::ProbeToolchain) {
             Ok(v) => {
-                self.toolchain_text = serde_json::to_string_pretty(&v)
-                    .unwrap_or_else(|_| format!("{{\"raw\":{}}}", v));
+                self.toolchain_text = shorten_home(
+                    &serde_json::to_string_pretty(&v)
+                        .unwrap_or_else(|_| format!("{{\"raw\":{}}}", v)),
+                );
             }
-            Err(e) => self.toolchain_text = format!("probe error: {e}"),
+            Err(e) => self.toolchain_text = shorten_home(&format!("probe error: {e}")),
         }
     }
 
@@ -258,8 +372,10 @@ impl BoardCraftApp {
             },
         ) {
             Ok(v) => {
-                self.gate_text = serde_json::to_string_pretty(&v)
-                    .unwrap_or_else(|_| format!("{{\"raw\":{}}}", v));
+                self.gate_text = shorten_home(
+                    &serde_json::to_string_pretty(&v)
+                        .unwrap_or_else(|_| format!("{{\"raw\":{}}}", v)),
+                );
             }
             Err(e) => self.gate_text = format!("Error: {e}"),
         }
@@ -268,9 +384,10 @@ impl BoardCraftApp {
     fn run_cmd(&mut self, cmd: Command) {
         match dispatch(&self.store, cmd) {
             Ok(v) => {
-                self.last_action = serde_json::to_string_pretty(&v).unwrap_or_else(|_| "ok".into());
+                self.last_action =
+                    shorten_home(&serde_json::to_string_pretty(&v).unwrap_or_else(|_| "ok".into()));
             }
-            Err(e) => self.last_action = format!("Error: {e}"),
+            Err(e) => self.last_action = shorten_home(&format!("Error: {e}")),
         }
         self.viz_project_key = None;
         self.refresh_gates();
@@ -406,8 +523,8 @@ impl BoardCraftApp {
         if actions.import_kicad {
             self.import_open = true;
         }
-        if let Some(loc) = actions.locale {
-            self.locale = loc;
+        if let Some(locale) = actions.locale {
+            self.locale = locale;
         }
         *actions = MenuActions::default();
     }
@@ -448,17 +565,10 @@ impl BoardCraftApp {
                 for ev in evals {
                     ui.label(ev.gate.as_str());
                     ui.colored_label(
-                        match ev.status {
-                            GateStatus::Pass => egui::Color32::LIGHT_GREEN,
-                            GateStatus::Fail => egui::Color32::LIGHT_RED,
-                            GateStatus::Blocked => egui::Color32::YELLOW,
-                            GateStatus::Skipped => egui::Color32::GRAY,
-                            GateStatus::Stale => egui::Color32::from_rgb(234, 120, 20),
-                            _ => egui::Color32::GRAY,
-                        },
+                        status_colour(ev.status, ui.visuals().dark_mode),
                         status_label(ev.status),
                     );
-                    ui.label(&ev.message);
+                    ui.label(shorten_home(&ev.message));
                     ui.end_row();
                 }
             });
@@ -482,16 +592,23 @@ impl BoardCraftApp {
                 .as_ref()
                 .and_then(|pid| self.store.get_project(pid).ok()),
         ) {
-            ui.label(format!(
-                "Schematic: {}/{}",
-                project.root_path, project.schematic_relpath
-            ));
-            let rec = project.gate(boardcraft_core::manifest::GateId::SchematicErc);
-            ui.label(format!(
-                "ERC gate: {} - {}",
-                rec.status.as_str(),
-                rec.message
-            ));
+            if project.schematic_relpath.trim().is_empty() {
+                ui.label("PCB-only project: there is no schematic, so ERC is skipped.");
+            } else {
+                ui.label(shorten_home(&format!(
+                    "Schematic: {}/{}",
+                    project.root_path, project.schematic_relpath
+                )));
+            }
+            ui.label(gate_line(&project, GateId::SchematicErc));
+            ui.separator();
+            let report = violations::erc_report_path(&project.id);
+            render_violations(
+                ui,
+                "erc_violations",
+                "ERC",
+                report.is_file().then(|| violations::load_erc(&report)),
+            );
         } else {
             ui.label("Load a project from File > Load demo.");
         }
@@ -526,8 +643,16 @@ impl BoardCraftApp {
                 ));
             }
             if let Some(bsc) = &project.spice_bsc_relpath {
-                ui.monospace(format!("BSC: {bsc}"));
+                // The circuit file sits next to the schematic; its name is enough here.
+                let name = Path::new(bsc)
+                    .file_name()
+                    .map(|n| n.to_string_lossy().into_owned())
+                    .unwrap_or_else(|| bsc.clone());
+                ui.monospace(format!(
+                    "BetterSPICE circuit: {name} (beside the schematic)"
+                ));
             }
+            ui.label(gate_line(&project, GateId::SimulationTransient));
             ui.label("Sim limits:");
             egui::Grid::new("sim_limits").show(ui, |ui| {
                 ui.label("Probe");
@@ -555,7 +680,7 @@ impl BoardCraftApp {
         ) {
             match &project.board_pcb_relpath {
                 Some(pcb) => {
-                    ui.label(format!("PCB: {}/{}", project.root_path, pcb));
+                    ui.label(shorten_home(&format!("PCB: {}/{}", project.root_path, pcb)));
                 }
                 None => {
                     ui.label(
@@ -612,12 +737,17 @@ impl BoardCraftApp {
                 );
                 self.board_yaw_deg = board_viz::board_drag_yaw(&response, self.board_yaw_deg);
             }
-            let rec = project.gate(boardcraft_core::manifest::GateId::LayoutDrc);
-            ui.label(format!(
-                "DRC gate: {} - {}",
-                rec.status.as_str(),
-                rec.message
-            ));
+            ui.label(gate_line(&project, GateId::LayoutDrc));
+            if project.board_pcb_relpath.is_some() {
+                ui.separator();
+                let report = violations::drc_report_path(&project.id);
+                render_violations(
+                    ui,
+                    "drc_violations",
+                    "DRC",
+                    report.is_file().then(|| violations::load_drc(&report)),
+                );
+            }
         }
     }
 
@@ -629,20 +759,42 @@ impl BoardCraftApp {
                 .as_ref()
                 .and_then(|pid| self.store.get_project(pid).ok()),
         ) {
-            if let Some(dir) = &project.gerber_dir {
-                ui.monospace(format!("Gerbers: {dir}"));
-                ui.label(
-                    "Pack includes drill, position.csv, bom.csv, fabrication-pack.zip, JLCPCB_order_notes.txt and Aisler_order_notes.txt when the fab gate passes.",
-                );
-            } else {
-                ui.label("Gerbers not exported yet. Commands > Export gerbers when a PCB exists.");
+            ui.label(gate_line(&project, GateId::FabricationBom));
+            ui.separator();
+            match &project.gerber_dir {
+                Some(dir) => {
+                    ui.monospace(shorten_home(&format!("Pack folder: {dir}")));
+                    let files = pack_files(Path::new(dir));
+                    if files.is_empty() {
+                        ui.label("The pack folder is empty.");
+                    } else {
+                        ui.label(format!(
+                            "{} files written by the last export (the gate above says whether the pack is complete and current):",
+                            files.len()
+                        ));
+                        egui::ScrollArea::vertical()
+                            .id_salt("fab_files")
+                            .max_height(320.0)
+                            .show(ui, |ui| {
+                                egui::Grid::new("fab_file_grid")
+                                    .striped(true)
+                                    .show(ui, |ui| {
+                                        ui.strong("File");
+                                        ui.strong("Bytes");
+                                        ui.end_row();
+                                        for (name, bytes) in &files {
+                                            ui.monospace(name);
+                                            ui.monospace(bytes.to_string());
+                                            ui.end_row();
+                                        }
+                                    });
+                            });
+                    }
+                }
+                None => {
+                    ui.label("Nothing exported yet. Commands > Export fabrication pack, after DRC has passed.");
+                }
             }
-            let rec = project.gate(boardcraft_core::manifest::GateId::FabricationBom);
-            ui.label(format!(
-                "Fab gate: {} - {}",
-                rec.status.as_str(),
-                rec.message
-            ));
         }
     }
 
@@ -672,8 +824,8 @@ impl BoardCraftApp {
                 if ui.button("Register").clicked() {
                     register = true;
                 }
-                if self.last_action.starts_with("Error:") {
-                    ui.colored_label(egui::Color32::from_rgb(220, 38, 38), &self.last_action);
+                if let Some(err) = &self.import_error {
+                    ui.colored_label(egui::Color32::from_rgb(220, 38, 38), err);
                 }
             });
         if register {
@@ -702,8 +854,10 @@ impl BoardCraftApp {
             });
             self.refresh_sidebar_projects();
             // Close and switch only when the import went through; a refusal stays on screen.
-            let imported = !self.last_action.starts_with("Error:");
-            if imported {
+            if self.last_action.starts_with("Error:") {
+                self.import_error = Some(self.last_action.clone());
+            } else {
+                self.import_error = None;
                 self.selected_project = Some(project_id);
                 self.viz_project_key = None;
                 self.refresh_gates();
@@ -717,9 +871,9 @@ impl BoardCraftApp {
 impl eframe::App for BoardCraftApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.chat.poll();
-        let mut menu_actions = MenuActions::default();
+        let mut menu_actions = std::mem::take(&mut self.pending_actions);
         egui::Panel::top("boardcraft_menubar").show(ui, |ui| {
-            menu_bar(ui, &mut menu_actions);
+            menu_bar(ui, &mut menu_actions, self.locale);
         });
 
         if let Some(theme) = menu_actions.theme.take() {
@@ -745,9 +899,10 @@ impl eframe::App for BoardCraftApp {
                 &mut self.workbench,
                 &self.sidebar_projects,
                 &mut self.selected_project,
+                self.locale,
             );
             ui.separator();
-            ui.heading("Toolchain");
+            ui.heading(self.locale.t("Toolchain"));
             ui.label("KICAD_CLI_PATH / BSPICE_PATH");
             ui.add(
                 egui::TextEdit::multiline(&mut self.toolchain_text)
@@ -755,7 +910,7 @@ impl eframe::App for BoardCraftApp {
                     .desired_rows(8)
                     .desired_width(f32::INFINITY),
             );
-            if ui.button("Re-probe").clicked() {
+            if ui.button(self.locale.t("Re-probe")).clicked() {
                 self.refresh_toolchain_probe();
             }
         });
@@ -764,9 +919,16 @@ impl eframe::App for BoardCraftApp {
             self.viz_project_key = None;
             self.refresh_gates();
         }
-        ui.label(format!("{} | {}", self.status_line, self.locale.label()));
         self.handle_menus(&mut menu_actions);
-        self.render_workbench(ui);
+        // A real central panel: it paints the theme's background. Drawn straight on the
+        // root, the light theme put dark text on the dark window clear colour.
+        egui::CentralPanel::default().show(ui, |ui| {
+            ui.label(&self.status_line);
+            egui::ScrollArea::vertical()
+                .id_salt("workbench_scroll")
+                .auto_shrink([false, false])
+                .show(ui, |ui| self.render_workbench(ui));
+        });
         let mut limits_saved = false;
         self.limits_editor
             .render(ui.ctx(), &self.store, &mut || limits_saved = true);
@@ -785,7 +947,13 @@ impl eframe::App for BoardCraftApp {
         help_ui::render_about(ui.ctx(), &mut self.about_open);
         help_ui::render_licenses(ui.ctx(), &mut self.licenses_open);
         help_ui::render_shortcuts(ui.ctx(), &mut self.shortcuts_open);
-        help_ui::render_command_palette(ui.ctx(), &mut self.command_palette_open);
+        help_ui::render_command_palette(
+            ui.ctx(),
+            &mut self.command_palette_open,
+            &mut self.palette_filter,
+            &mut self.pending_actions,
+            self.locale,
+        );
         self.render_import_dialog(ui.ctx());
         self.drive_screenshot(ui.ctx());
     }

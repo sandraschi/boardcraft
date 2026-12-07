@@ -91,10 +91,22 @@ pub fn render_board_viewport(
             ui.label("KiCad GLB mesh (kicad-cli export); drag to turn, Explode stretches height");
             if let Some(step) = step_path {
                 if step.is_file() {
-                    ui.monospace(format!("STEP: {}", step.display()));
+                    ui.monospace(boardcraft_core::paths::shorten_home(&format!(
+                        "STEP: {}",
+                        step.display()
+                    )));
                 }
             }
-            return render_glb_mesh(ui, mesh, explode, yaw_deg, probe, probe_point, pulse);
+            return render_glb_mesh(
+                ui,
+                mesh,
+                model.board_thickness_mm,
+                explode,
+                yaw_deg,
+                probe,
+                probe_point,
+                pulse,
+            );
         }
     }
     ui.label(if mesh.is_some() {
@@ -185,9 +197,11 @@ pub fn render_exploded_board(
     response
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn render_glb_mesh(
     ui: &mut egui::Ui,
     mesh: &BoardMesh,
+    board_thickness_mm: f32,
     explode: f32,
     yaw_deg: f32,
     probe: Option<&ProbeCursor>,
@@ -211,54 +225,140 @@ pub fn render_glb_mesh(
         (b.max[2] - b.min[2]) * z_scale,
         yaw_deg,
     );
-    let lift = |v: &[f32; 3]| (v[2] - z0) * z_scale;
-    let mut ranked: Vec<(f32, usize)> = mesh
-        .triangles
-        .iter()
-        .enumerate()
-        .map(|(i, tri)| {
-            let x = (tri[0][0] + tri[1][0] + tri[2][0]) / 3.0;
-            let y = (tri[0][1] + tri[1][1] + tri[2][1]) / 3.0;
-            let z = (lift(&tri[0]) + lift(&tri[1]) + lift(&tri[2])) / 3.0;
-            (view.depth(x, y, z), i)
-        })
-        .collect();
-    ranked.sort_by(|a, b| a.0.total_cmp(&b.0));
-    // One plain triangle mesh, painted back to front. Not `convex_polygon`: its edge
-    // feathering turns the sub-pixel triangles of component models into long spikes.
-    let mut out = egui::Mesh::default();
-    for (_, i) in ranked {
-        let Some(tri) = mesh.triangles.get(i) else {
-            continue;
-        };
-        let col = mesh
-            .triangle_colors
-            .get(i)
-            .copied()
-            .unwrap_or([200, 150, 60]);
-        let color = shade(col, facing(tri));
-        let base = u32::try_from(out.vertices.len()).unwrap_or(u32::MAX);
-        if base > u32::MAX - 3 {
-            break;
+    // The mesh is drawn into a picture with a depth buffer and shown as a texture.
+    // Sorting triangles back to front is not enough here: the board body, the soldermask
+    // and the copper are large faces a few hundredths of a millimetre apart, and sorted
+    // by their centres they overpaint each other.
+    let ppp = ui.ctx().pixels_per_point();
+    let size = [
+        ((rect.width() * ppp).round() as usize).clamp(16, 4096),
+        ((rect.height() * ppp).round() as usize).clamp(16, 4096),
+    ];
+    let key = MeshKey {
+        triangles: mesh.triangles.len(),
+        bounds: [b.min, b.max],
+        yaw_deg,
+        z_scale,
+        size,
+    };
+    let cache_id = egui::Id::unique("boardcraft_mesh_texture");
+    let cached: Option<(MeshKey, egui::TextureHandle)> = ui.ctx().data(|d| d.get_temp(cache_id));
+    let texture = match cached {
+        Some((k, tex)) if k == key => tex,
+        _ => {
+            let image_rect = egui::Rect::from_min_size(
+                egui::pos2(0.0, 0.0),
+                egui::vec2(size[0] as f32, size[1] as f32),
+            );
+            let image_view = View::fit(
+                image_rect,
+                b.max[0] - b.min[0],
+                b.max[1] - b.min[1],
+                (b.max[2] - b.min[2]) * z_scale,
+                yaw_deg,
+            );
+            let image = rasterize(mesh, &image_view, size, z0, z_scale);
+            let tex = ui
+                .ctx()
+                .load_texture("boardcraft_mesh", image, egui::TextureOptions::LINEAR);
+            ui.ctx()
+                .data_mut(|d| d.insert_temp(cache_id, (key, tex.clone())));
+            tex
         }
-        for v in tri {
-            out.colored_vertex(view.project(v[0], v[1], lift(v)), color);
-        }
-        out.add_triangle(base, base + 1, base + 2);
-    }
-    painter.add(egui::Shape::mesh(out));
+    };
+    painter.image(
+        texture.id(),
+        rect,
+        egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+        egui::Color32::WHITE,
+    );
     if let Some(probe) = probe {
         // Mesh vertices are stored relative to `center_mm`, so the pad goes there too.
+        // KiCad puts the bottom of the board at height 0, so the top copper is at the
+        // board thickness: the marker sits on the pad, not on top of the tallest part.
+        let pad_z = board_thickness_mm.clamp(b.min[2], b.max[2]);
         let anchor = probe_point.map(|p| {
             view.project(
                 p.board_x_mm - mesh.center_mm[0],
                 p.board_y_mm - mesh.center_mm[1],
-                (b.max[2] - z0) * z_scale,
+                (pad_z - z0) * z_scale,
             )
         });
         draw_probe_highlight(&painter, rect, anchor, probe, pulse);
     }
     response
+}
+
+/// What the cached mesh picture was drawn from; a change redraws it.
+#[derive(Debug, Clone, PartialEq)]
+struct MeshKey {
+    triangles: usize,
+    bounds: [[f32; 3]; 2],
+    yaw_deg: f32,
+    z_scale: f32,
+    size: [usize; 2],
+}
+
+const MESH_BACKGROUND: egui::Color32 = egui::Color32::from_rgb(10, 16, 28);
+
+/// Draw the mesh into a picture, nearest surface wins per pixel (depth buffer).
+/// `view` maps board millimetres to picture pixels.
+fn rasterize(
+    mesh: &BoardMesh,
+    view: &View,
+    size: [usize; 2],
+    z0: f32,
+    z_scale: f32,
+) -> egui::ColorImage {
+    let [w, h] = size;
+    let mut pixels = vec![MESH_BACKGROUND; w * h];
+    let mut depth = vec![f32::NEG_INFINITY; w * h];
+    let edge = |a: egui::Pos2, b: egui::Pos2, p: egui::Pos2| {
+        (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)
+    };
+    for (i, tri) in mesh.triangles.iter().enumerate() {
+        let lifted = tri.map(|v| [v[0], v[1], (v[2] - z0) * z_scale]);
+        let p = lifted.map(|v| view.project(v[0], v[1], v[2]));
+        let d = lifted.map(|v| view.depth(v[0], v[1], v[2]));
+        let area = edge(p[0], p[1], p[2]);
+        if area.abs() < 1e-6 {
+            continue;
+        }
+        let min_x = p[0].x.min(p[1].x).min(p[2].x).floor().max(0.0) as usize;
+        let min_y = p[0].y.min(p[1].y).min(p[2].y).floor().max(0.0) as usize;
+        let max_x = (p[0].x.max(p[1].x).max(p[2].x).ceil().max(0.0) as usize).min(w - 1);
+        let max_y = (p[0].y.max(p[1].y).max(p[2].y).ceil().max(0.0) as usize).min(h - 1);
+        if min_x > max_x || min_y > max_y {
+            continue;
+        }
+        let rgb = mesh
+            .triangle_colors
+            .get(i)
+            .copied()
+            .unwrap_or([200, 150, 60]);
+        let color = shade(rgb, facing(tri));
+        for y in min_y..=max_y {
+            for x in min_x..=max_x {
+                let s = egui::pos2(x as f32 + 0.5, y as f32 + 0.5);
+                let w0 = edge(p[1], p[2], s) / area;
+                let w1 = edge(p[2], p[0], s) / area;
+                let w2 = edge(p[0], p[1], s) / area;
+                if w0 < 0.0 || w1 < 0.0 || w2 < 0.0 {
+                    continue;
+                }
+                let z = w0 * d[0] + w1 * d[1] + w2 * d[2];
+                if let (Some(slot), Some(px)) =
+                    (depth.get_mut(y * w + x), pixels.get_mut(y * w + x))
+                {
+                    if z > *slot {
+                        *slot = z;
+                        *px = color;
+                    }
+                }
+            }
+        }
+    }
+    egui::ColorImage::new(size, pixels)
 }
 
 /// How much a triangle faces the light (0..1). The light comes from above and a little
@@ -442,6 +542,46 @@ mod tests {
         assert!(down.y > c.y && (down.x - c.x).abs() < 1e-3);
         let up = v.project(0.0, 0.0, 5.0);
         assert!(up.y < c.y && (up.x - c.x).abs() < 1e-3);
+    }
+
+    fn one_triangle_mesh(tris: Vec<([[f32; 3]; 3], [u8; 3])>) -> BoardMesh {
+        BoardMesh {
+            triangles: tris.iter().map(|t| t.0).collect(),
+            triangle_colors: tris.iter().map(|t| t.1).collect(),
+            bounds_mm: boardcraft_core::MeshBounds {
+                min: [-10.0, -10.0, 0.0],
+                max: [10.0, 10.0, 2.0],
+            },
+            center_mm: [0.0, 0.0],
+        }
+    }
+
+    /// Two large flat faces, the red one a hair above the blue one. Whatever the order
+    /// in the mesh, the upper face must be what is seen (the bug this rasteriser fixes).
+    #[test]
+    fn the_upper_of_two_overlapping_faces_wins_in_either_order() {
+        let face = |z: f32, c: [u8; 3]| ([[-8.0, -8.0, z], [8.0, -8.0, z], [0.0, 8.0, z]], c);
+        let low = face(1.00, [0, 0, 255]);
+        let high = face(1.04, [255, 0, 0]);
+        let view = View::new(egui::pos2(100.0, 60.0), 4.0, 0.0);
+        for order in [vec![low, high], vec![high, low]] {
+            let image = rasterize(&one_triangle_mesh(order), &view, [200, 120], 0.0, 1.0);
+            let centre = view.project(0.0, 0.0, 1.04);
+            let px = image.pixels[(centre.y as usize) * 200 + centre.x as usize];
+            assert!(px.r() > px.b(), "the lower face shows through: {px:?}");
+        }
+    }
+
+    #[test]
+    fn pixels_outside_the_mesh_keep_the_background() {
+        let tri = (
+            [[-1.0, -1.0, 0.0], [1.0, -1.0, 0.0], [0.0, 1.0, 0.0]],
+            [255, 255, 255],
+        );
+        let view = View::new(egui::pos2(100.0, 60.0), 4.0, 0.0);
+        let image = rasterize(&one_triangle_mesh(vec![tri]), &view, [200, 120], 0.0, 1.0);
+        assert_eq!(image.pixels[0], MESH_BACKGROUND);
+        assert!(image.pixels.iter().any(|p| *p != MESH_BACKGROUND));
     }
 
     #[test]

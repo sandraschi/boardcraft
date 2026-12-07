@@ -38,6 +38,9 @@ pub enum ThemeChoice {
     Light,
 }
 
+/// UI language. German covers the menus, the commands, the sidebar and the workbench
+/// names. Gate messages, tool output and the help texts stay English (KiCad's own report
+/// texts come in KiCad's language).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum AppLocale {
     #[default]
@@ -46,13 +49,81 @@ pub enum AppLocale {
 }
 
 impl AppLocale {
-    pub fn label(self) -> &'static str {
-        match self {
-            AppLocale::English => "English",
-            AppLocale::Deutsch => "Deutsch",
+    /// The text for this language. A text without a German entry is shown in English.
+    pub fn t(self, en: &'static str) -> &'static str {
+        if self == AppLocale::English {
+            return en;
         }
+        GERMAN
+            .iter()
+            .find(|(key, _)| *key == en)
+            .map_or(en, |(_, de)| *de)
     }
 }
+
+const GERMAN: &[(&str, &str)] = &[
+    ("File", "Datei"),
+    ("Edit", "Bearbeiten"),
+    ("View", "Ansicht"),
+    ("Insert", "Einfügen"),
+    ("Modify", "Ändern"),
+    ("Commands", "Befehle"),
+    ("Window", "Fenster"),
+    ("Help", "Hilfe"),
+    ("Load demo", "Demo laden"),
+    ("Exit", "Beenden"),
+    ("Re-evaluate gates (refresh view)", "Gates neu auswerten"),
+    ("Theme: Dark", "Design: Dunkel"),
+    ("Theme: Light", "Design: Hell"),
+    ("Import KiCad project...", "KiCad-Projekt importieren..."),
+    (
+        "Edit simulation limits...",
+        "Simulationsgrenzen bearbeiten...",
+    ),
+    (
+        "Run all gates (toolchain, ERC, simulation, DRC)",
+        "Alle Gates ausführen (Werkzeuge, ERC, Simulation, DRC)",
+    ),
+    (
+        "Run toolchain check and ERC only",
+        "Nur Werkzeugprüfung und ERC",
+    ),
+    ("Run ERC", "ERC ausführen"),
+    (
+        "Simulation: import schematic",
+        "Simulation: Schaltplan importieren",
+    ),
+    (
+        "Simulation: run transient and check limits",
+        "Simulation: Transiente rechnen und Grenzen prüfen",
+    ),
+    ("Run DRC", "DRC ausführen"),
+    ("Export fabrication pack", "Fertigungspaket exportieren"),
+    ("Edit simulation limits", "Simulationsgrenzen bearbeiten"),
+    ("Import KiCad project", "KiCad-Projekt importieren"),
+    ("Load demo projects", "Demo-Projekte laden"),
+    ("Re-check tools and gates", "Werkzeuge und Gates neu prüfen"),
+    ("Help Center", "Hilfe-Center"),
+    ("Command Palette", "Befehlspalette"),
+    ("BoardCraft Help Center", "BoardCraft Hilfe-Center"),
+    ("Keyboard shortcuts", "Tastenkürzel"),
+    ("Licenses and notices", "Lizenzen und Hinweise"),
+    ("About BoardCraft", "Über BoardCraft"),
+    ("Projects", "Projekte"),
+    ("Workbenches", "Arbeitsbereiche"),
+    ("Toolchain", "Werkzeuge"),
+    ("Re-probe", "Neu prüfen"),
+    ("Schematic", "Schaltplan"),
+    ("Board", "Platine"),
+    ("Fabrication", "Fertigung"),
+    ("Assistant", "Assistent"),
+    (
+        "No projects. File > Load demo.",
+        "Keine Projekte. Datei > Demo laden.",
+    ),
+    ("Type to filter", "Tippen zum Filtern"),
+    ("No command matches.", "Kein Befehl passt."),
+];
 
 #[derive(Default)]
 pub struct MenuActions {
@@ -76,29 +147,56 @@ pub struct MenuActions {
     pub locale: Option<AppLocale>,
 }
 
-pub fn menu_bar(ui: &mut egui::Ui, actions: &mut MenuActions) {
+/// Sets the flag of one command; the app runs it on the selected project.
+pub type CommandFn = fn(&mut MenuActions);
+
+/// Every command of the Commands menu, by its (English) menu text. The command palette
+/// lists the same entries, so the two cannot drift apart.
+pub const COMMANDS: &[(&str, CommandFn)] = &[
+    ("Run all gates (toolchain, ERC, simulation, DRC)", |a| {
+        a.tier2 = true
+    }),
+    ("Run toolchain check and ERC only", |a| a.tier1 = true),
+    ("Run ERC", |a| a.erc = true),
+    ("Simulation: import schematic", |a| a.spice_import = true),
+    ("Simulation: run transient and check limits", |a| {
+        a.spice_tran = true
+    }),
+    ("Run DRC", |a| a.drc = true),
+    ("Export fabrication pack", |a| a.gerbers = true),
+    ("Edit simulation limits", |a| a.edit_limits = true),
+    ("Import KiCad project", |a| a.import_kicad = true),
+    ("Load demo projects", |a| a.load_demo = true),
+    ("Re-check tools and gates", |a| a.re_probe = true),
+    ("Help Center", |a| a.help_center = true),
+];
+
+/// How many leading entries of [`COMMANDS`] the Commands menu shows.
+const COMMANDS_MENU_LEN: usize = 7;
+
+pub fn menu_bar(ui: &mut egui::Ui, actions: &mut MenuActions, l: AppLocale) {
     egui::MenuBar::new().ui(ui, |ui| {
-        ui.menu_button("File", |ui| {
-            if ui.button("Load demo").clicked() {
+        ui.menu_button(l.t("File"), |ui| {
+            if ui.button(l.t("Load demo")).clicked() {
                 actions.load_demo = true;
                 ui.close();
             }
-            if ui.button("Exit").clicked() {
+            if ui.button(l.t("Exit")).clicked() {
                 ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
             }
         });
-        ui.menu_button("Edit", |ui| {
-            if ui.button("Re-evaluate gates (refresh view)").clicked() {
+        ui.menu_button(l.t("Edit"), |ui| {
+            if ui.button(l.t("Re-evaluate gates (refresh view)")).clicked() {
                 actions.re_probe = true;
                 ui.close();
             }
         });
-        ui.menu_button("View", |ui| {
-            if ui.button("Theme: Dark").clicked() {
+        ui.menu_button(l.t("View"), |ui| {
+            if ui.button(l.t("Theme: Dark")).clicked() {
                 actions.theme = Some(ThemeChoice::Dark);
                 ui.close();
             }
-            if ui.button("Theme: Light").clicked() {
+            if ui.button(l.t("Theme: Light")).clicked() {
                 actions.theme = Some(ThemeChoice::Light);
                 ui.close();
             }
@@ -107,81 +205,59 @@ pub fn menu_bar(ui: &mut egui::Ui, actions: &mut MenuActions) {
                 actions.locale = Some(AppLocale::English);
                 ui.close();
             }
-            if ui.button("Language: Deutsch").clicked() {
+            if ui.button("Sprache: Deutsch").clicked() {
                 actions.locale = Some(AppLocale::Deutsch);
                 ui.close();
             }
         });
-        ui.menu_button("Insert", |ui| {
-            if ui.button("Import KiCad project…").clicked() {
+        ui.menu_button(l.t("Insert"), |ui| {
+            if ui.button(l.t("Import KiCad project...")).clicked() {
                 actions.import_kicad = true;
                 ui.close();
             }
         });
-        ui.menu_button("Modify", |ui| {
-            if ui.button("Edit simulation limits…").clicked() {
+        ui.menu_button(l.t("Modify"), |ui| {
+            if ui.button(l.t("Edit simulation limits...")).clicked() {
                 actions.edit_limits = true;
                 ui.close();
             }
         });
-        ui.menu_button("Commands", |ui| {
-            if ui.button("Tier 1 walkthrough").clicked() {
-                actions.tier1 = true;
-                ui.close();
-            }
-            if ui.button("Tier 2 walkthrough").clicked() {
-                actions.tier2 = true;
-                ui.close();
-            }
-            if ui.button("Run ERC").clicked() {
-                actions.erc = true;
-                ui.close();
-            }
-            if ui.button("Spice import").clicked() {
-                actions.spice_import = true;
-                ui.close();
-            }
-            if ui.button("Spice tran").clicked() {
-                actions.spice_tran = true;
-                ui.close();
-            }
-            if ui.button("Run DRC").clicked() {
-                actions.drc = true;
-                ui.close();
-            }
-            if ui.button("Export gerbers").clicked() {
-                actions.gerbers = true;
-                ui.close();
+        ui.menu_button(l.t("Commands"), |ui| {
+            for (label, run) in COMMANDS.iter().take(COMMANDS_MENU_LEN) {
+                if ui.button(l.t(label)).clicked() {
+                    run(actions);
+                    ui.close();
+                }
             }
         });
-        ui.menu_button("Window", |ui| {
-            if ui.button("Command Palette").clicked() {
+        ui.menu_button(l.t("Window"), |ui| {
+            if ui.button(l.t("Command Palette")).clicked() {
                 actions.command_palette = true;
                 ui.close();
             }
-            if ui.button("Help Center").clicked() {
+            if ui.button(l.t("Help Center")).clicked() {
                 actions.help_center = true;
                 ui.close();
             }
         });
-        ui.menu_button("Help", |ui| {
-            if ui.button("BoardCraft Help Center").clicked() {
+        ui.menu_button(l.t("Help"), |ui| {
+            if ui.button(l.t("BoardCraft Help Center")).clicked() {
                 actions.help_center = true;
                 ui.close();
             }
-            if ui.button("Command Palette").clicked() {
+            if ui.button(l.t("Command Palette")).clicked() {
                 actions.command_palette = true;
                 ui.close();
             }
-            if ui.button("Keyboard shortcuts").clicked() {
+            if ui.button(l.t("Keyboard shortcuts")).clicked() {
                 actions.shortcuts = true;
                 ui.close();
             }
-            if ui.button("Licenses and notices").clicked() {
+            if ui.button(l.t("Licenses and notices")).clicked() {
                 actions.licenses = true;
                 ui.close();
             }
-            if ui.button("About BoardCraft").clicked() {
+            if ui.button(l.t("About BoardCraft")).clicked() {
                 actions.about = true;
                 ui.close();
             }
@@ -206,11 +282,12 @@ pub fn sidebar(
     workbench: &mut Workbench,
     projects: &[(String, String)],
     selected_project: &mut Option<String>,
+    l: AppLocale,
 ) {
-    ui.heading("Projects");
+    ui.heading(l.t("Projects"));
     ui.separator();
     if projects.is_empty() {
-        ui.label("No projects. File > Load demo.");
+        ui.label(l.t("No projects. File > Load demo."));
     } else {
         for (id, name) in projects {
             let picked = selected_project.as_deref() == Some(id.as_str());
@@ -223,11 +300,50 @@ pub fn sidebar(
         }
     }
     ui.separator();
-    ui.heading("Workbenches");
+    ui.heading(l.t("Workbenches"));
     ui.separator();
     for wb in Workbench::ALL {
-        if ui.selectable_label(*workbench == *wb, wb.label()).clicked() {
+        if ui
+            .selectable_label(*workbench == *wb, l.t(wb.label()))
+            .clicked()
+        {
             *workbench = *wb;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn english_is_returned_unchanged_and_unknown_german_falls_back() {
+        assert_eq!(AppLocale::English.t("Board"), "Board");
+        assert_eq!(AppLocale::Deutsch.t("Board"), "Platine");
+        assert_eq!(AppLocale::Deutsch.t("Gates"), "Gates");
+    }
+
+    /// The switch must not be a label that changes nothing: every menu title, every
+    /// command and every workbench but "Gates" and "Simulation" has a German text.
+    #[test]
+    fn german_covers_menus_commands_and_workbenches() {
+        let de = AppLocale::Deutsch;
+        for menu in [
+            "File", "Edit", "View", "Insert", "Modify", "Commands", "Window", "Help",
+        ] {
+            assert_ne!(de.t(menu), menu, "menu {menu} has no German text");
+        }
+        for (label, _) in COMMANDS {
+            assert_ne!(de.t(label), *label, "command {label} has no German text");
+        }
+        for wb in Workbench::ALL {
+            let same_in_german = matches!(wb, Workbench::Gates | Workbench::Simulation);
+            assert_eq!(de.t(wb.label()) == wb.label(), same_in_german);
+        }
+    }
+
+    #[test]
+    fn the_commands_menu_is_a_prefix_of_the_palette_list() {
+        assert!(COMMANDS_MENU_LEN <= COMMANDS.len());
     }
 }
