@@ -1,10 +1,10 @@
 # BoardCraft HANDOVER
 
-Updated: 2026-12-06.
+Updated: 2026-12-07.
 
 ## State
 
-**v0.3.1** (on master, 2026-12-06): gate parity + Saschirob coupon fixes from 0.3.0, fab zip/stubs, Ollama assistant with slash dispatch, spice netlist export + ngspice probe, beta PNG captures. See `CHANGELOG.md` 0.3.1. Tag/release not cut unless the operator runs `scripts\release.ps1 -Publish`.
+**v0.3.1** (released 2026-12-07, tag on `7bcd552`): gate parity + Saschirob coupon fixes from 0.3.0, fab zip/stubs, Ollama assistant with slash dispatch, spice netlist export + ngspice probe, beta PNG captures. See `CHANGELOG.md` 0.3.1.
 
 **v0.3.0** (published 2026-12-05): Tier 3 open workshop + Tier 4 viewport + fleet mesh hooks.
 
@@ -36,7 +36,6 @@ Demos: `demo-psu-01` (ERC fails, 1 real error), `demo-pcb-01` (PCB only, DRC fai
 ## Not done (next)
 
 - Saschirob: the real PDU (power path, E-stop, bucks, servo buses). Today only the sense divider exists, as schematic and coupon.
-- Cut **v0.3.1** tag via `scripts\release.ps1 -Publish` when ready.
 - Violations browser (Tier 4).
 - The two other demos are red on purpose of their fixtures (`demo-psu-01` ERC error, `demo-pcb-01` DRC errors); the only green project is a three-part divider coupon.
 - `assets/gates_dark.jpg` and `assets/gates_light.jpg` are the old mock images; nothing refers to them any more. Delete them when Sandra says so.
