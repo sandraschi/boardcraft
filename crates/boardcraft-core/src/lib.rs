@@ -20,6 +20,7 @@ pub mod pipeline;
 pub mod skills;
 pub mod staleness;
 pub mod store;
+pub mod violations;
 pub mod viz;
 
 pub use command::{dispatch, Command};
