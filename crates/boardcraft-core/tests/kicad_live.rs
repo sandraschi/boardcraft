@@ -202,12 +202,9 @@ fn live_rectifier_erc_and_simulation_gate() -> TestResult {
         .get("error_count")
         .and_then(|n| n.as_u64())
         .ok_or("no error_count")?;
-    let erc_gate = gate(&store, id, GateId::SchematicErc)?;
-    if errors == 0 {
-        assert_eq!(erc_gate, GateStatus::Pass);
-    } else {
-        assert_eq!(erc_gate, GateStatus::Fail);
-    }
+    // The demo's ground has a PWR_FLAG, so ERC is clean.
+    assert_eq!(errors, 0, "{erc}");
+    assert_eq!(gate(&store, id, GateId::SchematicErc)?, GateStatus::Pass);
 
     // The ERC result is tied to the schematic it read.
     let erc_inputs = store.get_project(id)?.gate(GateId::SchematicErc).inputs;
@@ -236,7 +233,16 @@ fn live_rectifier_erc_and_simulation_gate() -> TestResult {
         GateStatus::Unknown
     );
 
-    // A transient without limits is a FAIL, not a pass.
+    // A transient without limits is a FAIL, not a pass. The seed ships limits, so they
+    // are removed first.
+    dispatch(
+        &store,
+        Command::SetSimLimits {
+            project_id: pid(),
+            limits: Vec::new(),
+            stop: None,
+        },
+    )?;
     dispatch(&store, Command::RunSpiceTran { project_id: pid() })?;
     assert_eq!(
         gate(&store, id, GateId::SimulationTransient)?,

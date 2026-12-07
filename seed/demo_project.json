@@ -7,7 +7,8 @@
   "spice_bsc_relpath": null,
   "gerber_dir": null,
   "gates": {},
-  "sim_limits": [],
+  "sim_limits": [ { "probe": "V(RECT_OUT)", "min": 0.3, "max": 0.5, "unit": "V" } ],
+  "sim_stop": "10m",
   "sim_import": null,
   "toolchain": { "kicad_cli": null, "bspice": null },
   "is_demo": true

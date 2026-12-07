@@ -271,6 +271,39 @@ fn spice_tran_errors_without_import() -> TestResult {
     Ok(())
 }
 
+/// A board without a schematic has nothing to simulate. The simulation gate is skipped
+/// by the runner (like ERC), so DRC is not stuck behind it. Skipped is not passed.
+#[test]
+fn pcb_only_project_skips_simulation_instead_of_blocking_drc() -> TestResult {
+    let store = store_with_demos()?;
+    let id = "demo-pcb-01";
+    for cmd in [
+        Command::RunSpiceImport {
+            project_id: id.into(),
+        },
+        Command::RunSpiceTran {
+            project_id: id.into(),
+        },
+    ] {
+        let v = dispatch(&store, cmd)?;
+        assert_eq!(v.get("skipped").and_then(|s| s.as_bool()), Some(true));
+    }
+    let p = store.get_project(id)?;
+    assert_eq!(
+        p.gate(GateId::SimulationTransient).status,
+        GateStatus::Skipped
+    );
+    // A project with a schematic is never skipped this way.
+    assert!(dispatch(
+        &store,
+        Command::RunSpiceTran {
+            project_id: "demo-psu-01".into(),
+        },
+    )
+    .is_err());
+    Ok(())
+}
+
 /// With or without KiCad on the machine: the toolchain gate is green exactly when
 /// kicad-cli was found.
 #[test]
