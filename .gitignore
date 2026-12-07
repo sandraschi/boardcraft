@@ -16,3 +16,9 @@ dist/
 # editor and agent backup files
 *.bak-*
 *.bak_*
+
+# KiCad per-user state and backups
+*.kicad_prl
+*-backups/
+fp-info-cache
+*.lck
