@@ -15,4 +15,4 @@ BoardCraft is dual-licensed under `MIT OR Apache-2.0`.
 ## Assets
 
 - `assets/boardcraft.svg` - original BoardCraft icon for this repo
-- `assets/gates_dark.jpg`, `assets/gates_light.jpg` - beta marketing mock screenshots for Storytold intake
+- `assets/*.png` - screenshots of BoardCraft itself, written by `boardcraft-app --screenshot` (`scripts/capture-beta-screenshots.ps1 -WithLiveRun`). The boards and schematics shown are the fixtures listed above.

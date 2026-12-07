@@ -1,5 +1,19 @@
 #Requires -Version 5.1
-# Headless beta screenshots via boardcraft-app --screenshot (ASCII only).
+<#
+.SYNOPSIS
+    Real screenshots for assets\: the app draws its own window (--screenshot) and exits.
+
+.DESCRIPTION
+    No desktop automation. The app shows paths with the home folder as "~", so the
+    pictures do not carry the account name. A throwaway project store in the temp folder
+    is used; the real store is not touched.
+
+    Without -WithLiveRun only gates_light.png is taken (demo projects loaded, no tool run,
+    nothing green). With -WithLiveRun the gates are really run first (needs kicad-cli and
+    bspice) and all pictures are taken.
+
+    ASCII only.
+#>
 param(
     [string]$RepoRoot = '',
     [switch]$WithLiveRun
@@ -15,52 +29,42 @@ if (-not (Test-Path -LiteralPath $assets)) {
     New-Item -ItemType Directory -Path $assets | Out-Null
 }
 
+& cargo build -p boardcraft-app
+if ($LASTEXITCODE -ne 0) { throw "build failed (exit $LASTEXITCODE)" }
+$exe = Join-Path $RepoRoot 'target\debug\boardcraft-app.exe'
+if (-not (Test-Path -LiteralPath $exe)) { throw "app not found: $exe" }
+
+$db = Join-Path ([System.IO.Path]::GetTempPath()) ("boardcraft-shots-" + [System.Guid]::NewGuid().ToString('N') + '.sqlite')
+
 function Invoke-BoardShot {
     param(
-        [string]$OutRel,
+        [string]$Name,
         [string[]]$ExtraArgs
     )
-    $out = Join-Path $RepoRoot ($OutRel -replace '/', '\')
-    $parent = Split-Path -Parent $out
-    if (-not (Test-Path -LiteralPath $parent)) {
-        New-Item -ItemType Directory -Path $parent | Out-Null
-    }
-    $all = @(
-        'run', '-p', 'boardcraft-app', '--',
-        '--screenshot', $out
-    ) + $ExtraArgs
-    Write-Host "cargo $($all -join ' ')"
-    & cargo @all
-    if ($LASTEXITCODE -ne 0) {
-        throw "screenshot failed: $OutRel (exit $LASTEXITCODE)"
-    }
-    if (-not (Test-Path -LiteralPath $out)) {
-        throw "screenshot missing file: $out"
-    }
-    $len = (Get-Item -LiteralPath $out).Length
-    Write-Host "  wrote $OutRel ($len bytes)"
+    $out = Join-Path $assets $Name
+    $all = @('--db', $db, '--screenshot', $out) + $ExtraArgs
+    $p = Start-Process -FilePath $exe -ArgumentList $all -WorkingDirectory $RepoRoot -PassThru -Wait
+    if ($p.ExitCode -ne 0) { throw "screenshot failed: $Name (exit $($p.ExitCode))" }
+    if (-not (Test-Path -LiteralPath $out)) { throw "screenshot missing: $out" }
+    Write-Host ("  wrote assets\{0} ({1} bytes)" -f $Name, (Get-Item -LiteralPath $out).Length)
 }
 
-$common = @('--project', 'demo-psu-01', '--workbench', 'Gates')
-Invoke-BoardShot -OutRel 'assets/gates_dark.png' -ExtraArgs ($common + @('--theme', 'dark'))
-Invoke-BoardShot -OutRel 'assets/gates_light.png' -ExtraArgs ($common + @('--theme', 'light'))
-
-$simArgs = @('--project', 'demo-psu-01', '--workbench', 'Simulation', '--theme', 'dark')
-if ($WithLiveRun) {
-    $simArgs += '--run'
+try {
+    if ($WithLiveRun) {
+        # Order matters: --run executes the gates of that project and the later shots of
+        # the same project show the results.
+        Invoke-BoardShot 'gates_dark.png'          @('--project', 'saschirob-pdu-01', '--workbench', 'Gates', '--theme', 'dark', '--run')
+        Invoke-BoardShot 'board_dark.png'          @('--project', 'saschirob-pdu-01', '--workbench', 'Board', '--theme', 'dark', '--scrub', '0.9')
+        Invoke-BoardShot 'fabrication_dark.png'    @('--project', 'saschirob-pdu-01', '--workbench', 'Fabrication', '--theme', 'dark')
+        Invoke-BoardShot 'simulation_dark.png'     @('--project', 'demo-psu-01', '--workbench', 'Simulation', '--theme', 'dark', '--run', '--scrub', '0.6')
+        Invoke-BoardShot 'board_drc_fail_dark.png' @('--project', 'demo-pcb-01', '--workbench', 'Board', '--theme', 'dark', '--run')
+        Invoke-BoardShot 'gates_light.png'         @('--project', 'demo-pcb-01', '--workbench', 'Gates', '--theme', 'light')
+    }
+    else {
+        Invoke-BoardShot 'gates_light.png' @('--project', 'demo-psu-01', '--workbench', 'Gates', '--theme', 'light')
+        Write-Host 'Only gates_light.png was taken. Pass -WithLiveRun (kicad-cli and bspice installed) for the full set.'
+    }
 }
-Invoke-BoardShot -OutRel 'assets/simulation_dark.png' -ExtraArgs $simArgs
-
-$toolArgs = @('--project', 'demo-psu-01', '--workbench', 'Gates', '--theme', 'dark')
-Invoke-BoardShot -OutRel 'assets/toolchain_panel.png' -ExtraArgs $toolArgs
-
-# Board viewport of the green demo. Needs KiCad (GLB export) and bspice (probe value),
-# so it is only taken with -WithLiveRun.
-if ($WithLiveRun) {
-    $boardArgs = @('--project', 'saschirob-pdu-01', '--workbench', 'Board', '--theme', 'dark', '--scrub', '0.9', '--run')
-    Invoke-BoardShot -OutRel 'assets/board_dark.png' -ExtraArgs $boardArgs
+finally {
+    Remove-Item -LiteralPath $db -ErrorAction SilentlyContinue
 }
-
-Write-Host ''
-Write-Host 'Update assets/MANIFEST.txt min-byte floors from the sizes above.'
-Write-Host 'Optional: pass -WithLiveRun when BOARDCRAFT_LIVE_TOOLS=1 and KiCad/bspice are installed.'
