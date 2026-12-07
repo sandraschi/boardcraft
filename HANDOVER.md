@@ -27,6 +27,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify.ps1
 
 Demos: `demo-psu-01` (ERC fails, 1 real error), `demo-pcb-01` (PCB only, DRC fails, real errors), `saschirob-pdu-01` (all five gates green on real files: divider schematic plus its routed coupon).
 
+## After v0.3.1, on master, not released (2026-12-07)
+
+See `CHANGELOG.md` "Unreleased": light theme readable, depth-buffered board view with copper and silkscreen, ERC/DRC findings listed in the app, working command palette, real German menu texts, home folder shown as `~`, rectifier demo ERC-clean, stale files removed.
+
 ## Fleet mesh
 
 - kicad-mcp default `http://127.0.0.1:11016` (`BOARDCRAFT_KICAD_MCP_URL` override).
@@ -36,7 +40,7 @@ Demos: `demo-psu-01` (ERC fails, 1 real error), `demo-pcb-01` (PCB only, DRC fai
 ## Not done (next)
 
 - Saschirob: the real PDU (power path, E-stop, bucks, servo buses). Today only the sense divider exists, as schematic and coupon.
-- Violations browser (Tier 4).
-- The two other demos are red on purpose of their fixtures (`demo-psu-01` ERC error, `demo-pcb-01` DRC errors); the only green project is a three-part divider coupon.
-- `assets/gates_dark.jpg` and `assets/gates_light.jpg` are the old mock images; nothing refers to them any more. Delete them when Sandra says so.
+- `demo-pcb-01` stays red on purpose (KiCad's microwave demo board has 8 real DRC errors); it is the example of a failing gate. Green projects: `saschirob-pdu-01` (all five gates) and `demo-psu-01` (ERC and simulation, no board).
+- The violations lists show KiCad's texts in KiCad's UI language, and no positions yet.
+- German UI covers menus, commands, sidebar and workbench names only.
 - Run `scripts\merge-craft-ai-apps.ps1` once per machine when automation roots are set (optional `-WhatIf`).

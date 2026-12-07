@@ -35,7 +35,7 @@ Normative layer map: [TIERED_PLAN.md](TIERED_PLAN.md) L4 Tier 3-5.
 
 ## Phase D - Assistant + fab depth
 
-- [x] In-app Ollama-backed chat with read-only slash dispatch first (`/status`, `/gates`, …)
+- [x] In-app Ollama-backed chat with read-only slash dispatch first (`/status`, `/gates`, ...)
 - [x] Real fab pack: drill, pos, BOM, `fabrication-pack.zip`, JLCPCB / Aisler stub notes
 - [x] ngspice netlist export command + toolchain probe (gated sim still requires BetterSPICE)
 
@@ -51,8 +51,8 @@ Normative layer map: [TIERED_PLAN.md](TIERED_PLAN.md) L4 Tier 3-5.
 - [x] KiCad **GLB + STEP** export via `kicad-cli` and mesh preview (material colours from glTF).
 - [x] **Probe-linked highlight** on F.Cu / mesh (pulse + banner tied to Simulation scrub).
 - [x] Net-aware probe placement (pad net + footprint Reference vs `V(NET)` / `I(C1)`). Reworked 2026-12-06: the 0.3.0 version read footprint-local pad coordinates as board coordinates and could not read KiCad 10 net names; a probe with no pad on the board now shows no marker instead of the board centre.
-- [x] Look at the viewport on a real board (2026-12-07, through `--screenshot`). Found and fixed: streaks from feathered polygons in the mesh, layer stack upside down and out of view, mesh/stack choice reset on refresh. Still open: no visible copper or silkscreen in the mesh.
-- [ ] Violations browser (listed in the Tier 4 preview row above, not started).
+- [x] Look at the viewport on a real board (2026-12-07, through `--screenshot`). Found and fixed: streaks from feathered polygons in the mesh, layer stack upside down and out of view, mesh/stack choice reset on refresh. Since then: depth-buffered drawing, copper and silkscreen shown. Still open: no zoom or pan, no soldermask.
+- [x] Violations browser: the entries of the last ERC and DRC report are listed in the Schematic and Board workbenches (2026-12-07; KiCad's texts, no positions, no click-to-locate yet).
 
 Depends on running **Spice tran** on a project with bspice; use `demo-pcb-01` for layers and `demo-psu-01` after tran for waveforms.
 

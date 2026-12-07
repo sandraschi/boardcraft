@@ -27,7 +27,7 @@ Or run the steps manually: `cargo test --workspace`, `cargo run -p boardcraft-ap
 
 1. Launch `cargo run -p boardcraft-app` or use CLI below.
 2. **File > Load demo** (or toolbar Load demo).
-3. **Commands > Tier 2 walkthrough** (runs toolchain, ERC, spice import, tran, optional DRC/gerbers when a PCB path is set).
+3. **Commands > Run all gates** (toolchain, ERC, spice import and transient, DRC when the project has a board), then **Commands > Export fabrication pack**. `saschirob-pdu-01` goes green on all five gates; `demo-pcb-01` fails DRC on purpose.
 
 Logs: `%LOCALAPPDATA%\boardcraft\runs\<project-id>\`
 

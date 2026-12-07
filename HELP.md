@@ -6,15 +6,16 @@ BoardCraft orchestrates **KiCad** (`kicad-cli`) and **BetterSPICE** (`bspice`) w
 
 1. Install KiCad 10 and BetterSPICE. Set `BSPICE_PATH` to `bspice.exe` if needed.
 2. `.\start.ps1 -Smoke` or `cargo run -p boardcraft-app`.
-3. **File > Load demo**, then **Commands > Tier 2 walkthrough** on `demo-psu-01`.
-4. Use `demo-pcb-01` for live DRC and gerber export (microwave PCB fixture).
+3. **File > Load demo**, then **Commands > Run all gates** on `saschirob-pdu-01` (schematic and board, goes green) or `demo-psu-01` (schematic only, ERC and simulation).
+4. `demo-pcb-01` (microwave PCB fixture) fails DRC with real errors and is kept that way: open **Board** to see what the DRC report lists.
 
 Deeper docs: `docs/README.md` and in-app **Help > BoardCraft Help Center**.
 
 ## Functions
 
-- Gate pipeline: toolchain, ERC, spice import/tran/limits, DRC, gerbers
-- Demo projects: rectifier schematic (`demo-psu-01`), microwave PCB (`demo-pcb-01`)
+- Gate pipeline: toolchain, ERC, spice import/tran/limits, DRC with schematic parity, fabrication pack (gerbers, drill, position file, BOM)
+- What a failed ERC or DRC found, listed in the Schematic and Board workbenches
+- Demo projects: rectifier schematic (`demo-psu-01`), microwave PCB (`demo-pcb-01`), Saschirob sense divider with its routed coupon (`saschirob-pdu-01`)
 - MCP stdio tools for agents (`boardcraft_run_tier2`, etc.)
 - SQLite manifest at `%LOCALAPPDATA%\boardcraft\boardcraft.db`
 
@@ -22,7 +23,7 @@ Deeper docs: `docs/README.md` and in-app **Help > BoardCraft Help Center**.
 
 ### Desktop
 
-Eight menus, sidebar workbenches, **View > Theme** (Dark/Light), **View > Language** (English / Deutsch UI labels).
+Eight menus, sidebar workbenches, **View > Theme** (Dark/Light), **View > Language** (English / Deutsch: menus, commands, sidebar and workbench names; gate messages and help texts stay English). **Ctrl+K** opens the command palette, **Ctrl + mouse wheel** zooms. Paths are shown with the home folder as `~`.
 
 ### CLI
 

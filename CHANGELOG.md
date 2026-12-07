@@ -1,5 +1,44 @@
 # Changelog
 
+## Unreleased
+
+Bugs, gaps and stale files after 0.3.1 (2026-12-07).
+
+- Fixed: light theme. The workbench area was drawn on the dark window background with dark
+  text and could not be read. It is a proper panel now, and the gate status colours have
+  a readable variant for each theme.
+- Fixed: Board view. The mesh is drawn with a depth buffer (sorting triangles let the board
+  body, copper and silkscreen overpaint each other), copper and silkscreen are exported and
+  shown, the mesh is no longer thinned to 12 000 triangles, and the probe marker sits on
+  the pad instead of at the height of the tallest part.
+- Fixed: Schematic, Simulation, Board and Fabrication showed the stored gate record, so a
+  stale or blocked gate still read "pass" there. They show the evaluated status now, as
+  the Gates workbench does.
+- Fixed: the import dialog showed the last error of any command; it shows its own.
+- Fixed: em dashes (one of them mis-encoded) in the app's texts and in docs.
+- Added: what a failed ERC or DRC found is listed in the Schematic and Board workbenches
+  (`violations` module; rule violations, unrouted nets, schematic parity).
+- Added: the Fabrication workbench lists the files of the pack with their sizes.
+- Added: the command palette (Ctrl+K) works: filter, click or Enter. It was a text list.
+- Changed: View > Language was a switch that changed one label. German now covers the
+  menus, the commands, the sidebar and the workbench names; everything else stays English.
+- Changed: Commands menu entries are named by what they do ("Run all gates", "Export
+  fabrication pack") instead of "Tier 2 walkthrough" and "Export gerbers".
+- Changed: paths on screen show the home folder as `~` (gate messages, toolchain panel,
+  logs, assistant, and the context sent to the chat model). Stored records and command
+  output keep full paths.
+- Changed: `demo-psu-01` is ERC-clean (its ground got a PWR_FLAG) and ships limits for
+  `V(RECT_OUT)`, so it goes green through ERC and simulation. `demo-pcb-01` stays red and
+  says so in its name.
+- Assets: new screenshots without account name in any path, taken by
+  `scripts/capture-beta-screenshots.ps1 -WithLiveRun` after real tool runs.
+- Removed: the mock `gates_*.jpg`, `toolchain_panel.png` (a second copy of the gates
+  shot), the tracked `.kicad_prl` files (KiCad's per-user window state).
+- Fixed: a project without a schematic has nothing to simulate; its simulation gate is
+  recorded as skipped by the runner (like ERC). Before, such a project stayed blocked in
+  front of DRC until someone wrote a waiver, so the app could not show its DRC result.
+- Tests: 152 (5 live).
+
 ## 0.3.1 - 2026-12-07
 
 Fixes for defects in 0.3.0 (2026-12-06). The 0.3.0 Saschirob demo showed all five gates

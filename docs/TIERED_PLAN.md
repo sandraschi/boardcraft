@@ -133,7 +133,7 @@ LogicCraft (learn gates) -> BoardCraft (simulate analog, KiCad fab) -> MakerCraf
 - [x] 8-menu shell, sidebar workbenches, chat stub (no model)
 - [x] `tier2` CLI/MCP walkthrough; GitHub release with NSIS installer
 - [x] 60+ tests; PCB fixture for live DRC/gerber proof
-- [ ] Dark/Light/Bench screenshots for Storytold (still mock assets)
+- [x] Dark/Light screenshots for Storytold: real captures in `assets/*.png` (2026-12-07, `scripts/capture-beta-screenshots.ps1 -WithLiveRun`)
 
 ### Tier 3 - Fleet mesh (v0.3.0 target)
 

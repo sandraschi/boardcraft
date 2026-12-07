@@ -32,13 +32,14 @@
 | Gate staleness (input SHA-256) and gate history | **Implemented** (v0.3.0) |
 | MCP path sandbox (`--automation-*-root`) | **Partial** - import is confined to the read root, `.bsc` and gerber output to the write root; not audited beyond that |
 | MCP stdio (19 tools) | **Implemented** |
-| Board viewport (layer stack, KiCad GLB mesh, probe marker) | **Partial** - v0.3.0 drew real boards wrongly (units, axes, pad positions); fixed and checked by eye on `saschirob-pdu-01` (2026-12-07). The mesh shows board body and parts, no copper or silkscreen |
+| Board viewport (layer stack, KiCad GLB mesh, probe marker) | **Partial** - v0.3.0 drew real boards wrongly (units, axes, pad positions); fixed and checked by eye (2026-12-07). Depth-buffered mesh with parts, copper and silkscreen; no soldermask, no zoom or pan yet |
 | Simulation workbench (tran scrub and play, limit bands) | **Implemented** (v0.3.0) |
 | Fleet mesh to kicad-mcp (health, delegated calls) | **Implemented** (v0.3.0), not exercised against a running kicad-mcp in tests |
-| 8-menu shell, workbenches, Help Center | **Partial** - Insert/Modify menus, command palette and the Deutsch toggle are inert |
+| 8-menu shell, workbenches, Help Center, command palette (Ctrl+K) | **Implemented**. German covers menus, commands, sidebar and workbench names only |
+| ERC and DRC findings listed in the app | **Implemented** (texts in KiCad's UI language, no positions yet) |
 | Chat dock (Ollama + slash dispatch) | **Partial** (read-only `/gates` without model) |
 | NSIS installer | **Implemented** |
-| Beta screenshots | **Real captures** (`assets/*.png`, written by the app's own `--screenshot`); the old `assets/*.jpg` are mock images and no longer referenced |
+| Beta screenshots | **Real captures** (`assets/*.png`, written by the app's own `--screenshot` after real tool runs; no account name in any path) |
 
 Open findings and the order of work: [docs/assessments/2026-12-05_fable-5.2_assessment.md](docs/assessments/2026-12-05_fable-5.2_assessment.md).
 

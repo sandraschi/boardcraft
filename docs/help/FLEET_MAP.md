@@ -81,5 +81,5 @@ No Rust crate dependencies between crafts; handoffs are **paths and artifacts** 
 
 ## Related help tabs
 
-- **Saschirob PDU** — demo project, sync script, roadmap boards
-- **Other Crafts** — MakerCraft, kicad-mcp, LogicCraft
+- **Saschirob PDU** - demo project, sync script, roadmap boards
+- **Other Crafts** - MakerCraft, kicad-mcp, LogicCraft

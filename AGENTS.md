@@ -5,7 +5,7 @@ Source: `standards/app-agents.md` in storytold/craft-contrib; fleet copy mirrors
 
 ## This repository
 
-# BoardCraft — AGENTS.md
+# BoardCraft - AGENTS.md
 
 Pure-Rust ArtCraft (`boardcraft-core`, `boardcraft-mcp`, `boardcraft-app`). Follow `mcp-central-docs/standards/RUST_ARTCRAFT_STANDARD.md`.
 
