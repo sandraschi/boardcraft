@@ -50,6 +50,61 @@ pub fn pcb_path(project_root: &Path, relpath: &str) -> PathBuf {
     project_root.join(relpath)
 }
 
+/// Text for the screen with the user's home folder written as `~`.
+///
+/// Gate messages and tool paths contain the full home path (and so the account name).
+/// The app shows them shortened, so a screenshot or a screen share does not carry it.
+/// Stored records and command output keep the full paths.
+pub fn shorten_home(text: &str) -> String {
+    let home = std::env::var("USERPROFILE")
+        .or_else(|_| std::env::var("HOME"))
+        .unwrap_or_default();
+    shorten_home_with(text, &home)
+}
+
+/// [`shorten_home`] for a given home folder. Matches it written with back slashes,
+/// forward slashes or JSON-escaped back slashes, with or without the `\\?\` prefix,
+/// in any letter case.
+pub fn shorten_home_with(text: &str, home: &str) -> String {
+    let home = home.trim_end_matches(['\\', '/']);
+    if home.len() < 3 {
+        return text.to_string();
+    }
+    let escaped = home.replace('\\', "\\\\");
+    let forward = home.replace('\\', "/");
+    let mut out = text.to_string();
+    // Longest spellings first, so the escaped form is not half-replaced by the plain one.
+    for needle in [
+        format!("\\\\\\\\?\\\\{escaped}"),
+        format!("\\\\?\\{home}"),
+        escaped,
+        home.to_string(),
+        forward,
+    ] {
+        out = replace_ignore_ascii_case(&out, &needle, "~");
+    }
+    out
+}
+
+fn replace_ignore_ascii_case(text: &str, needle: &str, with: &str) -> String {
+    if needle.is_empty() {
+        return text.to_string();
+    }
+    let hay = text.to_ascii_lowercase();
+    let needle = needle.to_ascii_lowercase();
+    let mut out = String::with_capacity(text.len());
+    let mut pos = 0;
+    // Lowercasing ASCII keeps byte offsets, so indices found in `hay` are valid in `text`.
+    while let Some(found) = hay.get(pos..).and_then(|rest| rest.find(&needle)) {
+        let start = pos + found;
+        out.push_str(text.get(pos..start).unwrap_or_default());
+        out.push_str(with);
+        pos = start + needle.len();
+    }
+    out.push_str(text.get(pos..).unwrap_or_default());
+    out
+}
+
 /// When set (MCP automation or `BOARDCRAFT_WRITE_ROOT`), artifact writes must stay under this tree.
 pub fn resolve_write_root() -> Option<PathBuf> {
     for key in ["BOARDCRAFT_AUTOMATION_WRITE_ROOT", "BOARDCRAFT_WRITE_ROOT"] {
@@ -130,6 +185,37 @@ mod tests {
     fn microwave_pcb_fixture_exists() {
         let d = fixture_demo_microwave_pcb();
         assert!(d.join("microwave.kicad_pcb").is_file());
+    }
+
+    #[test]
+    fn home_folder_is_shown_as_tilde_in_every_spelling() {
+        let home = r"C:\Users\ada";
+        assert_eq!(
+            shorten_home_with(
+                r"report C:\Users\ada\AppData\Local\boardcraft\runs\x.json",
+                home
+            ),
+            r"report ~\AppData\Local\boardcraft\runs\x.json"
+        );
+        // JSON-escaped, as in the toolchain panel.
+        assert_eq!(
+            shorten_home_with(r#""bspice": "C:\\Users\\ada\\AppData\\bspice.exe""#, home),
+            r#""bspice": "~\\AppData\\bspice.exe""#
+        );
+        // Verbatim prefix from canonicalize, forward slashes, other letter case.
+        assert_eq!(shorten_home_with(r"\\?\C:\Users\ada\proj", home), r"~\proj");
+        assert_eq!(shorten_home_with("c:/users/ADA/proj", home), "~/proj");
+        // Twice in one text, and text without the home folder is untouched.
+        assert_eq!(
+            shorten_home_with(r"C:\Users\ada\a and C:\Users\ada\b", home),
+            r"~\a and ~\b"
+        );
+        assert_eq!(
+            shorten_home_with(r"C:\Program Files\KiCad\10.0\bin", home),
+            r"C:\Program Files\KiCad\10.0\bin"
+        );
+        // No home known: nothing is replaced (an empty needle must not match everywhere).
+        assert_eq!(shorten_home_with("abc", ""), "abc");
     }
 
     #[test]

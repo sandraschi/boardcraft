@@ -530,7 +530,22 @@ pub fn export_glb(pcb: &Path, output_glb: &Path, log_dir: &Path) -> Result<CadEx
     let out_s = path_str(output_glb, "GLB output")?;
     run_cad_export(
         "glb",
-        &["pcb", "export", "glb", pcb_s, "--output", out_s],
+        // Copper and silkscreen are off by default in kicad-cli; without them the preview
+        // is a bare green slab with parts on it. The soldermask stays off: it is exported
+        // as an opaque sheet and would hide the tracks again.
+        &[
+            "pcb",
+            "export",
+            "glb",
+            pcb_s,
+            "--output",
+            out_s,
+            "--subst-models",
+            "--include-tracks",
+            "--include-pads",
+            "--include-zones",
+            "--include-silkscreen",
+        ],
         output_glb,
         log_dir,
     )

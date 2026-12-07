@@ -30,7 +30,10 @@ pub struct MeshBounds {
     pub max: [f32; 3],
 }
 
-const MAX_TRIANGLES: usize = 12_000;
+/// Above this the mesh is thinned (every n-th triangle kept), which leaves visible holes.
+/// The viewport draws into a depth buffer, so the limit can be generous: thinning is a
+/// memory guard for very large boards, not something normal boards should hit.
+const MAX_TRIANGLES: usize = 400_000;
 const MM_PER_METRE: f32 = 1000.0;
 
 type Mat4 = [[f32; 4]; 4];

@@ -175,18 +175,39 @@ pub fn run_erc(store: &BoardStore, project_id: &str) -> Result<Value> {
 ///
 /// The `.bsc` is written next to the schematic (`<name>.boardcraft.bsc`) because bspice
 /// resolves model files (`.mod`, `.lib`) relative to the `.bsc`.
+/// A project without a schematic has nothing to simulate: the simulation gate is recorded
+/// as skipped (not applicable), the same way ERC is. Without this a PCB-only project
+/// stayed blocked before DRC until someone wrote a waiver.
+fn skip_simulation_without_schematic(
+    store: &BoardStore,
+    p: &mut BoardProject,
+) -> Result<Option<Value>> {
+    if has_schematic(p) {
+        return Ok(None);
+    }
+    record(
+        store,
+        p,
+        GateId::SimulationTransient,
+        GateStatus::Skipped,
+        "no schematic in project (PCB-only): nothing to simulate".into(),
+        None,
+    )?;
+    Ok(Some(
+        json!({ "skipped": true, "reason": "no schematic in project" }),
+    ))
+}
+
 pub fn run_spice_import(store: &BoardStore, project_id: &str) -> Result<Value> {
     let mut p = store.get_project(project_id)?;
+    if let Some(skipped) = skip_simulation_without_schematic(store, &mut p)? {
+        return Ok(skipped);
+    }
     if p.toolchain.bspice.is_none() {
         p.toolchain = adapters::probe_toolchain()?;
     }
     if p.toolchain.bspice.is_none() {
         return Err(BoardError::Toolchain("bspice not installed".into()));
-    }
-    if !has_schematic(&p) {
-        return Err(BoardError::InvalidInput(
-            "project has no schematic to import".into(),
-        ));
     }
     let sch = project_schematic(&p);
     if !sch.is_file() {
@@ -284,6 +305,9 @@ fn import_inputs(p: &BoardProject) -> Result<Vec<InputHash>> {
 /// A clean validate does not record PASS.
 pub fn run_spice_validate(store: &BoardStore, project_id: &str) -> Result<Value> {
     let mut p = store.get_project(project_id)?;
+    if let Some(skipped) = skip_simulation_without_schematic(store, &mut p)? {
+        return Ok(skipped);
+    }
     let path = imported_bsc(&p)?;
     let inputs = import_inputs(&p)?;
     let log_dir = adapters::runs_dir_for(project_id);
@@ -330,6 +354,9 @@ pub fn run_spice_validate(store: &BoardStore, project_id: &str) -> Result<Value>
 /// Transient run plus limit check. The only place the simulation gate can become PASS.
 pub fn run_spice_tran(store: &BoardStore, project_id: &str) -> Result<Value> {
     let mut p = store.get_project(project_id)?;
+    if let Some(skipped) = skip_simulation_without_schematic(store, &mut p)? {
+        return Ok(skipped);
+    }
     if p.toolchain.bspice.is_none() {
         return Err(BoardError::Toolchain("bspice not installed".into()));
     }

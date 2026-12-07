@@ -14,7 +14,9 @@ pub struct PcbPreviewPaths {
 pub fn preview_paths(project_id: &str) -> PcbPreviewPaths {
     let dir = adapters::runs_dir_for(project_id);
     PcbPreviewPaths {
-        glb: dir.join("preview.glb"),
+        // The name carries the export options: `preview.glb` (0.3.x, board body and parts
+        // only) must not be reused now that copper and silkscreen are exported.
+        glb: dir.join("preview-copper-silk.glb"),
         step: dir.join("preview.step"),
     }
 }
