@@ -1,6 +1,6 @@
 {
   "id": "demo-pcb-01",
-  "display_name": "Demo: microwave PCB (fails DRC, kept red on purpose)",
+  "display_name": "Demo: microwave RF board (no schematic)",
   "root_path": "fixtures/demo_microwave_pcb",
   "schematic_relpath": "",
   "board_pcb_relpath": "microwave.kicad_pcb",

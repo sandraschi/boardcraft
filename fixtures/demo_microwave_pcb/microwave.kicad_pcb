@@ -82,22 +82,24 @@
 		(property "Reference" "POLY"
 			(at 0 0.0762 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "8daee5c7-4733-4614-b07b-ec3350394c88")
 			(effects
 				(font
-					(size 0.0762 0.0762)
-					(thickness 0.2032)
+					(size 1 1)
+					(thickness 0.15)
 				)
 			)
 		)
 		(property "Value" "VAL**"
 			(at 0 -0.0762 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "6a26270e-f126-4085-be1b-7bb4f5d9a065")
 			(effects
 				(font
-					(size 0.0762 0.0762)
-					(thickness 0.2032)
+					(size 1 1)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -127,7 +129,8 @@
 				)
 			)
 		)
-		(attr through_hole)
+		(attr smd board_only exclude_from_pos_files exclude_from_bom)
+		(net_tie_pad_groups "1,2")
 		(fp_poly
 			(pts
 				(xy -135.7503 0) (xy -135.7503 0.61214) (xy -135.24738 0.61214) (xy -134.74446 0.6096) (xy -134.24154 0.60452)
@@ -269,22 +272,24 @@
 		(property "Reference" "POLY"
 			(at 0 0.0762 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "d85eee4e-18af-4421-9a23-b8df18135ff8")
 			(effects
 				(font
-					(size 0.0762 0.0762)
-					(thickness 0.2032)
+					(size 1 1)
+					(thickness 0.15)
 				)
 			)
 		)
 		(property "Value" "VAL**"
 			(at 0 -0.0762 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "dfb3d6c2-0444-42d2-a324-f139509a350c")
 			(effects
 				(font
-					(size 0.0762 0.0762)
-					(thickness 0.2032)
+					(size 1 1)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -314,7 +319,8 @@
 				)
 			)
 		)
-		(attr through_hole)
+		(attr smd board_only exclude_from_pos_files exclude_from_bom)
+		(net_tie_pad_groups "1,2")
 		(fp_poly
 			(pts
 				(xy -135.7503 0) (xy -135.7503 -0.61214) (xy -135.24738 -0.61214) (xy -134.74446 -0.6096) (xy -134.24154 -0.60452)
@@ -460,22 +466,24 @@
 		(property "Reference" "POLY"
 			(at 0 0.0762 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "eda30dee-fe4e-42b3-9403-b981f956b481")
 			(effects
 				(font
-					(size 0.0762 0.0762)
-					(thickness 0.2032)
+					(size 1 1)
+					(thickness 0.15)
 				)
 			)
 		)
 		(property "Value" "VAL**"
 			(at 0 -0.0762 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "1d47d76e-5ce8-4e94-821e-fee3d674d9fc")
 			(effects
 				(font
-					(size 0.0762 0.0762)
-					(thickness 0.2032)
+					(size 1 1)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -505,7 +513,8 @@
 				)
 			)
 		)
-		(attr through_hole)
+		(attr smd board_only exclude_from_pos_files exclude_from_bom)
+		(net_tie_pad_groups "1,2")
 		(fp_poly
 			(pts
 				(xy -135.7503 0) (xy -135.7503 -0.61214) (xy -135.24738 -0.61214) (xy -134.74446 -0.6096) (xy -134.24154 -0.60452)
@@ -759,22 +768,24 @@
 		(property "Reference" "POLY"
 			(at 0 0.0762 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "48f30b84-34fa-4497-8a52-ec90fa3e1c21")
 			(effects
 				(font
-					(size 0.0762 0.0762)
-					(thickness 0.2032)
+					(size 1 1)
+					(thickness 0.15)
 				)
 			)
 		)
 		(property "Value" "VAL**"
 			(at 0 -0.0762 0)
 			(layer "F.SilkS")
+			(hide yes)
 			(uuid "e2401d1f-56ea-4ba1-8b35-ecb6acafda1f")
 			(effects
 				(font
-					(size 0.0762 0.0762)
-					(thickness 0.2032)
+					(size 1 1)
+					(thickness 0.15)
 				)
 			)
 		)
@@ -804,7 +815,8 @@
 				)
 			)
 		)
-		(attr through_hole)
+		(attr smd board_only exclude_from_pos_files exclude_from_bom)
+		(net_tie_pad_groups "1,2")
 		(fp_poly
 			(pts
 				(xy -135.7503 0) (xy -135.7503 -0.61214) (xy -135.24738 -0.61214) (xy -134.74446 -0.6096) (xy -134.24154 -0.60452)
