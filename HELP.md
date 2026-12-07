@@ -7,7 +7,7 @@ BoardCraft orchestrates **KiCad** (`kicad-cli`) and **BetterSPICE** (`bspice`) w
 1. Install KiCad 10 and BetterSPICE. Set `BSPICE_PATH` to `bspice.exe` if needed.
 2. `.\start.ps1 -Smoke` or `cargo run -p boardcraft-app`.
 3. **File > Load demo**, then **Commands > Run all gates** on `saschirob-pdu-01` (schematic and board, goes green) or `demo-psu-01` (schematic only, ERC and simulation).
-4. `demo-pcb-01` (microwave PCB fixture) fails DRC with real errors and is kept that way: open **Board** to see what the DRC report lists.
+4. `demo-pcb-01` (microwave RF board, no schematic) passes DRC and exports a bare-board fabrication pack; ERC and simulation are skipped because there is no schematic.
 
 Deeper docs: `docs/README.md` and in-app **Help > BoardCraft Help Center**.
 

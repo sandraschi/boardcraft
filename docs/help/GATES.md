@@ -40,7 +40,7 @@ Statuses: **pass**, **fail**, **blocked** (prerequisite), **skipped** (not appli
 - **PCB-only project** (empty `schematic_relpath`): ERC is skipped, not passed.
 - **Fabrication:** passes only when this run wrote gerbers, drill files, `position.csv`
   and `bom.csv` (then the zip). Anything missing fails the gate and is named. The BOM
-  comes from the schematic, so a PCB-only project cannot pass fabrication.
+  comes from the schematic, so a board with parts but no schematic cannot pass fabrication. A bare board (no parts to place: every footprint excluded from position files, or none) needs no BOM. The pack must contain the board outline: when the board's plot settings leave Edge.Cuts out, BoardCraft plots it separately and says so; a board without an outline fails.
 - **By hand:** nobody can mark a gate pass or skipped. `MarkGate` sets fail, blocked or
   unknown; the simulation gate can be waived with a written reason (CLI only).
 - **Simulation:** `bspice import` and `bspice validate` can only fail the gate. Only

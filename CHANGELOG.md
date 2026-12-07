@@ -2,7 +2,21 @@
 
 ## Unreleased
 
-(nothing yet)
+- Fixed: the fabrication gate passed a pack without the board outline. It counted gerber
+  files, and a board whose plot settings leave Edge.Cuts out (KiCad's microwave demo is
+  one) produced a pack no board house can cut. The pack must now contain the outline:
+  BoardCraft plots Edge.Cuts itself when the plot settings leave it out and says so, and
+  a board without an outline fails.
+- Fixed: a bare board (no parts to place) failed fabrication for lack of a BOM. It needs
+  none now. A board with parts still needs a BOM from its schematic.
+- Fixed: the 8 DRC errors and 16 warnings of `demo-pcb-01`. KiCad's microwave demo draws
+  each RF line as a copper polygon joining two pads, which KiCad accepts only from a
+  net-tie footprint, and its reference texts were 0.076 mm high. The four `POLY`
+  footprints are now net ties, marked as copper (not in BOM or position files) with legal
+  hidden texts. The copper is unchanged. `demo-pcb-01` passes DRC and fabrication.
+- Fixed: thin copper drew as dashes and stripes in the Board view; triangles narrower
+  than a pixel are now filled.
+- Tests: 154 (5 live).
 
 ## 0.3.2 - 2026-12-07
 

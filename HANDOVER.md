@@ -25,7 +25,7 @@ No false green, what holds now: a gate passes only through its own tool run (`Ma
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify.ps1
 ```
 
-Demos: `demo-psu-01` (ERC fails, 1 real error), `demo-pcb-01` (PCB only, DRC fails, real errors), `saschirob-pdu-01` (all five gates green on real files: divider schematic plus its routed coupon).
+Demos: `demo-psu-01` (schematic only: ERC and simulation pass, layout and fabrication skipped), `demo-pcb-01` (bare RF board, no schematic: DRC and fabrication pass, ERC and simulation skipped), `saschirob-pdu-01` (all five gates green on real files: divider schematic plus its routed coupon).
 
 ## v0.3.2 (released 2026-12-07)
 

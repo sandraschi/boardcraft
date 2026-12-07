@@ -23,5 +23,5 @@ Use BoardCraft when an agent must **prove** KiCad schematic, simulation, layout,
 ## Dogfood
 
 - `demo-psu-01` rectifier simulation.
-- `demo-pcb-01` microwave layout DRC and gerbers.
+- `demo-pcb-01` microwave RF board without schematic: DRC and a bare-board fabrication pack.
 - `saschirob-pdu-01` Saschirob PDU hierarchical schematic (sense divider only) + its routed test coupon.

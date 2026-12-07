@@ -57,7 +57,7 @@ try {
         Invoke-BoardShot 'board_dark.png'          @('--project', 'saschirob-pdu-01', '--workbench', 'Board', '--theme', 'dark', '--scrub', '0.9')
         Invoke-BoardShot 'fabrication_dark.png'    @('--project', 'saschirob-pdu-01', '--workbench', 'Fabrication', '--theme', 'dark')
         Invoke-BoardShot 'simulation_dark.png'     @('--project', 'demo-psu-01', '--workbench', 'Simulation', '--theme', 'dark', '--run', '--scrub', '0.6')
-        Invoke-BoardShot 'board_drc_fail_dark.png' @('--project', 'demo-pcb-01', '--workbench', 'Board', '--theme', 'dark', '--run')
+        Invoke-BoardShot 'board_rf_dark.png'       @('--project', 'demo-pcb-01', '--workbench', 'Board', '--theme', 'dark', '--run')
         Invoke-BoardShot 'gates_light.png'         @('--project', 'demo-pcb-01', '--workbench', 'Gates', '--theme', 'light')
     }
     else {

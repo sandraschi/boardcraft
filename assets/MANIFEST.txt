@@ -4,5 +4,5 @@ assets/gates_dark.png 200000
 assets/gates_light.png 150000
 assets/simulation_dark.png 200000
 assets/board_dark.png 200000
-assets/board_drc_fail_dark.png 200000
+assets/board_rf_dark.png 150000
 assets/fabrication_dark.png 200000
