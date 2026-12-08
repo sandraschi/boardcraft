@@ -44,3 +44,9 @@ See `CHANGELOG.md` 0.3.2: light theme readable, depth-buffered board view with c
 - The violations lists show KiCad's texts in KiCad's UI language, and no positions yet.
 - German UI covers menus, commands, sidebar and workbench names only.
 - Run `scripts\merge-craft-ai-apps.ps1` once per machine when automation roots are set (optional `-WhatIf`).
+
+
+## 2026-12-08 - AGY weekly token limit handover
+
+- **Branch:** `master` (clean at `c002249` - DesignCraft A5 PDF + EPUB 3 Owner's Manual and vendored builder).
+- **Status:** AGY session paused due to weekly Gemini token limit; repo released and pushed cleanly.
