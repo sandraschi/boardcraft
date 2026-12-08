@@ -16,3 +16,11 @@ BoardCraft is dual-licensed under `MIT OR Apache-2.0`.
 
 - `assets/boardcraft.svg` - original BoardCraft icon for this repo
 - `assets/*.png` - screenshots of BoardCraft itself, written by `boardcraft-app --screenshot` (`scripts/capture-beta-screenshots.ps1 -WithLiveRun`). The boards and schematics shown are the fixtures listed above.
+
+## Release documentation assets
+
+- `docs/booklet/boardcraft-manual-v0.3.2.designcraft` -- Owner's manual generated from this repository's own Markdown docs and screenshots with Storytold DesignCraft (`designcraft-cli`) by Sandra Schipal (`MIT OR Apache-2.0`).
+- `docs/booklet/boardcraft-manual-v0.3.2.epub` -- Owner's manual generated from this repository's own Markdown docs and screenshots with Storytold DesignCraft (`designcraft-cli`) by Sandra Schipal (`MIT OR Apache-2.0`).
+- `docs/booklet/boardcraft-manual-v0.3.2.pdf` -- Owner's manual generated from this repository's own Markdown docs and screenshots with Storytold DesignCraft (`designcraft-cli`) by Sandra Schipal (`MIT OR Apache-2.0`).
+- `docs/booklet/cover_preview.png` -- Owner's manual generated from this repository's own Markdown docs and screenshots with Storytold DesignCraft (`designcraft-cli`) by Sandra Schipal (`MIT OR Apache-2.0`).
+- `docs/screenshots/01_main.png` -- Screenshot of this app's own window, captured from the released build by Sandra Schipal (`MIT OR Apache-2.0`).
