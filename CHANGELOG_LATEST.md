@@ -1,3 +1,25 @@
+# BoardCraft v0.4.0
+
+Changes since v0.3.2:
+
+- docs(booklet): add DesignCraft A5 PDF + EPUB 3 Owner's Manual and vendored builder
+- assets and docs: demo-pcb-01 passes; screenshots retaken
+- fix(app): thin copper drew as dashes in the Board view
+- fix(fixture): the 8 DRC errors and 16 warnings of the microwave demo board
+- fix(core): fabrication pack must carry the board outline; bare boards need no BOM
+
+## Install
+
+Download the per-user `boardcraft-0.4.0-setup.exe` (no admin rights, adds a
+Start Menu entry and an uninstaller) or the plain `.exe` files below.
+`SHA256SUMS.txt` lists the checksums. The owner's manual is attached as PDF
+(print, A5) and EPUB (phone, tablet, e-reader). The exes are unsigned:
+Windows SmartScreen may ask, choose "More info" then "Run anyway".
+
+---
+
+_Previous release notes, kept for reference (full history in CHANGELOG.md):_
+
 # BoardCraft v0.3.2
 
 Bugs, gaps and stale files after 0.3.1. Every screen was looked at through the app's own

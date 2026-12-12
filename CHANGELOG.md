@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 - 2026-12-12
+
+Changes since v0.3.2 (commit subjects, newest first):
+
+- docs(booklet): add DesignCraft A5 PDF + EPUB 3 Owner's Manual and vendored builder
+- assets and docs: demo-pcb-01 passes; screenshots retaken
+- fix(app): thin copper drew as dashes in the Board view
+- fix(fixture): the 8 DRC errors and 16 warnings of the microwave demo board
+- fix(core): fabrication pack must carry the board outline; bare boards need no BOM
+
 ## Unreleased
 
 - Fixed: the fabrication gate passed a pack without the board outline. It counted gerber

@@ -554,7 +554,7 @@ dependencies = [
 
 [[package]]
 name = "boardcraft-app"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "boardcraft-core",
  "eframe",
@@ -566,7 +566,7 @@ dependencies = [
 
 [[package]]
 name = "boardcraft-core"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "chrono",
  "gltf",
@@ -581,7 +581,7 @@ dependencies = [
 
 [[package]]
 name = "boardcraft-mcp"
-version = "0.3.2"
+version = "0.4.0"
 dependencies = [
  "boardcraft-core",
  "clap",
