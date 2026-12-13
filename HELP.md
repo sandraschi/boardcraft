@@ -8,6 +8,8 @@ BoardCraft orchestrates **KiCad** (`kicad-cli`) and **BetterSPICE** (`bspice`) w
 2. `.\start.ps1 -Smoke` or `cargo run -p boardcraft-app`.
 3. **File > Load demo**, then **Commands > Run all gates** on `saschirob-pdu-01` (schematic and board, goes green) or `demo-psu-01` (schematic only, ERC and simulation).
 4. `demo-pcb-01` (microwave RF board, no schematic) passes DRC and exports a bare-board fabrication pack; ERC and simulation are skipped because there is no schematic.
+5. Open your own KiCad project, run the gates, and read the run log under
+   `%LOCALAPPDATA%\boardcraft\runs\<project-id>\` before you order boards.
 
 Deeper docs: `docs/README.md` and in-app **Help > BoardCraft Help Center**.
 
@@ -44,11 +46,38 @@ cargo run -p boardcraft-mcp -- run-drc --project-id demo-pcb-01
 - **Ctrl+K** opens the command palette (quick actions list).
 - Logs: `%LOCALAPPDATA%\boardcraft\runs\<project-id>\`
 - Schematic-only projects skip DRC until you set `board_pcb_relpath`.
+- Read `import_report.json` before trusting the simulation gate; parts can be skipped or
+  approximated on import.
+- Pin `KICAD_CLI_PATH` to the KiCad build you DRC with when KiCad 10 and 11 are both installed.
 
 ## Other Crafts
 
 **MakerCraft** (CNC/print/reflow), **LogicCraft** (digital), **kicad-mcp** (IPC edits). See `docs/help/OTHER_CRAFTS.md`.
 
+- **LogicCraft** (digital) comes before BoardCraft, **MakerCraft** (CNC, print, reflow) after it.
+  The hand-off to MakerCraft (gate summary, gerber zip, BOM) is planned, not built.
+- **kicad-mcp** edits schematics and boards over KiCad IPC; BoardCraft proves the gates.
+- **RobotCraft**: the Saschirob PDU is dogfooded here (`saschirob-pdu-01`); no crate dependency.
+
 ## Pitfalls
 
 KiCad 10 vs 11, BetterSPICE model library size, GPL/AGPL subprocess boundary - `docs/help/PITFALLS.md`.
+
+- **Agent writes stay under the write root.** Do not point automation roots at production fab
+  folders without version control.
+- **A green gate is not a safety approval** for mains or high-current boards; have the design
+  reviewed.
+- **Licences**: KiCad (GPL) and BetterSPICE (AGPL with Commons Clause) are used only as external
+  programs; do not copy their code or models into the repo.
+- **BetterSPICE installers are not code-signed**; check the SHA256 from the release.
+- **An imported schematic without a ground symbol** fails simulation (`E_NO_GROUND`); fix it in
+  KiCad.
+
+## Planned Extensions
+
+Open items in `docs/TIERED_PLAN.md` (as of 2026-12-13):
+
+- A kicad-mcp HTTP delegate for IPC edits.
+- MCP skill resources (`skill://boardcraft/*`: workflow, buying guide, Vienna makerspaces).
+- A craft-launcher card and craft-ai-mcp registration.
+- The hand-off file for MakerCraft (gate summary, gerber zip, BOM), see `docs/MAKERCRAFT_BRIDGE.md`.
