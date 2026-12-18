@@ -77,9 +77,9 @@ mod tests {
     #[test]
     fn env_override_accepts_an_existing_file() {
         let dir = std::env::temp_dir().join("boardcraft-easyeda-probe");
-        std::fs::create_dir_all(&dir).expect("temp dir");
+        assert!(std::fs::create_dir_all(&dir).is_ok());
         let file = dir.join("easyeda-pro.exe");
-        std::fs::write(&file, b"probe").expect("temp file");
+        assert!(std::fs::write(&file, b"probe").is_ok());
         std::env::set_var("EASYEDA_PRO_PATH", &file);
         let p = resolve_exe_path();
         std::env::remove_var("EASYEDA_PRO_PATH");

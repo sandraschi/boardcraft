@@ -1,3 +1,4 @@
+use boardcraft_core::HelpTopic;
 use eframe::egui;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -127,10 +128,66 @@ const GERMAN: &[(&str, &str)] = &[
     ("Re-check tools and gates", "Werkzeuge und Gates neu prüfen"),
     ("Help Center", "Hilfe-Center"),
     ("Command Palette", "Befehlspalette"),
+    ("Command Palette...", "Befehlspalette..."),
     ("BoardCraft Help Center", "BoardCraft Hilfe-Center"),
     ("Keyboard shortcuts", "Tastenkürzel"),
+    ("Keyboard Shortcuts...", "Tastenkürzel..."),
+    ("Getting Started...", "Erste Schritte..."),
+    (
+        "Usage (GUI, CLI & MCP)...",
+        "Bedienung (Fenster, CLI und MCP)...",
+    ),
+    ("Usage (GUI, CLI & MCP)", "Bedienung (Fenster, CLI und MCP)"),
+    ("Tips & Tricks...", "Tipps und Tricks..."),
+    ("Tips & Tricks", "Tipps und Tricks"),
+    (
+        "Common Pitfalls & Safety...",
+        "Häufige Fehler und Sicherheit...",
+    ),
+    ("Common Pitfalls & Safety", "Häufige Fehler und Sicherheit"),
+    ("Planned Extensions...", "Geplante Erweiterungen..."),
+    ("Planned Extensions", "Geplante Erweiterungen"),
+    (
+        "Project Files & Docs...",
+        "Projektdateien und Dokumentation...",
+    ),
+    ("Project Files & Docs", "Projektdateien und Dokumentation"),
+    ("Licenses & Notices...", "Lizenzen und Hinweise..."),
     ("Licenses and notices", "Lizenzen und Hinweise"),
     ("About BoardCraft", "Über BoardCraft"),
+    ("Get Started", "Erste Schritte"),
+    ("Functions", "Funktionen"),
+    ("Other Crafts", "Andere Crafts"),
+    ("Setup guide", "Einrichtungsanleitung"),
+    ("Usage manual", "Bedienungsanleitung"),
+    ("EasyEDA", "EasyEDA"),
+    ("Pitfalls manual", "Fehlerhandbuch"),
+    ("Fleet map", "Flottenkarte"),
+    ("Saschirob PDU", "Saschirob PDU"),
+    ("Other crafts manual", "Handbuch andere Crafts"),
+    ("Copy", "Kopieren"),
+    ("Keys", "Tasten"),
+    ("Action", "Aktion"),
+    ("Version", "Version"),
+    ("Safe Rust", "Sicheres Rust"),
+    (
+        "This crate forbids unsafe code.",
+        "Diese Crate verbietet unsicheren Code.",
+    ),
+    ("Build date", "Baudatum"),
+    (
+        "Not stamped in this build.",
+        "In diesem Build nicht erfasst.",
+    ),
+    ("Commit", "Commit"),
+    (
+        "Simulate before you route.",
+        "Simulieren, bevor du routest.",
+    ),
+    ("Command palette", "Befehlspalette"),
+    ("Zoom the window", "Fenster zoomen"),
+    ("Close this dialog", "Diesen Dialog schließen"),
+    ("Turn the board", "Platine drehen"),
     ("Projects", "Projekte"),
     ("Workbenches", "Arbeitsbereiche"),
     ("Toolchain", "Werkzeuge"),
@@ -159,6 +216,7 @@ pub struct MenuActions {
     pub gerbers: bool,
     pub re_probe: bool,
     pub help_center: bool,
+    pub help_topic: Option<HelpTopic>,
     pub shortcuts: bool,
     pub licenses: bool,
     pub about: bool,
@@ -269,19 +327,41 @@ pub fn menu_bar(ui: &mut egui::Ui, actions: &mut MenuActions, l: AppLocale) {
             }
         });
         ui.menu_button(l.t("Help"), |ui| {
-            if ui.button(l.t("BoardCraft Help Center")).clicked() {
-                actions.help_center = true;
-                ui.close();
-            }
-            if ui.button(l.t("Command Palette")).clicked() {
+            if ui.button(l.t("Command Palette...")).clicked() {
                 actions.command_palette = true;
                 ui.close();
             }
-            if ui.button(l.t("Keyboard shortcuts")).clicked() {
+            if ui.button(l.t("Keyboard Shortcuts...")).clicked() {
                 actions.shortcuts = true;
                 ui.close();
             }
-            if ui.button(l.t("Licenses and notices")).clicked() {
+            ui.separator();
+            if ui.button(l.t("Getting Started...")).clicked() {
+                actions.help_topic = Some(HelpTopic::GetStarted);
+                ui.close();
+            }
+            if ui.button(l.t("Usage (GUI, CLI & MCP)...")).clicked() {
+                actions.help_topic = Some(HelpTopic::Usage);
+                ui.close();
+            }
+            if ui.button(l.t("Tips & Tricks...")).clicked() {
+                actions.help_topic = Some(HelpTopic::Tips);
+                ui.close();
+            }
+            if ui.button(l.t("Common Pitfalls & Safety...")).clicked() {
+                actions.help_topic = Some(HelpTopic::Pitfalls);
+                ui.close();
+            }
+            if ui.button(l.t("Planned Extensions...")).clicked() {
+                actions.help_topic = Some(HelpTopic::Planned);
+                ui.close();
+            }
+            if ui.button(l.t("Project Files & Docs...")).clicked() {
+                actions.help_topic = Some(HelpTopic::FullManual);
+                ui.close();
+            }
+            ui.separator();
+            if ui.button(l.t("Licenses & Notices...")).clicked() {
                 actions.licenses = true;
                 ui.close();
             }
@@ -373,5 +453,39 @@ mod tests {
     #[test]
     fn the_commands_menu_is_a_prefix_of_the_palette_list() {
         assert!(COMMANDS_MENU_LEN <= COMMANDS.len());
+    }
+
+    #[test]
+    fn help_suite_labels_have_full_german_words() {
+        let de = AppLocale::Deutsch;
+        for label in [
+            "Command Palette...",
+            "Keyboard Shortcuts...",
+            "Getting Started...",
+            "Usage (GUI, CLI & MCP)...",
+            "Tips & Tricks...",
+            "Common Pitfalls & Safety...",
+            "Planned Extensions...",
+            "Project Files & Docs...",
+            "Licenses & Notices...",
+            "About BoardCraft",
+            "Get Started",
+            "Functions",
+            "Usage (GUI, CLI & MCP)",
+            "Tips & Tricks",
+            "Common Pitfalls & Safety",
+            "Planned Extensions",
+            "Other Crafts",
+            "Setup guide",
+            "Usage manual",
+            "Pitfalls manual",
+            "Fleet map",
+            "Other crafts manual",
+            "Copy",
+        ] {
+            let shown = de.t(label);
+            assert_ne!(shown, label, "{label}");
+            assert!(shown.chars().count() >= 4, "{label} -> {shown}");
+        }
     }
 }

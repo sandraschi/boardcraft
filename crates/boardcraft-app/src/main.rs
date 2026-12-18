@@ -18,8 +18,8 @@ use boardcraft_core::{
     dispatch, load_board_mesh_glb, load_tran_plot, pad_anchors_from_pcb_text,
     paths::{pcb_path, resolve_project_root},
     preview_paths, probe_cursor_at, probe_local_xy, refresh_kicad_preview, stack_model_from_pcb,
-    BoardFrame, BoardMesh, BoardStore, Command, GateStatus, HelpPanel, HelpTopic, PadAnchor,
-    PcbStackModel, ProbeCursor, TranPlot, APP_VERSION,
+    BoardFrame, BoardMesh, BoardStore, Command, GateStatus, HelpTopic, PadAnchor, PcbStackModel,
+    ProbeCursor, TranPlot, APP_VERSION,
 };
 use eframe::egui;
 use shell::{apply_theme, menu_bar, sidebar, AppLocale, MenuActions, Workbench};
@@ -249,11 +249,11 @@ struct BoardCraftApp {
     last_action: String,
     workbench: Workbench,
     help_open: bool,
-    help_panel: HelpPanel,
     help_tab: HelpTopic,
     about_open: bool,
     licenses_open: bool,
     shortcuts_open: bool,
+    shortcut_filter: String,
     command_palette_open: bool,
     import_open: bool,
     import_project_id: String,
@@ -305,11 +305,11 @@ impl BoardCraftApp {
             last_action: String::new(),
             workbench: Workbench::Gates,
             help_open: false,
-            help_panel: HelpPanel::Operator,
             help_tab: HelpTopic::GetStarted,
             about_open: false,
             licenses_open: false,
             shortcuts_open: false,
+            shortcut_filter: String::new(),
             command_palette_open: false,
             import_open: false,
             import_project_id: String::new(),
@@ -521,6 +521,10 @@ impl BoardCraftApp {
             }
         }
         if actions.help_center {
+            self.help_open = true;
+        }
+        if let Some(topic) = actions.help_topic {
+            self.help_tab = topic;
             self.help_open = true;
         }
         if actions.shortcuts {
@@ -968,8 +972,10 @@ impl eframe::App for BoardCraftApp {
         if let Some(theme) = menu_actions.theme.take() {
             apply_theme(ui.ctx(), theme);
         }
-        if ui.input(|i| i.key_pressed(egui::Key::F1)) {
-            self.help_open = true;
+        if ui.input(|i| {
+            i.key_pressed(egui::Key::F1) || (i.modifiers.command && i.key_pressed(egui::Key::Slash))
+        }) {
+            self.shortcuts_open = true;
         }
         // Ctrl + mouse wheel (and pinch) zooms the whole window.
         let zoom = ui.input(|i| i.zoom_delta());
@@ -1030,12 +1036,17 @@ impl eframe::App for BoardCraftApp {
         help_ui::render_help_center(
             ui.ctx(),
             &mut self.help_open,
-            &mut self.help_panel,
             &mut self.help_tab,
+            self.locale,
         );
-        help_ui::render_about(ui.ctx(), &mut self.about_open);
-        help_ui::render_licenses(ui.ctx(), &mut self.licenses_open);
-        help_ui::render_shortcuts(ui.ctx(), &mut self.shortcuts_open);
+        help_ui::render_about(ui.ctx(), &mut self.about_open, self.locale);
+        help_ui::render_licenses(ui.ctx(), &mut self.licenses_open, self.locale);
+        help_ui::render_shortcuts(
+            ui.ctx(),
+            &mut self.shortcuts_open,
+            &mut self.shortcut_filter,
+            self.locale,
+        );
         help_ui::render_command_palette(
             ui.ctx(),
             &mut self.command_palette_open,

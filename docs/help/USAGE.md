@@ -16,7 +16,7 @@
 - **Eight menus**: File, Edit, View, Insert, Modify, Commands, Window, Help (per fleet craft menu standard).
 - **Welcome modal** on first launch, then **File > Setup wizard** (also in the command palette). The wizard probes KiCad, BetterSPICE, and EasyEDA Pro, can load the demo, and can run the gates. It does not install those tools for you.
 - **Sidebar workbenches**: Gates, Schematic, Simulation, Board, Fabrication, Assistant.
-- **Help > BoardCraft Help Center**: embedded docs from `docs/help/` plus full `HELP.md`.
+- **Help** menu: Command Palette, Keyboard Shortcuts, Getting Started, Usage, Tips & Tricks, Common Pitfalls & Safety, Planned Extensions, Project Files & Docs, Licenses & Notices, About. Getting Started opens the Help Center on the Get Started tab. Longer pages (EasyEDA, gates, fleet map) stay in the side list.
 - **View > Theme**: Dark / Light (Bench palette planned for beta screenshots).
 
 Chat dock (Assistant) requires a configured model; sending without one shows an explicit error.
