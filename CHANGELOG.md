@@ -4,7 +4,7 @@
 
 - Added: welcome modal on first launch, and **File > Setup wizard** (tools, demo, gates, own board, optional EasyEDA Pro). A missing tool stays missing. `--screenshot` skips the modal.
 - Added: EasyEDA Pro desktop client probe (`EASYEDA_PRO_PATH`, PATH, then the per-user install path). The toolchain gate still requires `kicad-cli`.
-- Changed: Help menu is the 10-item suite. **Getting Started** opens the Help Center on Get Started. Help text is rendered markdown with a side tab list. `HELP.md` uses the seven standard headings. Longer manuals stay as further tabs.
+- Changed: Help menu is the suite from the craft menu standard, including Bundled Skills because `skills/boardcraft-operator/SKILL.md` ships with the repo. **Getting Started** opens the Help Center on Get Started. Help text is rendered markdown with a side tab list. `HELP.md` uses the seven standard headings. Longer manuals stay as further tabs.
 - Added: `docs/ONBOARDING.md` and `INSTALL.md` for KiCad, BetterSPICE, and the EasyEDA account.
 
 ## 0.4.0 - 2026-12-12

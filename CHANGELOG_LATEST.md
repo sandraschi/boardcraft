@@ -4,7 +4,7 @@ Changes since v0.4.0:
 
 - Welcome modal on first launch, and File > Setup wizard. The wizard checks KiCad, BetterSPICE, and optional EasyEDA Pro, can load the demo, and can run the gates. It does not install tools, and a missing tool stays missing.
 - EasyEDA Pro client probe. Gates still use kicad-cli and bspice.
-- Help menu matches the craft Help suite (Getting Started through About). The Help Center renders markdown in a side-tab window.
+- Help menu matches the craft Help suite (Getting Started through About), plus Bundled Skills for the operator skill that ships in the repo. The Help Center renders markdown in a side-tab window.
 - docs/ONBOARDING.md records account and cost: BoardCraft, KiCad, and the EasyEDA editor are free; EasyEDA sign-in is a JLCPCB account; paid EasyEDA plans are optional.
 
 ## Install

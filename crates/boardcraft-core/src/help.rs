@@ -9,6 +9,7 @@ pub const OTHER_CRAFTS: &str = include_str!("../../../docs/help/OTHER_CRAFTS.md"
 pub const FLEET_MAP: &str = include_str!("../../../docs/help/FLEET_MAP.md");
 pub const SASCHIROB_DOGFOOD: &str = include_str!("../../../docs/SASCHIROB_DOGFOOD.md");
 pub const HELP_MD: &str = include_str!("../../../HELP.md");
+pub const OPERATOR_SKILL: &str = include_str!("../../../skills/boardcraft-operator/SKILL.md");
 
 /// The seven `HELP.md` sections the Help Center tabs are named after.
 pub const HELP_SECTIONS: &[&str] = &[
@@ -81,6 +82,7 @@ impl HelpPanel {
                 HelpTopic::Easyeda,
                 HelpTopic::Gates,
                 HelpTopic::PitfallsManual,
+                HelpTopic::Skills,
             ],
             HelpPanel::Ecosystem => &[
                 HelpTopic::OtherCrafts,
@@ -115,6 +117,7 @@ pub enum HelpTopic {
     SaschirobDogfood,
     OtherCraftsManual,
     FullManual,
+    Skills,
 }
 
 impl HelpTopic {
@@ -128,6 +131,7 @@ impl HelpTopic {
         HelpTopic::Pitfalls,
         HelpTopic::Planned,
         HelpTopic::OtherCrafts,
+        HelpTopic::Skills,
         HelpTopic::SetupGuide,
         HelpTopic::UsageManual,
         HelpTopic::Easyeda,
@@ -153,7 +157,8 @@ impl HelpTopic {
             | HelpTopic::UsageManual
             | HelpTopic::Easyeda
             | HelpTopic::Gates
-            | HelpTopic::PitfallsManual => HelpPanel::Operator,
+            | HelpTopic::PitfallsManual
+            | HelpTopic::Skills => HelpPanel::Operator,
             HelpTopic::OtherCrafts
             | HelpTopic::OtherCraftsManual
             | HelpTopic::FleetMap
@@ -180,6 +185,7 @@ impl HelpTopic {
             HelpTopic::SaschirobDogfood => "Saschirob PDU",
             HelpTopic::OtherCraftsManual => "Other crafts manual",
             HelpTopic::FullManual => "Project Files & Docs",
+            HelpTopic::Skills => "Bundled Skills",
         }
     }
 
@@ -201,6 +207,7 @@ impl HelpTopic {
             HelpTopic::SaschirobDogfood => SASCHIROB_DOGFOOD,
             HelpTopic::OtherCraftsManual => OTHER_CRAFTS,
             HelpTopic::FullManual => HELP_MD,
+            HelpTopic::Skills => OPERATOR_SKILL,
         }
     }
 }

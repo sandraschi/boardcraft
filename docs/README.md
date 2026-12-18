@@ -30,6 +30,7 @@ The first seven tabs are the `## ` sections of `HELP.md`. The longer pages stay 
 | Tab | Source file |
 |-----|-------------|
 | Get Started, Functions, Usage, Tips & Tricks, Common Pitfalls & Safety, Planned Extensions, Other Crafts | sections of `HELP.md` |
+| Bundled Skills | `skills/boardcraft-operator/SKILL.md` |
 | Setup guide | `docs/help/GET_STARTED.md` |
 | Usage manual | `docs/help/USAGE.md` |
 | EasyEDA | `docs/help/EASYEDA.md` |

@@ -146,6 +146,8 @@ const GERMAN: &[(&str, &str)] = &[
     ),
     ("Common Pitfalls & Safety", "Häufige Fehler und Sicherheit"),
     ("Planned Extensions...", "Geplante Erweiterungen..."),
+    ("Bundled Skills...", "Mitgelieferte Skills..."),
+    ("Bundled Skills", "Mitgelieferte Skills"),
     ("Planned Extensions", "Geplante Erweiterungen"),
     (
         "Project Files & Docs...",
@@ -356,6 +358,10 @@ pub fn menu_bar(ui: &mut egui::Ui, actions: &mut MenuActions, l: AppLocale) {
                 actions.help_topic = Some(HelpTopic::Planned);
                 ui.close();
             }
+            if ui.button(l.t("Bundled Skills...")).clicked() {
+                actions.help_topic = Some(HelpTopic::Skills);
+                ui.close();
+            }
             if ui.button(l.t("Project Files & Docs...")).clicked() {
                 actions.help_topic = Some(HelpTopic::FullManual);
                 ui.close();
@@ -466,6 +472,7 @@ mod tests {
             "Tips & Tricks...",
             "Common Pitfalls & Safety...",
             "Planned Extensions...",
+            "Bundled Skills...",
             "Project Files & Docs...",
             "Licenses & Notices...",
             "About BoardCraft",
@@ -475,6 +482,7 @@ mod tests {
             "Tips & Tricks",
             "Common Pitfalls & Safety",
             "Planned Extensions",
+            "Bundled Skills",
             "Other Crafts",
             "Setup guide",
             "Usage manual",
