@@ -7,7 +7,7 @@ Target intake: https://getartcraft.com/beta
 ## Beta fit (summary)
 
 - **Pair with MakerCraft** in intake text (electronics design -> fab bench).
-- **Tier B at submit**, aiming Tier A after generic onboarding (install KiCad + BetterSPICE docs).
+- **Tier B at submit**. First launch now has a welcome modal and **File > Setup wizard** (KiCad, BetterSPICE, optional EasyEDA Pro). The narrative is `docs/ONBOARDING.md`.
 
 ## Repo gates
 

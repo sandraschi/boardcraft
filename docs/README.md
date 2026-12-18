@@ -9,7 +9,8 @@ Multilevel stack aligned with `docs/TIERED_PLAN.md` layer map. Start here if you
 | **L0 Strategic** | [PRD.md](PRD.md) | Storytold intake, sponsors | Why BoardCraft sits between LogicCraft and MakerCraft |
 | **L0 Strategic** | [MAKERCRAFT_BRIDGE.md](MAKERCRAFT_BRIDGE.md) | Fleet integrators | What stays in MakerCraft vs BoardCraft |
 | **L1 Product** | [help/GATES.md](help/GATES.md) | Makers, agents | Gate pipeline and workbenches |
-| **L1 Product** | [../HELP.md](../HELP.md) | Operators | Quick start, CLI, MCP (in-app Help Center mirrors this) |
+| **L1 Product** | [../HELP.md](../HELP.md) | Operators | Quick start, CLI, MCP (in-app Help Center tabs) |
+| **L1 Product** | [ONBOARDING.md](ONBOARDING.md) | First-time operators | KiCad, BetterSPICE, EasyEDA account and cost |
 | **L2 Domain** | [ARCHITECTURE.md](ARCHITECTURE.md) | Core engineers | Crates, adapters, subprocess boundary |
 | **L2 Domain** | [TIERED_PLAN.md](TIERED_PLAN.md) | Implementers | Tier 0-6 execution checklist |
 | **L4 Tier 3** | [TIER3_PLAN.md](TIER3_PLAN.md) | Implementers | Open project, fleet mesh, assistant |
@@ -22,19 +23,22 @@ Multilevel stack aligned with `docs/TIERED_PLAN.md` layer map. Start here if you
 
 ## In-app Help Center (Tier 2+)
 
-The egui **Help Center** uses a **horizontal panel row** (Operator | Ecosystem | Reference), then topic tabs. Sources are embedded at build time via `boardcraft-core::help`.
+The Help Center opens from **Help > Getting Started...** (and the other Help items) as a movable window with a side tab list. Markdown is rendered. Sources are embedded at build time via `boardcraft-core::help`.
 
-| Panel | Topic | Source file |
-|-------|-------|-------------|
-| Operator | Get Started | `docs/help/GET_STARTED.md` |
-| Operator | Usage | `docs/help/USAGE.md` |
-| Operator | EasyEDA | `docs/help/EASYEDA.md` |
-| Operator | Gates | `docs/help/GATES.md` |
-| Operator | Pitfalls | `docs/help/PITFALLS.md` |
-| Ecosystem | Fleet map | `docs/help/FLEET_MAP.md` |
-| Ecosystem | Saschirob PDU | `docs/SASCHIROB_DOGFOOD.md` |
-| Ecosystem | Other Crafts | `docs/help/OTHER_CRAFTS.md` |
-| Reference | HELP.md | `HELP.md` |
+The first seven tabs are the `## ` sections of `HELP.md`. The longer pages stay as further tabs:
+
+| Tab | Source file |
+|-----|-------------|
+| Get Started, Functions, Usage, Tips & Tricks, Common Pitfalls & Safety, Planned Extensions, Other Crafts | sections of `HELP.md` |
+| Setup guide | `docs/help/GET_STARTED.md` |
+| Usage manual | `docs/help/USAGE.md` |
+| EasyEDA | `docs/help/EASYEDA.md` |
+| Gates | `docs/help/GATES.md` |
+| Pitfalls manual | `docs/help/PITFALLS.md` |
+| Fleet map | `docs/help/FLEET_MAP.md` |
+| Saschirob PDU | `docs/SASCHIROB_DOGFOOD.md` |
+| Other crafts manual | `docs/help/OTHER_CRAFTS.md` |
+| Project Files & Docs | full `HELP.md` |
 
 ## Repo map
 

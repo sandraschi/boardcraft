@@ -15,6 +15,8 @@
 | **Hub** | [docs/README.md](docs/README.md) - reading order for agents and reviewers |
 | **L0 Product** | [docs/PRD.md](docs/PRD.md) |
 | **L1 Operator** | [HELP.md](HELP.md) + [docs/help/](docs/help/) (embedded in Help Center) |
+| **Onboarding** | [docs/ONBOARDING.md](docs/ONBOARDING.md) - KiCad, BetterSPICE, EasyEDA account and cost |
+| **Install** | [INSTALL.md](INSTALL.md) |
 | **L2 Engineering** | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/TIERED_PLAN.md](docs/TIERED_PLAN.md) |
 | **Integration** | [docs/MAKERCRAFT_BRIDGE.md](docs/MAKERCRAFT_BRIDGE.md) |
 | **Beta** | [docs/STORYTOLD_BETA_TODO.md](docs/STORYTOLD_BETA_TODO.md) |
