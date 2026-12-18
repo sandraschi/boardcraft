@@ -71,6 +71,28 @@ const GERMAN: &[(&str, &str)] = &[
     ("Window", "Fenster"),
     ("Help", "Hilfe"),
     ("Load demo", "Demo laden"),
+    ("Setup wizard", "Einrichtungsassistent"),
+    ("Welcome to BoardCraft", "Willkommen bei BoardCraft"),
+    ("Set up this machine", "Diesen Rechner einrichten"),
+    ("Look around", "Nur umsehen"),
+    ("Don't show this again", "Nicht mehr anzeigen"),
+    ("Back", "Zurück"),
+    ("Next", "Weiter"),
+    ("Finish", "Fertig"),
+    ("Close", "Schließen"),
+    ("Found", "Gefunden"),
+    ("Missing", "Fehlt"),
+    ("Re-check tools", "Werkzeuge neu prüfen"),
+    ("What this desk does", "Was dieser Platz macht"),
+    ("Tools on this machine", "Werkzeuge auf diesem Rechner"),
+    ("Load a demo", "Eine Demo laden"),
+    ("Run the gates", "Die Gates ausführen"),
+    ("Your own board", "Die eigene Platine"),
+    ("Done", "Fertig"),
+    ("Selected project", "Gewähltes Projekt"),
+    ("No project is selected yet.", "Noch kein Projekt gewählt."),
+    ("Load a demo first.", "Zuerst eine Demo laden."),
+    ("Open EasyEDA Pro", "EasyEDA Pro öffnen"),
     ("Exit", "Beenden"),
     ("Re-evaluate gates (refresh view)", "Gates neu auswerten"),
     ("Theme: Dark", "Design: Dunkel"),
@@ -143,6 +165,7 @@ pub struct MenuActions {
     pub command_palette: bool,
     pub import_kicad: bool,
     pub edit_limits: bool,
+    pub setup_wizard: bool,
     pub theme: Option<ThemeChoice>,
     pub locale: Option<AppLocale>,
 }
@@ -169,6 +192,7 @@ pub const COMMANDS: &[(&str, CommandFn)] = &[
     ("Load demo projects", |a| a.load_demo = true),
     ("Re-check tools and gates", |a| a.re_probe = true),
     ("Help Center", |a| a.help_center = true),
+    ("Setup wizard", |a| a.setup_wizard = true),
 ];
 
 /// How many leading entries of [`COMMANDS`] the Commands menu shows.
@@ -179,6 +203,10 @@ pub fn menu_bar(ui: &mut egui::Ui, actions: &mut MenuActions, l: AppLocale) {
         ui.menu_button(l.t("File"), |ui| {
             if ui.button(l.t("Load demo")).clicked() {
                 actions.load_demo = true;
+                ui.close();
+            }
+            if ui.button(l.t("Setup wizard")).clicked() {
+                actions.setup_wizard = true;
                 ui.close();
             }
             if ui.button(l.t("Exit")).clicked() {

@@ -11,7 +11,7 @@ BoardCraft orchestrates **KiCad** (`kicad-cli`) and **BetterSPICE** (`bspice`) w
 5. Open your own KiCad project, run the gates, and read the run log under
    `%LOCALAPPDATA%\boardcraft\runs\<project-id>\` before you order boards.
 
-Deeper docs: `docs/README.md` and in-app **Help > BoardCraft Help Center**.
+The first window is a welcome modal. **Set up this machine** opens the setup wizard. **File > Setup wizard** opens it again. Deeper docs: `docs/README.md` and in-app **Help > BoardCraft Help Center**.
 
 ## Functions
 

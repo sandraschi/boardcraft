@@ -4,6 +4,7 @@ mod board_viz;
 mod chat_assistant;
 mod help_ui;
 mod limits_ui;
+mod onboarding;
 mod shell;
 mod sim_viz;
 
@@ -279,6 +280,11 @@ struct BoardCraftApp {
     limits_editor: limits_ui::LimitsEditor,
     sidebar_projects: Vec<(String, String)>,
     shot: Option<ShotPlan>,
+    db_path: PathBuf,
+    toolchain_probe: serde_json::Value,
+    welcome_open: bool,
+    wizard_open: bool,
+    wizard_step: usize,
 }
 
 impl BoardCraftApp {
@@ -329,6 +335,11 @@ impl BoardCraftApp {
             limits_editor: limits_ui::LimitsEditor::new(),
             sidebar_projects: Vec::new(),
             shot: None,
+            db_path: path,
+            toolchain_probe: serde_json::Value::Null,
+            welcome_open: false,
+            wizard_open: false,
+            wizard_step: 0,
         };
         app.refresh_sidebar_projects();
         app.refresh_toolchain_probe();
@@ -351,12 +362,16 @@ impl BoardCraftApp {
     fn refresh_toolchain_probe(&mut self) {
         match dispatch(&self.store, Command::ProbeToolchain) {
             Ok(v) => {
+                self.toolchain_probe = v.clone();
                 self.toolchain_text = shorten_home(
                     &serde_json::to_string_pretty(&v)
                         .unwrap_or_else(|_| format!("{{\"raw\":{}}}", v)),
                 );
             }
-            Err(e) => self.toolchain_text = shorten_home(&format!("probe error: {e}")),
+            Err(e) => {
+                self.toolchain_probe = serde_json::Value::Null;
+                self.toolchain_text = shorten_home(&format!("probe error: {e}"));
+            }
         }
     }
 
@@ -522,6 +537,11 @@ impl BoardCraftApp {
         }
         if actions.import_kicad {
             self.import_open = true;
+        }
+        if actions.setup_wizard {
+            self.welcome_open = false;
+            self.wizard_open = true;
+            self.wizard_step = 0;
         }
         if let Some(locale) = actions.locale {
             self.locale = locale;
@@ -866,6 +886,75 @@ impl BoardCraftApp {
             }
         }
     }
+
+    fn render_onboarding(&mut self, ctx: &egui::Context) {
+        let welcome = onboarding::show_welcome(ctx, &mut self.welcome_open, self.locale);
+        if welcome.open_wizard {
+            self.wizard_open = true;
+            self.wizard_step = 0;
+        }
+        let project = self.project_id();
+        let wizard = onboarding::show_wizard(
+            ctx,
+            &mut self.wizard_open,
+            &mut self.wizard_step,
+            self.locale,
+            &self.toolchain_probe,
+            project.as_deref(),
+            &self.last_action,
+        );
+        self.apply_onboarding(welcome);
+        self.apply_onboarding(wizard);
+    }
+
+    fn apply_onboarding(&mut self, action: onboarding::OnboardingAction) {
+        if action.mark_seen {
+            match onboarding::mark_seen(&self.db_path) {
+                Ok(()) => self.welcome_open = false,
+                Err(e) => self.last_action = format!("Could not remember the welcome choice: {e}"),
+            }
+        }
+        if action.re_probe {
+            self.refresh_toolchain_probe();
+        }
+        if action.load_demo {
+            let mut actions = MenuActions {
+                load_demo: true,
+                ..MenuActions::default()
+            };
+            self.handle_menus(&mut actions);
+        }
+        if action.run_gates {
+            if let Some(id) = self.project_id() {
+                self.run_cmd(Command::RunTier2Walkthrough { project_id: id });
+            } else {
+                self.last_action = "Load a demo before running the gates.".into();
+            }
+        }
+        if action.open_import {
+            self.import_open = true;
+        }
+        if action.launch_easyeda {
+            match self
+                .toolchain_probe
+                .get("easyeda_pro")
+                .and_then(serde_json::Value::as_str)
+            {
+                Some(path) if !path.trim().is_empty() => {
+                    if let Err(e) = onboarding::launch_exe(path) {
+                        self.last_action = e;
+                    } else {
+                        self.last_action = "Opened EasyEDA Pro.".into();
+                    }
+                }
+                _ => {
+                    self.last_action =
+                        "EasyEDA Pro was not found. winget install --id JLC.EasyEDA.Pro --exact --scope user"
+                            .into();
+                }
+            }
+        }
+    }
 }
 
 impl eframe::App for BoardCraftApp {
@@ -955,6 +1044,7 @@ impl eframe::App for BoardCraftApp {
             self.locale,
         );
         self.render_import_dialog(ui.ctx());
+        self.render_onboarding(ui.ctx());
         self.drive_screenshot(ui.ctx());
     }
 }
@@ -1082,6 +1172,9 @@ fn main() -> eframe::Result<()> {
             })?;
             if let Some(theme) = theme {
                 apply_theme(&cc.egui_ctx, theme);
+            }
+            if shot_for_app.is_none() && !onboarding::is_seen(&app.db_path) {
+                app.welcome_open = true;
             }
             app.apply_cli_view(&cli_args)
                 .map_err(|e| eframe::Error::AppCreation(e.into()))?;

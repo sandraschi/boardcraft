@@ -14,6 +14,7 @@
 ## Desktop app (Tier 2 shell)
 
 - **Eight menus**: File, Edit, View, Insert, Modify, Commands, Window, Help (per fleet craft menu standard).
+- **Welcome modal** on first launch, then **File > Setup wizard** (also in the command palette). The wizard probes KiCad, BetterSPICE, and EasyEDA Pro, can load the demo, and can run the gates. It does not install those tools for you.
 - **Sidebar workbenches**: Gates, Schematic, Simulation, Board, Fabrication, Assistant.
 - **Help > BoardCraft Help Center**: embedded docs from `docs/help/` plus full `HELP.md`.
 - **View > Theme**: Dark / Light (Bench palette planned for beta screenshots).

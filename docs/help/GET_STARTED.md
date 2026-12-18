@@ -26,6 +26,8 @@ Or run the steps manually: `cargo test --workspace`, `cargo run -p boardcraft-ap
 
 ## 3. First project (demo)
 
+The first launch opens a welcome window. **Set up this machine** starts the setup wizard (tools, demo, gates, your own board). **Look around** closes it until the next launch. **Don't show this again** writes `%LOCALAPPDATA%\boardcraft\welcome-seen`. **File > Setup wizard** opens the steps later. Screenshot runs (`--screenshot`) skip the welcome window.
+
 1. Launch `cargo run -p boardcraft-app` or use CLI below.
 2. **File > Load demo** (or toolbar Load demo).
 3. **Commands > Run all gates** (toolchain, ERC, spice import and transient, DRC when the project has a board), then **Commands > Export fabrication pack**. `saschirob-pdu-01` goes green on all five gates; `demo-pcb-01` (bare RF board) passes DRC and fabrication; ERC and simulation are skipped.
