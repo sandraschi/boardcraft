@@ -3,8 +3,9 @@
 BoardCraft is one leg of the Storytold maker stack:
 
 ```
-LogicCraft  ->  BoardCraft  ->  MakerCraft
-(digital)       (KiCad + SPICE)   (CNC, print, reflow)
+LogicCraft -> BoardCraft -> MakerCraft
+(digital)     EasyEDA Pro layout, KiCad gates, BetterSPICE
+              CNC, print, reflow sit in MakerCraft
 ```
 
 ## MakerCraft (physical bench)
@@ -15,9 +16,15 @@ Handoff artifact (planned): gate summary JSON + gerber zip path + BOM CSV path t
 
 See `docs/MAKERCRAFT_BRIDGE.md`.
 
-## kicad-mcp (fleet Python server)
+## EasyEDA Pro (layout editor)
 
-Use kicad-mcp when an agent must **edit** schematics or boards over KiCad IPC. Use BoardCraft when the agent must **prove** ERC/DRC/simulation gates on a manifest.
+EasyEDA Pro is the free desktop editor BoardCraft probes for new layout work (LCSC parts, JLCPCB). The toolchain snapshot field `easyeda_pro` is the path to `easyeda-pro.exe`. The same binary is the vendor CLI and an MCP server (`easyeda-pro --mcp stdio`). It does not replace the KiCad gates: `toolchain_ready` still requires `kicad-cli`.
+
+Full writeup: `mcp-central-docs/integrations/easyeda/README.md`.
+
+## kicad-mcp (side tool)
+
+kicad-mcp stays the side tool for KiCad files: IPC edits, library search, and headless exports on `.kicad_sch` / `.kicad_pcb`. BoardCraft still proves ERC, DRC, simulation, and the fabrication pack with `kicad-cli` and `bspice`.
 
 ## LogicCraft
 

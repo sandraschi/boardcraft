@@ -1,3 +1,4 @@
+pub mod easyeda;
 pub mod kicad;
 pub mod ngspice;
 pub mod process;
@@ -12,6 +13,7 @@ pub fn probe_toolchain() -> Result<ToolchainSnapshot> {
         kicad_cli: kicad::resolve_cli_path(),
         bspice: spice::resolve_cli_path(),
         ngspice: ngspice::resolve_cli_path(),
+        easyeda_pro: easyeda::resolve_exe_path(),
     })
 }
 

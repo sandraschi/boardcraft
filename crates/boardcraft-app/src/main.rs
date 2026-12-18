@@ -903,7 +903,7 @@ impl eframe::App for BoardCraftApp {
             );
             ui.separator();
             ui.heading(self.locale.t("Toolchain"));
-            ui.label("KICAD_CLI_PATH / BSPICE_PATH");
+            ui.label("KICAD_CLI_PATH / BSPICE_PATH / EASYEDA_PRO_PATH");
             ui.add(
                 egui::TextEdit::multiline(&mut self.toolchain_text)
                     .font(egui::TextStyle::Monospace)

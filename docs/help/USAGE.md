@@ -6,6 +6,7 @@
 |----------|---------|
 | `KICAD_CLI_PATH` | Full path to `kicad-cli` if not on PATH |
 | `BSPICE_PATH` | Full path to `bspice.exe` |
+| `EASYEDA_PRO_PATH` | Full path to `easyeda-pro.exe` if it is not under `%LOCALAPPDATA%\Programs\easyeda-pro\` or on PATH |
 | `BOARDCRAFT_REPO_ROOT` | Resolve relative fixture and seed paths |
 | Project `root_path` | `electronics/saschirob-pdu` or `fleet:saschirob-pdu` resolves under `BOARDCRAFT_REPO_ROOT` |
 | `BOARDCRAFT_READ_ROOT` / `BOARDCRAFT_WRITE_ROOT` | MCP automation sandboxes (required for `mcp` subcommand) |
@@ -58,12 +59,19 @@ Tools include `boardcraft_run_tier2`, `boardcraft_run_drc`, `boardcraft_run_gerb
 
 JSON arguments use `project_id` for project-scoped operations.
 
+## EasyEDA Pro
+
+EasyEDA Pro is the free layout editor. Install, sign-in, half-offline mode, `open` / `session close`, and `--mcp stdio` are in [EASYEDA.md](EASYEDA.md) (Help Center topic **EasyEDA**).
+
+BoardCraft only probes the exe (`easyeda_pro` on the toolchain JSON, **Re-probe** in the sidebar). `toolchain_ready` still requires `kicad-cli`. Set `EASYEDA_PRO_PATH` when the exe is not on PATH and not under `%LOCALAPPDATA%\Programs\easyeda-pro\`.
+
 ## MCP vs kicad-mcp / bspice mcp
 
 | Server | Owns |
 |--------|------|
-| **BoardCraft** | Project gate manifest, batch walkthroughs, fab readiness |
-| **kicad-mcp** | KiCad IPC edits, React dashboard |
+| **BoardCraft** | Project gate manifest, batch walkthroughs, fab readiness. Probes EasyEDA Pro. Does not drive it |
+| **EasyEDA Pro** | Layout editor, its own CLI, and `easyeda-pro --mcp stdio` |
+| **kicad-mcp** | KiCad IPC edits, React dashboard (side tool) |
 | **bspice mcp** | In-editor SPICE agent tools |
 
 BoardCraft calls **CLI binaries** only; it does not replace those MCP servers.

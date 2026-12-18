@@ -98,15 +98,20 @@ pub fn refresh_toolchain(store: &BoardStore, project_id: &str) -> Result<()> {
     let mut p = store.get_project(project_id)?;
     let log_dir = adapters::runs_dir_for(project_id);
     p.toolchain = adapters::refresh_toolchain_on_disk(&log_dir)?;
+    let easy = if p.toolchain.easyeda_pro.is_some() {
+        "; EasyEDA Pro client found"
+    } else {
+        ""
+    };
     let (status, msg) = if p.toolchain.kicad_cli.is_some() {
         let note = if p.toolchain.bspice.is_some() {
-            "KiCad CLI and bspice found".to_string()
+            format!("KiCad CLI and bspice found{easy}")
         } else {
-            "KiCad CLI found; bspice not found (simulation blocked until installed)".to_string()
+            format!("KiCad CLI found; bspice not found (simulation blocked until installed){easy}")
         };
         (GateStatus::Pass, note)
     } else {
-        (GateStatus::Fail, "kicad-cli not found".to_string())
+        (GateStatus::Fail, format!("kicad-cli not found{easy}"))
     };
     record(store, &mut p, GateId::ToolchainReady, status, msg, None)
 }

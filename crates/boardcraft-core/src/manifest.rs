@@ -130,6 +130,11 @@ pub struct ToolchainSnapshot {
     pub bspice: Option<String>,
     #[serde(default)]
     pub ngspice: Option<String>,
+    /// EasyEDA Pro desktop client (`easyeda-pro.exe`). Present means the editor
+    /// and its vendor CLI are installed. It does not satisfy `toolchain_ready`;
+    /// that gate still requires `kicad-cli`.
+    #[serde(default)]
+    pub easyeda_pro: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

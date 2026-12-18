@@ -193,6 +193,7 @@ pub(crate) fn apply_demo_toolchain_pass(project: &mut BoardProject) {
         kicad_cli: Some("demo-kicad-cli".into()),
         bspice: Some("demo-bspice".into()),
         ngspice: None,
+        easyeda_pro: None,
     };
     project.set_gate(
         GateId::ToolchainReady,
@@ -267,6 +268,7 @@ mod tests {
                 kicad_cli: None,
                 bspice: None,
                 ngspice: None,
+                easyeda_pro: None,
             },
             is_demo: true,
         }
