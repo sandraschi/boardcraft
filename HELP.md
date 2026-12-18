@@ -4,7 +4,7 @@
 
 BoardCraft orchestrates **KiCad** (`kicad-cli`) and **BetterSPICE** (`bspice`) with explicit ERC, simulation, DRC, and fabrication gates. Pair it with **MakerCraft** on the bench.
 
-1. Install KiCad 10 and BetterSPICE. Set `BSPICE_PATH` to `bspice.exe` if needed.
+1. Install KiCad 10, EasyEDA Pro (free), and BetterSPICE. Set `BSPICE_PATH` or `EASYEDA_PRO_PATH` when the exe is not on PATH. EasyEDA usage: `docs/help/EASYEDA.md`. Gates still use KiCad and BetterSPICE.
 2. `.\start.ps1 -Smoke` or `cargo run -p boardcraft-app`.
 3. **File > Load demo**, then **Commands > Run all gates** on `saschirob-pdu-01` (schematic and board, goes green) or `demo-psu-01` (schematic only, ERC and simulation).
 4. `demo-pcb-01` (microwave RF board, no schematic) passes DRC and exports a bare-board fabrication pack; ERC and simulation are skipped because there is no schematic.
@@ -52,11 +52,12 @@ cargo run -p boardcraft-mcp -- run-drc --project-id demo-pcb-01
 
 ## Other Crafts
 
-**MakerCraft** (CNC/print/reflow), **LogicCraft** (digital), **kicad-mcp** (IPC edits). See `docs/help/OTHER_CRAFTS.md`.
+**MakerCraft** (CNC/print/reflow), **LogicCraft** (digital), **EasyEDA Pro** (layout), **kicad-mcp** (KiCad side tool). See `docs/help/OTHER_CRAFTS.md` and `docs/help/EASYEDA.md`.
 
 - **LogicCraft** (digital) comes before BoardCraft, **MakerCraft** (CNC, print, reflow) after it.
   The hand-off to MakerCraft (gate summary, gerber zip, BOM) is planned, not built.
-- **kicad-mcp** edits schematics and boards over KiCad IPC; BoardCraft proves the gates.
+- **EasyEDA Pro** is the free layout editor. BoardCraft probes `easyeda-pro.exe`. Drive it with its own CLI (`docs/help/EASYEDA.md`).
+- **kicad-mcp** edits KiCad schematics and boards over IPC. BoardCraft proves the KiCad gates.
 - **RobotCraft**: the Saschirob PDU is dogfooded here (`saschirob-pdu-01`); no crate dependency.
 
 ## Pitfalls

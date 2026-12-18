@@ -2,6 +2,7 @@
 
 pub const GET_STARTED: &str = include_str!("../../../docs/help/GET_STARTED.md");
 pub const USAGE: &str = include_str!("../../../docs/help/USAGE.md");
+pub const EASYEDA: &str = include_str!("../../../docs/help/EASYEDA.md");
 pub const GATES: &str = include_str!("../../../docs/help/GATES.md");
 pub const PITFALLS: &str = include_str!("../../../docs/help/PITFALLS.md");
 pub const OTHER_CRAFTS: &str = include_str!("../../../docs/help/OTHER_CRAFTS.md");
@@ -36,6 +37,7 @@ impl HelpPanel {
             HelpPanel::Operator => &[
                 HelpTopic::GetStarted,
                 HelpTopic::Usage,
+                HelpTopic::Easyeda,
                 HelpTopic::Gates,
                 HelpTopic::Pitfalls,
             ],
@@ -57,6 +59,7 @@ impl HelpPanel {
 pub enum HelpTopic {
     GetStarted,
     Usage,
+    Easyeda,
     Gates,
     Pitfalls,
     FleetMap,
@@ -69,6 +72,7 @@ impl HelpTopic {
     pub const ALL: &[HelpTopic] = &[
         HelpTopic::GetStarted,
         HelpTopic::Usage,
+        HelpTopic::Easyeda,
         HelpTopic::Gates,
         HelpTopic::Pitfalls,
         HelpTopic::FleetMap,
@@ -79,9 +83,11 @@ impl HelpTopic {
 
     pub fn panel(self) -> HelpPanel {
         match self {
-            HelpTopic::GetStarted | HelpTopic::Usage | HelpTopic::Gates | HelpTopic::Pitfalls => {
-                HelpPanel::Operator
-            }
+            HelpTopic::GetStarted
+            | HelpTopic::Usage
+            | HelpTopic::Easyeda
+            | HelpTopic::Gates
+            | HelpTopic::Pitfalls => HelpPanel::Operator,
             HelpTopic::FleetMap | HelpTopic::SaschirobDogfood | HelpTopic::OtherCrafts => {
                 HelpPanel::Ecosystem
             }
@@ -93,6 +99,7 @@ impl HelpTopic {
         match self {
             HelpTopic::GetStarted => "Get Started",
             HelpTopic::Usage => "Usage",
+            HelpTopic::Easyeda => "EasyEDA",
             HelpTopic::Gates => "Gates",
             HelpTopic::Pitfalls => "Pitfalls",
             HelpTopic::FleetMap => "Fleet map",
@@ -106,6 +113,7 @@ impl HelpTopic {
         match self {
             HelpTopic::GetStarted => GET_STARTED,
             HelpTopic::Usage => USAGE,
+            HelpTopic::Easyeda => EASYEDA,
             HelpTopic::Gates => GATES,
             HelpTopic::Pitfalls => PITFALLS,
             HelpTopic::FleetMap => FLEET_MAP,
@@ -124,8 +132,9 @@ External tools (not bundled, user-installed):
 
 - KiCad (GPL) - invoked as kicad-cli subprocess only
 - BetterSPICE (AGPL + Commons Clause) - invoked as bspice subprocess only
+- EasyEDA Pro (proprietary freeware) - user-installed desktop client. BoardCraft only records the exe path
 
-BoardCraft does not redistribute KiCad, BetterSPICE, or vendor model libraries.
+BoardCraft does not redistribute KiCad, BetterSPICE, EasyEDA, or vendor model libraries.
 "#;
 
 pub const ABOUT_TEXT: &str = concat!(

@@ -28,6 +28,7 @@ The egui **Help Center** uses a **horizontal panel row** (Operator | Ecosystem |
 |-------|-------|-------------|
 | Operator | Get Started | `docs/help/GET_STARTED.md` |
 | Operator | Usage | `docs/help/USAGE.md` |
+| Operator | EasyEDA | `docs/help/EASYEDA.md` |
 | Operator | Gates | `docs/help/GATES.md` |
 | Operator | Pitfalls | `docs/help/PITFALLS.md` |
 | Ecosystem | Fleet map | `docs/help/FLEET_MAP.md` |

@@ -7,6 +7,7 @@ BoardCraft is the **simulate-before-you-route** desk: KiCad ERC and DRC plus Bet
 | Tool | Windows | Env override |
 |------|---------|--------------|
 | KiCad 10 (stable) | [kicad.org/download](https://www.kicad.org/download/) | `KICAD_CLI_PATH` |
+| EasyEDA Pro (free layout editor) | `winget install --id JLC.EasyEDA.Pro --exact --scope user` | `EASYEDA_PRO_PATH` |
 | BetterSPICE desktop | [bspicesim.com](https://bspicesim.com/) or GitHub releases | `BSPICE_PATH` (full path to `bspice.exe`) |
 | Rust stable | rustup | - |
 
