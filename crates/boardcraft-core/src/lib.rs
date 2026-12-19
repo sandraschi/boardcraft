@@ -17,6 +17,7 @@ pub mod paths;
 pub mod pcb_parse;
 pub mod pcb_preview;
 pub mod pipeline;
+pub mod plot;
 pub mod skills;
 pub mod staleness;
 pub mod store;
@@ -35,6 +36,7 @@ pub use pcb_preview::{
     board_extents_from_pcb, preview_paths, refresh_kicad_preview, BoardExtents, PcbPreviewPaths,
 };
 pub use pipeline::{refresh_toolchain, run_erc, run_spice_import, run_spice_validate};
+pub use plot::{refresh_board_layer_plot, refresh_schematic_plots, PlotSheet, BOARD_LAYERS};
 pub use store::BoardStore;
 pub use viz::{
     colorful_layer_stack, default_tran_json_path, limit_bands, load_tran_plot, sample_tran_at,

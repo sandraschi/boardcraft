@@ -112,7 +112,7 @@ pub fn show_welcome(ctx: &egui::Context, open: &mut bool, locale: AppLocale) -> 
         .default_width(460.0)
         .show(ctx, |ui| {
             ui.label(locale.t(
-                "BoardCraft checks a board before you order it. KiCad runs ERC, DRC, and the fabrication pack. BetterSPICE runs the simulation. EasyEDA Pro is the free layout editor.",
+                "BoardCraft helps you check a circuit board before you order it. Load a sample project, run the checks, and only then make the files a factory needs.",
             ));
             ui.add_space(8.0);
             ui.horizontal(|ui| {

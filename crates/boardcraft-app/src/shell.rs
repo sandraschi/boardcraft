@@ -20,33 +20,55 @@ fn chrome_label(key: ChromeKey, locale: CraftLocale) -> &'static str {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Workbench {
+    Dashboard,
+    Projects,
     Gates,
     Schematic,
     Simulation,
     Board,
     Fabrication,
     Assistant,
+    Settings,
 }
 
 impl Workbench {
     pub const ALL: &[Workbench] = &[
+        Workbench::Dashboard,
+        Workbench::Projects,
         Workbench::Gates,
         Workbench::Schematic,
         Workbench::Simulation,
         Workbench::Board,
         Workbench::Fabrication,
         Workbench::Assistant,
+        Workbench::Settings,
     ];
 
     pub fn label(self) -> &'static str {
         match self {
-            Workbench::Gates => "Gates",
+            Workbench::Dashboard => "Dashboard",
+            Workbench::Projects => "Projects",
+            Workbench::Gates => "Checks",
             Workbench::Schematic => "Schematic",
             Workbench::Simulation => "Simulation",
             Workbench::Board => "Board",
-            Workbench::Fabrication => "Fabrication",
+            Workbench::Fabrication => "Manufacturing",
             Workbench::Assistant => "Assistant",
+            Workbench::Settings => "Settings",
         }
+    }
+
+    pub fn from_cli_name(name: &str) -> Option<Self> {
+        if name.eq_ignore_ascii_case("Gates") {
+            return Some(Workbench::Gates);
+        }
+        if name.eq_ignore_ascii_case("Fabrication") {
+            return Some(Workbench::Fabrication);
+        }
+        Self::ALL
+            .iter()
+            .copied()
+            .find(|w| w.label().eq_ignore_ascii_case(name))
     }
 }
 
@@ -78,6 +100,7 @@ pub struct MenuActions {
     pub import_kicad: bool,
     pub edit_limits: bool,
     pub setup_wizard: bool,
+    pub settings: bool,
     pub theme: Option<ThemeChoice>,
     pub locale: Option<AppLocale>,
 }
@@ -133,6 +156,11 @@ pub fn menu_bar(
         ui.menu_button(l.t("Edit"), |ui| {
             if ui.button(l.t("Re-evaluate gates (refresh view)")).clicked() {
                 actions.re_probe = true;
+                ui.close();
+            }
+            ui.separator();
+            if ui.button(l.t("Settings...")).clicked() {
+                actions.settings = true;
                 ui.close();
             }
         });
@@ -216,10 +244,7 @@ pub fn menu_bar(
             if ui.checkbox(chrome.chat_open, chat).changed() {
                 // The flag is the chat panel's open bit. Nothing else to store.
             }
-            if ui
-                .button(chrome_label(ChromeKey::LlmSettings, chrome.locale.locale))
-                .clicked()
-            {
+            if ui.button(l.t("Settings")).clicked() {
                 *chrome.settings_open = true;
                 ui.close();
             }
@@ -287,30 +312,8 @@ pub fn apply_theme(ctx: &egui::Context, theme: ThemeChoice) {
     ctx.set_visuals(visuals);
 }
 
-pub fn sidebar(
-    ui: &mut egui::Ui,
-    workbench: &mut Workbench,
-    projects: &[(String, String)],
-    selected_project: &mut Option<String>,
-    l: AppLocale,
-) {
-    ui.heading(l.t("Projects"));
-    ui.separator();
-    if projects.is_empty() {
-        ui.label(l.t("No projects. File > Load demo."));
-    } else {
-        for (id, name) in projects {
-            let picked = selected_project.as_deref() == Some(id.as_str());
-            if ui
-                .selectable_label(picked, format!("{name} ({id})"))
-                .clicked()
-            {
-                *selected_project = Some(id.clone());
-            }
-        }
-    }
-    ui.separator();
-    ui.heading(l.t("Workbenches"));
+pub fn sidebar(ui: &mut egui::Ui, workbench: &mut Workbench, l: AppLocale) {
+    ui.heading("BoardCraft");
     ui.separator();
     for wb in Workbench::ALL {
         if ui
@@ -330,11 +333,11 @@ mod tests {
     fn english_is_returned_unchanged_and_unknown_german_falls_back() {
         assert_eq!(AppLocale::English.t("Board"), "Board");
         assert_eq!(AppLocale::Deutsch.t("Board"), "Platine");
-        assert_eq!(AppLocale::Deutsch.t("Gates"), "Gates");
+        assert_eq!(AppLocale::Deutsch.t("Checks"), "Prüfungen");
     }
 
     /// The switch must not be a label that changes nothing: every menu title, every
-    /// command and every workbench but "Gates" and "Simulation" has a German text.
+    /// command and every workbench but "Simulation" has a German text.
     #[test]
     fn german_covers_menus_commands_and_workbenches() {
         let de = AppLocale::Deutsch;
@@ -347,7 +350,7 @@ mod tests {
             assert_ne!(de.t(label), *label, "command {label} has no German text");
         }
         for wb in Workbench::ALL {
-            let same_in_german = matches!(wb, Workbench::Gates | Workbench::Simulation);
+            let same_in_german = matches!(wb, Workbench::Simulation);
             assert_eq!(de.t(wb.label()) == wb.label(), same_in_german);
         }
     }
