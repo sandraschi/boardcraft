@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1 - 2026-12-19
+
+- Fixed: Help Center tabs sit in their own column, so a click changes the page. A shared markdown cache no longer keeps the first page on screen.
+- Added: craft chrome with skins, seven locales, a chat dock, LLM settings, and switches for the left sidebar and the button bar.
+- Added: workbench labels, gate status words, and BoardCraft gate messages in French, Spanish, Japanese, Korean, and Chinese. German already covered the menus. KiCad and BetterSPICE report lines stay in the tool language.
+- Added: owner's manual PDF and EPUB for this version.
+
 ## 0.5.0 - 2026-12-18
 
 - Added: welcome modal on first launch, and **File > Setup wizard** (tools, demo, gates, own board, optional EasyEDA Pro). A missing tool stays missing. `--screenshot` skips the modal.
