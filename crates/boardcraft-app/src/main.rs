@@ -4,6 +4,7 @@ mod board_viz;
 mod chat_assistant;
 mod help_ui;
 mod limits_ui;
+mod locale;
 mod onboarding;
 mod shell;
 mod sim_viz;
@@ -122,7 +123,7 @@ fn status_colour(status: GateStatus, dark: bool) -> egui::Color32 {
 
 /// One gate as the user must see it: evaluated against the files as they are now (so
 /// stale and blocked show up), with the home folder shortened.
-fn gate_line(project: &BoardProject, gate: GateId) -> String {
+fn gate_line(project: &BoardProject, gate: GateId, locale: AppLocale) -> String {
     evaluate_current(project)
         .into_iter()
         .find(|e| e.gate == gate)
@@ -130,8 +131,8 @@ fn gate_line(project: &BoardProject, gate: GateId) -> String {
             format!(
                 "{}: {} - {}",
                 gate.as_str(),
-                status_label(e.status),
-                shorten_home(&e.message)
+                locale.status_label(e.status),
+                locale.gate_message(&shorten_home(&e.message))
             )
         })
         .unwrap_or_default()
@@ -232,15 +233,8 @@ fn open_store(path: &Path) -> Option<BoardStore> {
     BoardStore::open_in_memory().ok()
 }
 
-fn status_label(status: GateStatus) -> &'static str {
-    match status {
-        GateStatus::Pass => "PASS",
-        GateStatus::Fail => "FAIL",
-        GateStatus::Blocked => "BLOCKED",
-        GateStatus::Skipped => "SKIP",
-        GateStatus::Stale => "STALE",
-        GateStatus::Unknown => "UNKNOWN",
-    }
+fn status_label(status: GateStatus, locale: AppLocale) -> &'static str {
+    locale.status_label(status)
 }
 
 struct BoardCraftApp {
@@ -570,12 +564,12 @@ impl BoardCraftApp {
     }
 
     fn render_gates(&mut self, ui: &mut egui::Ui) {
-        ui.heading("Gates workbench");
+        ui.heading(self.locale.t("Gates workbench"));
         if let Some(id) = self.project_id() {
-            ui.label(format!("Project: {id}"));
+            ui.label(format!("{}: {id}", self.locale.t("Project")));
         }
         if !self.last_action.is_empty() {
-            ui.label("Last action:");
+            ui.label(self.locale.t("Last action"));
             ui.monospace(&self.last_action);
         }
         ui.separator();
@@ -586,24 +580,25 @@ impl BoardCraftApp {
                 .and_then(|pid| self.store.get_project(pid).ok()),
         ) {
             let evals = evaluate_current(&project);
+            let locale = self.locale;
             egui::Grid::new("gate_grid").show(ui, |ui| {
-                ui.label("Gate");
-                ui.label("Status");
-                ui.label("Message");
+                ui.label(locale.t("Gate"));
+                ui.label(locale.t("Status"));
+                ui.label(locale.t("Message"));
                 ui.end_row();
                 for ev in evals {
                     ui.label(ev.gate.as_str());
                     ui.colored_label(
                         status_colour(ev.status, ui.visuals().dark_mode),
-                        status_label(ev.status),
+                        status_label(ev.status, locale),
                     );
-                    ui.label(shorten_home(&ev.message));
+                    ui.label(locale.gate_message(&shorten_home(&ev.message)));
                     ui.end_row();
                 }
             });
         }
         ui.separator();
-        ui.collapsing("Raw gate JSON", |ui| {
+        ui.collapsing(self.locale.t("Raw gate JSON"), |ui| {
             ui.add(
                 egui::TextEdit::multiline(&mut self.gate_text)
                     .font(egui::TextStyle::Monospace)
@@ -614,7 +609,7 @@ impl BoardCraftApp {
     }
 
     fn render_schematic(&mut self, ui: &mut egui::Ui) {
-        ui.heading("Schematic");
+        ui.heading(self.locale.t("Schematic"));
         if let (Some(_id), Some(project)) = (
             self.project_id(),
             self.project_id()
@@ -622,14 +617,17 @@ impl BoardCraftApp {
                 .and_then(|pid| self.store.get_project(pid).ok()),
         ) {
             if project.schematic_relpath.trim().is_empty() {
-                ui.label("PCB-only project: there is no schematic, so ERC is skipped.");
+                ui.label(
+                    self.locale
+                        .t("PCB-only project: there is no schematic, so ERC is skipped."),
+                );
             } else {
                 ui.label(shorten_home(&format!(
                     "Schematic: {}/{}",
                     project.root_path, project.schematic_relpath
                 )));
             }
-            ui.label(gate_line(&project, GateId::SchematicErc));
+            ui.label(gate_line(&project, GateId::SchematicErc, self.locale));
             ui.separator();
             let report = violations::erc_report_path(&project.id);
             render_violations(
@@ -639,12 +637,12 @@ impl BoardCraftApp {
                 report.is_file().then(|| violations::load_erc(&report)),
             );
         } else {
-            ui.label("Load a project from File > Load demo.");
+            ui.label(self.locale.t("Load a project from File > Load demo."));
         }
     }
 
     fn render_simulation(&mut self, ui: &mut egui::Ui) {
-        ui.heading("Simulation");
+        ui.heading(self.locale.t("Simulation"));
         self.refresh_viz_cache();
         if let (Some(_id), Some(project)) = (
             self.project_id(),
@@ -681,12 +679,16 @@ impl BoardCraftApp {
                     "BetterSPICE circuit: {name} (beside the schematic)"
                 ));
             }
-            ui.label(gate_line(&project, GateId::SimulationTransient));
-            ui.label("Sim limits:");
+            ui.label(gate_line(
+                &project,
+                GateId::SimulationTransient,
+                self.locale,
+            ));
+            ui.label(self.locale.t("Sim limits"));
             egui::Grid::new("sim_limits").show(ui, |ui| {
-                ui.label("Probe");
-                ui.label("Min");
-                ui.label("Max");
+                ui.label(self.locale.t("Probe"));
+                ui.label(self.locale.t("Min"));
+                ui.label(self.locale.t("Max"));
                 ui.end_row();
                 for lim in &project.sim_limits {
                     ui.label(&lim.probe);
@@ -699,7 +701,7 @@ impl BoardCraftApp {
     }
 
     fn render_board(&mut self, ui: &mut egui::Ui) {
-        ui.heading("Board");
+        ui.heading(self.locale.t("Board"));
         self.refresh_viz_cache();
         if let (Some(_id), Some(project)) = (
             self.project_id(),
@@ -709,25 +711,41 @@ impl BoardCraftApp {
         ) {
             match &project.board_pcb_relpath {
                 Some(pcb) => {
-                    ui.label(shorten_home(&format!("PCB: {}/{}", project.root_path, pcb)));
+                    ui.label(shorten_home(&format!(
+                        "{}: {}/{}",
+                        self.locale.t("PCB"),
+                        project.root_path,
+                        pcb
+                    )));
                 }
                 None => {
-                    ui.label(
+                    ui.label(self.locale.t(
                         "Schematic-only project: no board to show until a .kicad_pcb is linked.",
-                    );
+                    ));
                 }
             }
             if project.board_pcb_relpath.is_some() && self.stack_model.is_none() {
-                ui.label("This PCB has no board outline on Edge.Cuts (or could not be read), so its size is unknown and nothing is drawn.");
+                ui.label(self.locale.t(
+                    "This PCB has no board outline on Edge.Cuts (or could not be read), so its size is unknown and nothing is drawn.",
+                ));
             }
             if let Some(model) = self.stack_model.as_ref() {
                 ui.horizontal(|ui| {
-                    ui.add(egui::Slider::new(&mut self.board_explode, 0.0..=1.0).text("Explode"));
-                    ui.add(egui::Slider::new(&mut self.board_yaw_deg, -60.0..=60.0).text("Yaw"));
+                    ui.add(
+                        egui::Slider::new(&mut self.board_explode, 0.0..=1.0)
+                            .text(self.locale.t("Explode")),
+                    );
+                    ui.add(
+                        egui::Slider::new(&mut self.board_yaw_deg, -60.0..=60.0)
+                            .text(self.locale.t("Yaw")),
+                    );
                     let mesh_ok = self.board_mesh.is_some();
                     ui.add_enabled(
                         mesh_ok,
-                        egui::Checkbox::new(&mut self.board_view_mesh, "3D GLB mesh"),
+                        egui::Checkbox::new(
+                            &mut self.board_view_mesh,
+                            self.locale.t("3D GLB mesh"),
+                        ),
                     );
                 });
                 let mode = if self.board_view_mesh && self.board_mesh.is_some() {
@@ -766,7 +784,7 @@ impl BoardCraftApp {
                 );
                 self.board_yaw_deg = board_viz::board_drag_yaw(&response, self.board_yaw_deg);
             }
-            ui.label(gate_line(&project, GateId::LayoutDrc));
+            ui.label(gate_line(&project, GateId::LayoutDrc, self.locale));
             if project.board_pcb_relpath.is_some() {
                 ui.separator();
                 let report = violations::drc_report_path(&project.id);
@@ -781,21 +799,21 @@ impl BoardCraftApp {
     }
 
     fn render_fabrication(&mut self, ui: &mut egui::Ui) {
-        ui.heading("Fabrication");
+        ui.heading(self.locale.t("Fabrication"));
         if let (Some(_id), Some(project)) = (
             self.project_id(),
             self.project_id()
                 .as_ref()
                 .and_then(|pid| self.store.get_project(pid).ok()),
         ) {
-            ui.label(gate_line(&project, GateId::FabricationBom));
+            ui.label(gate_line(&project, GateId::FabricationBom, self.locale));
             ui.separator();
             match &project.gerber_dir {
                 Some(dir) => {
                     ui.monospace(shorten_home(&format!("Pack folder: {dir}")));
                     let files = pack_files(Path::new(dir));
                     if files.is_empty() {
-                        ui.label("The pack folder is empty.");
+                        ui.label(self.locale.t("The pack folder is empty."));
                     } else {
                         ui.label(format!(
                             "{} files written by the last export (the gate above says whether the pack is complete and current):",
@@ -808,8 +826,8 @@ impl BoardCraftApp {
                                 egui::Grid::new("fab_file_grid")
                                     .striped(true)
                                     .show(ui, |ui| {
-                                        ui.strong("File");
-                                        ui.strong("Bytes");
+                                        ui.strong(self.locale.t("File"));
+                                        ui.strong(self.locale.t("Bytes"));
                                         ui.end_row();
                                         for (name, bytes) in &files {
                                             ui.monospace(name);
@@ -821,7 +839,9 @@ impl BoardCraftApp {
                     }
                 }
                 None => {
-                    ui.label("Nothing exported yet. Commands > Export fabrication pack, after DRC has passed.");
+                    ui.label(self.locale.t(
+                        "Nothing exported yet. Commands > Export fabrication pack, after DRC has passed.",
+                    ));
                 }
             }
         }
@@ -996,6 +1016,11 @@ impl eframe::App for BoardCraftApp {
             let picked = match loc {
                 AppLocale::English => craft_biz_ui::i18n::AppLocale::En,
                 AppLocale::Deutsch => craft_biz_ui::i18n::AppLocale::De,
+                AppLocale::Francais => craft_biz_ui::i18n::AppLocale::Fr,
+                AppLocale::Espanol => craft_biz_ui::i18n::AppLocale::Es,
+                AppLocale::Japanese => craft_biz_ui::i18n::AppLocale::Ja,
+                AppLocale::Korean => craft_biz_ui::i18n::AppLocale::Ko,
+                AppLocale::Chinese => craft_biz_ui::i18n::AppLocale::Zh,
             };
             self.chrome.locale.select(picked);
         }
@@ -1144,7 +1169,8 @@ impl BoardCraftApp {
         ctx.request_repaint();
     }
 
-    /// Apply the `--project`, `--workbench`, `--view`, `--scrub` and `--run` options.
+    /// Apply the `--project`, `--workbench`, `--view`, `--scrub`, `--run`,
+    /// `--help-center`, `--help-tab`, `--chat` and `--settings` options.
     fn apply_cli_view(&mut self, args: &[String]) -> Result<(), String> {
         if let Some(id) = arg_value(args, "--project") {
             self.store
@@ -1179,6 +1205,37 @@ impl BoardCraftApp {
                 });
                 self.run_cmd(Command::RunGerbers { project_id: id });
             }
+        }
+        if args.iter().any(|a| a == "--help-center") {
+            self.help_open = true;
+        }
+        if let Some(label) = arg_value(args, "--help-tab") {
+            self.help_tab = HelpTopic::SIDE
+                .iter()
+                .copied()
+                .find(|topic| topic.label().eq_ignore_ascii_case(&label))
+                .ok_or_else(|| format!("--help-tab {label}: unknown help topic"))?;
+            self.help_open = true;
+        }
+        if args.iter().any(|a| a == "--chat") {
+            self.chrome.chat.open = true;
+        }
+        if args.iter().any(|a| a == "--settings") {
+            self.chrome.settings_open = true;
+        }
+        if let Some(code) = arg_value(args, "--locale") {
+            let picked = match code.as_str() {
+                "en" => craft_biz_ui::i18n::AppLocale::En,
+                "de" => craft_biz_ui::i18n::AppLocale::De,
+                "fr" => craft_biz_ui::i18n::AppLocale::Fr,
+                "es" => craft_biz_ui::i18n::AppLocale::Es,
+                "ja" => craft_biz_ui::i18n::AppLocale::Ja,
+                "ko" => craft_biz_ui::i18n::AppLocale::Ko,
+                "zh" => craft_biz_ui::i18n::AppLocale::Zh,
+                other => return Err(format!("--locale {other}: expected en de fr es ja ko zh")),
+            };
+            self.chrome.locale.select(picked);
+            self.locale = self.chrome.domain_locale();
         }
         self.refresh_gates();
         Ok(())

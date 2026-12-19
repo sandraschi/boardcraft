@@ -43,10 +43,14 @@ impl StudioChrome {
     }
 
     pub fn domain_locale(&self) -> AppLocale {
-        if self.locale.locale.is_de() {
-            AppLocale::Deutsch
-        } else {
-            AppLocale::English
+        match self.locale.locale {
+            craft_biz_ui::i18n::AppLocale::En => AppLocale::English,
+            craft_biz_ui::i18n::AppLocale::De => AppLocale::Deutsch,
+            craft_biz_ui::i18n::AppLocale::Fr => AppLocale::Francais,
+            craft_biz_ui::i18n::AppLocale::Es => AppLocale::Espanol,
+            craft_biz_ui::i18n::AppLocale::Ja => AppLocale::Japanese,
+            craft_biz_ui::i18n::AppLocale::Ko => AppLocale::Korean,
+            craft_biz_ui::i18n::AppLocale::Zh => AppLocale::Chinese,
         }
     }
 
@@ -90,11 +94,7 @@ impl StudioChrome {
             craft_biz_ui::i18n::ChromeKey::LlmSettings,
             self.locale.locale,
         ));
-        let close = if self.locale.locale.is_de() {
-            "Schließen"
-        } else {
-            "Close"
-        };
+        let close = self.domain_locale().t("Close");
         if ui.button(close).clicked() {
             self.settings_open = false;
         }
