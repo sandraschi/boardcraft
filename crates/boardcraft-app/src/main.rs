@@ -7,6 +7,7 @@ mod limits_ui;
 mod onboarding;
 mod shell;
 mod sim_viz;
+mod studio;
 
 use board_viz::BoardViewMode;
 use boardcraft_core::gates::evaluate_current;
@@ -22,7 +23,9 @@ use boardcraft_core::{
     ProbeCursor, TranPlot, APP_VERSION,
 };
 use eframe::egui;
-use shell::{apply_theme, menu_bar, sidebar, AppLocale, MenuActions, Workbench};
+use shell::{
+    apply_theme, menu_bar, sidebar, AppLocale, DeskChrome, MenuActions, ThemeChoice, Workbench,
+};
 use std::path::{Path, PathBuf};
 
 fn run_smoke() -> i32 {
@@ -285,6 +288,7 @@ struct BoardCraftApp {
     welcome_open: bool,
     wizard_open: bool,
     wizard_step: usize,
+    chrome: studio::StudioChrome,
 }
 
 impl BoardCraftApp {
@@ -340,6 +344,7 @@ impl BoardCraftApp {
             welcome_open: false,
             wizard_open: false,
             wizard_step: 0,
+            chrome: studio::StudioChrome::load(),
         };
         app.refresh_sidebar_projects();
         app.refresh_toolchain_probe();
@@ -965,13 +970,38 @@ impl eframe::App for BoardCraftApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.chat.poll();
         let mut menu_actions = std::mem::take(&mut self.pending_actions);
+        let mut layout_dirty = false;
         egui::Panel::top("boardcraft_menubar").show(ui, |ui| {
-            menu_bar(ui, &mut menu_actions, self.locale);
+            let mut desk = DeskChrome {
+                layout: &mut self.chrome.layout,
+                skin: &mut self.chrome.skin,
+                locale: &mut self.chrome.locale,
+                chat_open: &mut self.chrome.chat.open,
+                settings_open: &mut self.chrome.settings_open,
+                layout_dirty: &mut layout_dirty,
+            };
+            menu_bar(ui, &mut menu_actions, self.locale, &mut desk);
         });
-
-        if let Some(theme) = menu_actions.theme.take() {
-            apply_theme(ui.ctx(), theme);
+        if layout_dirty {
+            self.chrome.save_layout();
         }
+        if let Some(theme) = menu_actions.theme.take() {
+            let skin = match theme {
+                ThemeChoice::Dark => craft_biz_ui::skins::SkinId::BattleConsole,
+                ThemeChoice::Light => craft_biz_ui::skins::SkinId::DaylightStudio,
+            };
+            self.chrome.pick_skin(skin);
+        }
+        if let Some(loc) = menu_actions.locale.take() {
+            let picked = match loc {
+                AppLocale::English => craft_biz_ui::i18n::AppLocale::En,
+                AppLocale::Deutsch => craft_biz_ui::i18n::AppLocale::De,
+            };
+            self.chrome.locale.select(picked);
+        }
+        self.locale = self.chrome.domain_locale();
+        self.chrome.apply_skin(ui.ctx());
+        self.chrome.llm.poll(ui.ctx());
         if ui.input(|i| {
             i.key_pressed(egui::Key::F1) || (i.modifiers.command && i.key_pressed(egui::Key::Slash))
         }) {
@@ -986,35 +1016,50 @@ impl eframe::App for BoardCraftApp {
         if ui.input(|i| i.modifiers.ctrl && i.key_pressed(egui::Key::K)) {
             self.command_palette_open = true;
         }
+        if ui.input(|i| i.modifiers.command && i.key_pressed(egui::Key::J)) {
+            self.chrome.chat.open = !self.chrome.chat.open;
+        }
+
+        if self.chrome.layout.quick {
+            let locale = self.locale;
+            egui::Panel::top("boardcraft_buttonbar").show(ui, |ui| {
+                self.chrome.button_bar(ui, &mut self.workbench, locale);
+            });
+        }
 
         let prev_project = self.selected_project.clone();
-        egui::Panel::left("boardcraft_sidebar").show(ui, |ui| {
-            sidebar(
-                ui,
-                &mut self.workbench,
-                &self.sidebar_projects,
-                &mut self.selected_project,
-                self.locale,
-            );
-            ui.separator();
-            ui.heading(self.locale.t("Toolchain"));
-            ui.label("KICAD_CLI_PATH / BSPICE_PATH / EASYEDA_PRO_PATH");
-            ui.add(
-                egui::TextEdit::multiline(&mut self.toolchain_text)
-                    .font(egui::TextStyle::Monospace)
-                    .desired_rows(8)
-                    .desired_width(f32::INFINITY),
-            );
-            if ui.button(self.locale.t("Re-probe")).clicked() {
-                self.refresh_toolchain_probe();
-            }
-        });
+        if self.chrome.layout.nav {
+            egui::Panel::left("boardcraft_sidebar").show(ui, |ui| {
+                sidebar(
+                    ui,
+                    &mut self.workbench,
+                    &self.sidebar_projects,
+                    &mut self.selected_project,
+                    self.locale,
+                );
+                ui.separator();
+                ui.heading(self.locale.t("Toolchain"));
+                ui.label("KICAD_CLI_PATH / BSPICE_PATH / EASYEDA_PRO_PATH");
+                ui.add(
+                    egui::TextEdit::multiline(&mut self.toolchain_text)
+                        .font(egui::TextStyle::Monospace)
+                        .desired_rows(8)
+                        .desired_width(f32::INFINITY),
+                );
+                if ui.button(self.locale.t("Re-probe")).clicked() {
+                    self.refresh_toolchain_probe();
+                }
+            });
+        }
 
         if prev_project != self.selected_project {
             self.viz_project_key = None;
             self.refresh_gates();
         }
         self.handle_menus(&mut menu_actions);
+        let project = self.selected_project.clone();
+        let status = self.status_line.clone();
+        self.chrome.chat_dock(ui, project.as_deref(), &status);
         // A real central panel: it paints the theme's background. Drawn straight on the
         // root, the light theme put dark text on the dark window clear colour.
         egui::CentralPanel::default().show(ui, |ui| {
@@ -1022,7 +1067,13 @@ impl eframe::App for BoardCraftApp {
             egui::ScrollArea::vertical()
                 .id_salt("workbench_scroll")
                 .auto_shrink([false, false])
-                .show(ui, |ui| self.render_workbench(ui));
+                .show(ui, |ui| {
+                    if self.chrome.settings_open {
+                        self.chrome.settings_page(ui);
+                    } else {
+                        self.render_workbench(ui);
+                    }
+                });
         });
         let mut limits_saved = false;
         self.limits_editor
@@ -1183,6 +1234,10 @@ fn main() -> eframe::Result<()> {
             })?;
             if let Some(theme) = theme {
                 apply_theme(&cc.egui_ctx, theme);
+                app.chrome.skin.skin = match theme {
+                    ThemeChoice::Light => craft_biz_ui::skins::SkinId::DaylightStudio,
+                    ThemeChoice::Dark => craft_biz_ui::skins::SkinId::BattleConsole,
+                };
             }
             if shot_for_app.is_none() && !onboarding::is_seen(&app.db_path) {
                 app.welcome_open = true;

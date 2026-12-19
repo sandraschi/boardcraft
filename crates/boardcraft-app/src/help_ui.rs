@@ -18,59 +18,76 @@ pub fn render_help_center(ctx: &egui::Context, open: &mut bool, tab: &mut HelpTo
     let screen = ctx.content_rect().size();
     let width = (screen.x * 0.75).clamp(screen.x.min(760.0), screen.x);
     let height = (screen.y * 0.80).clamp(screen.y.min(520.0), screen.y);
-    let current = *tab;
     egui::Window::new(l.t("BoardCraft Help Center"))
         .open(open)
         .default_size([width, height])
         .min_size([screen.x.min(760.0), screen.y.min(520.0)])
         .resizable(true)
         .show(ctx, |ui| {
-            ui.horizontal(|ui| {
-                ui.heading(l.t(current.label()));
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if ui.button(l.t("Copy")).clicked() {
-                        ui.ctx().copy_text(current.body().to_string());
-                    }
-                });
-            });
-            ui.separator();
+            // Two columns with reserved widths. A horizontal row that only
+            // set max_width let the body scroll area cover the tab buttons,
+            // so clicks never changed the page.
+            let raw_h = ui.available_height();
+            let body_h = if raw_h.is_finite() {
+                raw_h.max(280.0)
+            } else {
+                520.0
+            };
             ui.horizontal_top(|ui| {
-                ui.set_min_height(ui.available_height());
-                egui::ScrollArea::vertical()
-                    .id_salt("boardcraft_help_tabs")
-                    .max_width(220.0)
-                    .show(ui, |ui| {
-                        ui.set_width(200.0);
-                        ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
-                        for topic in HelpTopic::SIDE {
-                            let selected = current == *topic;
-                            if ui
-                                .add(egui::Button::selectable(selected, l.t(topic.label())).wrap())
-                                .clicked()
-                            {
-                                *tab = *topic;
-                            }
-                        }
-                    });
+                ui.allocate_ui_with_layout(
+                    egui::vec2(220.0, body_h),
+                    egui::Layout::top_down(egui::Align::Min),
+                    |ui| {
+                        egui::ScrollArea::vertical()
+                            .id_salt("boardcraft_help_tabs")
+                            .auto_shrink([false, false])
+                            .show(ui, |ui| {
+                                ui.set_width(200.0);
+                                ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Wrap);
+                                for topic in HelpTopic::SIDE {
+                                    if ui
+                                        .selectable_label(*tab == *topic, l.t(topic.label()))
+                                        .clicked()
+                                    {
+                                        *tab = *topic;
+                                    }
+                                }
+                            });
+                    },
+                );
                 ui.separator();
-                egui::ScrollArea::vertical()
-                    .id_salt(("boardcraft_help_body", current.label()))
-                    .show(ui, |ui| {
-                        show_markdown(ui, current.body());
-                    });
+                let page = *tab;
+                ui.allocate_ui_with_layout(
+                    egui::vec2(ui.available_width().max(280.0), body_h),
+                    egui::Layout::top_down(egui::Align::Min),
+                    |ui| {
+                        ui.horizontal(|ui| {
+                            ui.heading(l.t(page.label()));
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    if ui.button(l.t("Copy")).clicked() {
+                                        ui.ctx().copy_text(page.body().to_string());
+                                    }
+                                },
+                            );
+                        });
+                        egui::ScrollArea::vertical()
+                            .id_salt(("boardcraft_help_body", page.label()))
+                            .auto_shrink([false, false])
+                            .show(ui, |ui| {
+                                show_markdown(ui, page.body());
+                            });
+                    },
+                );
             });
         });
 }
 
 fn show_markdown(ui: &mut egui::Ui, markdown: &str) {
-    thread_local! {
-        static CACHE: std::cell::RefCell<CommonMarkCache> =
-            std::cell::RefCell::new(CommonMarkCache::default());
-    }
-    CACHE.with(|cache| {
-        let mut cache = cache.borrow_mut();
-        CommonMarkViewer::new().show(ui, &mut cache, markdown);
-    });
+    // A cache kept across topics kept showing the first page after a tab click.
+    let mut cache = CommonMarkCache::default();
+    CommonMarkViewer::new().show(ui, &mut cache, markdown);
 }
 
 pub fn render_about(ctx: &egui::Context, open: &mut bool, l: AppLocale) {

@@ -20,6 +20,8 @@ serde_json = { workspace = true }
 ureq.workspace = true
 # PNG encoding for `--screenshot` (already in the tree through gltf).
 image = { version = "0.25", default-features = false, features = ["png"] }
+craft-biz-ui = { path = "../../../craft-biz/crates/craft-biz-ui", default-features = false }
+craft-ai-ui = { git = "https://github.com/sandraschi/aicraft", rev = "08beb39e9151482836f5273f493ea85bb57d1ef8" }
 
 [lints]
 workspace = true

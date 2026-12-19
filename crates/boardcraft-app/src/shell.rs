@@ -1,5 +1,22 @@
 use boardcraft_core::HelpTopic;
+use craft_biz_ui::i18n::{locale_selector, AppLocale as CraftLocale, ChromeKey, LocaleState};
+use craft_biz_ui::shell::Layout;
+use craft_biz_ui::skins::{SkinId, SkinState};
 use eframe::egui;
+
+/// What View and Window flip. The studio module owns the values.
+pub struct DeskChrome<'a> {
+    pub layout: &'a mut Layout,
+    pub skin: &'a mut SkinState,
+    pub locale: &'a mut LocaleState,
+    pub chat_open: &'a mut bool,
+    pub settings_open: &'a mut bool,
+    pub layout_dirty: &'a mut bool,
+}
+
+fn chrome_label(key: ChromeKey, locale: CraftLocale) -> &'static str {
+    craft_biz_ui::i18n::t(key, locale)
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Workbench {
@@ -258,7 +275,12 @@ pub const COMMANDS: &[(&str, CommandFn)] = &[
 /// How many leading entries of [`COMMANDS`] the Commands menu shows.
 const COMMANDS_MENU_LEN: usize = 7;
 
-pub fn menu_bar(ui: &mut egui::Ui, actions: &mut MenuActions, l: AppLocale) {
+pub fn menu_bar(
+    ui: &mut egui::Ui,
+    actions: &mut MenuActions,
+    l: AppLocale,
+    chrome: &mut DeskChrome<'_>,
+) {
     egui::MenuBar::new().ui(ui, |ui| {
         ui.menu_button(l.t("File"), |ui| {
             if ui.button(l.t("Load demo")).clicked() {
@@ -297,6 +319,33 @@ pub fn menu_bar(ui: &mut egui::Ui, actions: &mut MenuActions, l: AppLocale) {
                 actions.locale = Some(AppLocale::Deutsch);
                 ui.close();
             }
+            ui.separator();
+            let side = chrome_label(ChromeKey::ShowSidebar, chrome.locale.locale);
+            if ui.checkbox(&mut chrome.layout.nav, side).changed() {
+                *chrome.layout_dirty = true;
+            }
+            let bar = chrome_label(ChromeKey::ShowButtonbar, chrome.locale.locale);
+            if ui.checkbox(&mut chrome.layout.quick, bar).changed() {
+                *chrome.layout_dirty = true;
+            }
+            ui.menu_button(
+                chrome_label(ChromeKey::InterfaceSkin, chrome.locale.locale),
+                |ui| {
+                    for skin in SkinId::ALL {
+                        if ui
+                            .selectable_label(chrome.skin.skin == skin, skin.label())
+                            .clicked()
+                        {
+                            chrome.skin.select(skin);
+                            ui.close();
+                        }
+                    }
+                },
+            );
+            let mut picked = chrome.locale.locale;
+            if locale_selector(ui, "boardcraft_locale_menu", &mut picked) {
+                chrome.locale.select(picked);
+            }
         });
         ui.menu_button(l.t("Insert"), |ui| {
             if ui.button(l.t("Import KiCad project...")).clicked() {
@@ -325,6 +374,18 @@ pub fn menu_bar(ui: &mut egui::Ui, actions: &mut MenuActions, l: AppLocale) {
             }
             if ui.button(l.t("Help Center")).clicked() {
                 actions.help_center = true;
+                ui.close();
+            }
+            ui.separator();
+            let chat = chrome_label(ChromeKey::ShowChatDock, chrome.locale.locale);
+            if ui.checkbox(chrome.chat_open, chat).changed() {
+                // The flag is the chat panel's open bit. Nothing else to store.
+            }
+            if ui
+                .button(chrome_label(ChromeKey::LlmSettings, chrome.locale.locale))
+                .clicked()
+            {
+                *chrome.settings_open = true;
                 ui.close();
             }
         });

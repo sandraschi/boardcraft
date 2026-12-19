@@ -25,7 +25,7 @@ pub mod viz;
 
 pub use command::{dispatch, Command};
 pub use error::{BoardError, Result};
-pub use help::{HelpPanel, HelpTopic, ABOUT_TEXT, LICENSES_TEXT};
+pub use help::{HelpPanel, HelpTopic, ABOUT_TEXT, LICENSES_TEXT, OPERATOR_SKILL};
 pub use manifest::GateStatus;
 pub use mesh_glb::{load_board_mesh_glb, probe_cursor_at, BoardMesh, MeshBounds, ProbeCursor};
 pub use pcb_parse::{
