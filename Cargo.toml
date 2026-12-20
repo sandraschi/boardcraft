@@ -22,7 +22,7 @@ clap = { version = "4.5", features = ["derive"] }
 rusqlite = { version = "0.41", features = ["bundled"] }
 chrono = { version = "0.4", features = ["serde"] }
 sha2 = "0.11"
-ureq = { version = "2.12", default-features = false, features = ["json"] }
+ureq = { version = "2.12", default-features = false, features = ["json", "tls", "native-certs"] }
 zip = { version = "2.2", default-features = false, features = ["deflate"] }
 eframe = "0.37"
 egui = "0.37"

@@ -1,0 +1,8 @@
+{
+  "exit_code": 1,
+  "gate": "fail",
+  "limits_message": "bspice tran failed",
+  "limits_ok": false,
+  "stop": "10m",
+  "tran_json": "C:\\Users\\sandr\\AppData\\Local\\boardcraft\\runs\\demo-coldfire-01\\tran.json"
+}

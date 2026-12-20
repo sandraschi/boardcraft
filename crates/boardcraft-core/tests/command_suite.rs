@@ -9,7 +9,13 @@ use serde_json::Value;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
-const DEMOS: [&str; 3] = ["demo-psu-01", "demo-pcb-01", "saschirob-pdu-01"];
+const DEMOS: [&str; 5] = [
+    "demo-psu-01",
+    "demo-pcb-01",
+    "saschirob-pdu-01",
+    "demo-pic-01",
+    "demo-coldfire-01",
+];
 const GATES: [&str; 5] = [
     "toolchain_ready",
     "schematic_erc",
@@ -109,6 +115,41 @@ fn get_demo_pcb_project() -> TestResult {
 }
 
 #[test]
+fn get_demo_pic_project() -> TestResult {
+    let store = store_with_demos()?;
+    let v = get_project(&store, "demo-pic-01")?;
+    assert_eq!(
+        str_field(&v, "root_path"),
+        Some("fixtures/demo_pic_programmer")
+    );
+    assert_eq!(
+        str_field(&v, "schematic_relpath"),
+        Some("pic_programmer.kicad_sch")
+    );
+    assert_eq!(
+        str_field(&v, "board_pcb_relpath"),
+        Some("pic_programmer.kicad_pcb")
+    );
+    Ok(())
+}
+
+#[test]
+fn get_demo_coldfire_project() -> TestResult {
+    let store = store_with_demos()?;
+    let v = get_project(&store, "demo-coldfire-01")?;
+    assert_eq!(str_field(&v, "root_path"), Some("fixtures/demo_coldfire"));
+    assert_eq!(
+        str_field(&v, "schematic_relpath"),
+        Some("kit-dev-coldfire-xilinx_5213.kicad_sch")
+    );
+    assert_eq!(
+        str_field(&v, "board_pcb_relpath"),
+        Some("kit-dev-coldfire-xilinx_5213.kicad_pcb")
+    );
+    Ok(())
+}
+
+#[test]
 fn get_missing_project_errors() -> TestResult {
     let store = BoardStore::open_in_memory()?;
     assert!(get_project(&store, "missing").is_err());
@@ -196,7 +237,7 @@ fn invalid_status_rejected() -> TestResult {
 #[test]
 fn clear_and_reload_demo() -> TestResult {
     let store = store_with_demos()?;
-    assert_eq!(store.clear_demo_projects()?, 3);
+    assert_eq!(store.clear_demo_projects()?, 5);
     assert!(store.list_projects()?.is_empty());
     dispatch(&store, Command::LoadDemoData)?;
     assert_eq!(store.list_projects()?.len(), DEMOS.len());
@@ -410,6 +451,34 @@ fn help_topics_non_empty() {
         assert!(!topic.label().is_empty());
         assert!(topic.body().len() > 20);
     }
+}
+
+#[test]
+fn catalog_search_kicad_demos_coldfire() -> TestResult {
+    let store = BoardStore::open_in_memory()?;
+    let v = dispatch(
+        &store,
+        Command::SearchCatalog {
+            query: "coldfire".into(),
+            sources: vec!["kicad_demos".into()],
+            page: Some(1),
+            page_size: Some(20),
+        },
+    )?;
+    let errors = v
+        .get("source_errors")
+        .and_then(Value::as_array)
+        .map(|a| a.len())
+        .unwrap_or(0);
+    if errors > 0 {
+        return Ok(());
+    }
+    let listed = v.to_string();
+    assert!(
+        listed.contains("kit-dev-coldfire-xilinx_5213"),
+        "coldfire demo missing from {listed}"
+    );
+    Ok(())
 }
 
 #[test]

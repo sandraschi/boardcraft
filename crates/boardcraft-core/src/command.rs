@@ -2,6 +2,7 @@ use crate::adapters;
 use crate::adapters::kicad;
 use crate::adapters::spice::valid_stop;
 use crate::bridge_http;
+use crate::catalog;
 use crate::command_parse::{parse_gate, parse_gate_status};
 use crate::gates;
 use crate::import_kicad;
@@ -109,6 +110,29 @@ pub enum Command {
         arguments: Value,
         confirm: bool,
     },
+    /// Search ready-made board designs across catalog sources.
+    SearchCatalog {
+        query: String,
+        #[serde(default)]
+        sources: Vec<String>,
+        #[serde(default)]
+        page: Option<u32>,
+        #[serde(default)]
+        page_size: Option<u32>,
+    },
+    /// Download one catalog hit into the local catalog folder, optionally importing it.
+    DownloadCatalog {
+        source: String,
+        id: String,
+        #[serde(default)]
+        import: bool,
+        #[serde(default)]
+        project_id: Option<String>,
+        #[serde(default)]
+        replace: bool,
+    },
+    /// List designs already saved in the local catalog folder.
+    ListCatalogDownloads,
 }
 
 /// Shortest reason accepted for a waiver.
@@ -410,6 +434,20 @@ pub fn dispatch(store: &BoardStore, cmd: Command) -> Result<Value> {
             arguments,
             confirm,
         } => bridge_http::kicad_mesh_call_tool(&tool_name, arguments, confirm),
+        Command::SearchCatalog {
+            query,
+            sources,
+            page,
+            page_size,
+        } => catalog::search(&query, &sources, page.unwrap_or(1), page_size.unwrap_or(20)),
+        Command::DownloadCatalog {
+            source,
+            id,
+            import,
+            project_id,
+            replace,
+        } => catalog::download(store, &source, &id, import, project_id.as_deref(), replace),
+        Command::ListCatalogDownloads => catalog::list_downloads(),
     }
 }
 

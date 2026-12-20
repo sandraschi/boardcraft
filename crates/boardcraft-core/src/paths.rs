@@ -170,6 +170,14 @@ pub fn fixture_saschirob_pdu() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/saschirob_pdu")
 }
 
+pub fn fixture_demo_pic_programmer() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/demo_pic_programmer")
+}
+
+pub fn fixture_demo_coldfire() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/demo_coldfire")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -224,6 +232,20 @@ mod tests {
         assert!(d.is_dir(), "missing fixture dir {:?}", d);
         assert!(d.join("saschirob-pdu.kicad_sch").is_file());
         assert!(d.join("sheets/power_arch.kicad_sch").is_file());
+    }
+
+    #[test]
+    fn pic_programmer_fixture_exists() {
+        let d = fixture_demo_pic_programmer();
+        assert!(d.join("pic_programmer.kicad_sch").is_file());
+        assert!(d.join("pic_programmer.kicad_pcb").is_file());
+    }
+
+    #[test]
+    fn coldfire_fixture_exists() {
+        let d = fixture_demo_coldfire();
+        assert!(d.join("kit-dev-coldfire-xilinx_5213.kicad_sch").is_file());
+        assert!(d.join("kit-dev-coldfire-xilinx_5213.kicad_pcb").is_file());
     }
 
     #[test]

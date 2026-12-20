@@ -1,5 +1,5 @@
 //! Shared craft chrome: skins, seven locales, sidebar and button bar,
-//! chat dock, and the LLM settings page.
+//! chat dock, and the Settings page.
 //!
 //! The chat dock refuses a send when no model is selected (`LlmConfig`).
 
@@ -89,23 +89,22 @@ impl StudioChrome {
         });
     }
 
-    pub fn settings_page(&mut self, ui: &mut egui::Ui) {
-        ui.heading(craft_biz_ui::i18n::t(
-            craft_biz_ui::i18n::ChromeKey::LlmSettings,
-            self.locale.locale,
-        ));
-        let close = self.domain_locale().t("Close");
-        if ui.button(close).clicked() {
-            self.settings_open = false;
-        }
+    pub fn settings_chrome(&mut self, ui: &mut egui::Ui) {
+        let locale = self.domain_locale();
+        ui.heading(locale.t("Settings"));
         ui.separator();
+        ui.heading(locale.t("Appearance"));
         skin_settings_card(ui, &mut self.skin);
         ui.separator();
+        ui.heading(locale.t("Language"));
         let mut picked = self.locale.locale;
         if locale_selector(ui, "boardcraft_locale_settings", &mut picked) {
             self.locale.select(picked);
         }
-        ui.separator();
+    }
+
+    pub fn settings_llm(&mut self, ui: &mut egui::Ui) {
+        ui.heading(self.domain_locale().t("LLM"));
         self.llm.show(ui);
     }
 

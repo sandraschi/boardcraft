@@ -112,7 +112,7 @@ pub fn show_welcome(ctx: &egui::Context, open: &mut bool, locale: AppLocale) -> 
         .default_width(460.0)
         .show(ctx, |ui| {
             ui.label(locale.t(
-                "BoardCraft checks a board before you order it. KiCad runs ERC, DRC, and the fabrication pack. BetterSPICE runs the simulation. EasyEDA Pro is the free layout editor.",
+                "BoardCraft helps you check a circuit board before you order it. Load a sample project, run the checks, and only then make the files a factory needs.",
             ));
             ui.add_space(8.0);
             ui.horizontal(|ui| {
@@ -236,7 +236,7 @@ fn demo_step(
     action: &mut OnboardingAction,
 ) {
     ui.label(locale.t(
-        "File > Load demo installs three projects. saschirob-pdu-01 has a schematic and a board. demo-psu-01 is a schematic only. demo-pcb-01 is a board only.",
+        "File > Load demo installs five projects. demo-coldfire-01 is a ColdFire microcontroller board with a schematic and a layout. demo-pic-01 is a PIC programmer board with a schematic and a layout. saschirob-pdu-01 is a small divider coupon. demo-psu-01 is a schematic that can be simulated. demo-pcb-01 is a board only. The microcontroller chips cannot be simulated: BoardCraft simulation is analog SPICE.",
     ));
     ui.add_space(6.0);
     match project_id {

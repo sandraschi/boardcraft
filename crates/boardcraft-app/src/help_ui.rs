@@ -237,6 +237,7 @@ pub fn render_shortcuts(ctx: &egui::Context, open: &mut bool, filter: &mut Strin
                     ("F1", "Keyboard shortcuts"),
                     ("Ctrl+/", "Keyboard shortcuts"),
                     ("Ctrl+K", "Command palette"),
+                    ("Ctrl+,", "Settings"),
                     ("Ctrl + mouse wheel", "Zoom the window"),
                     ("Esc", "Close this dialog"),
                 ],

@@ -1,0 +1,15 @@
+{
+  "bsc_path": "D:\\Dev\\repos\\boardcraft\\fixtures/demo_coldfire\\kit-dev-coldfire-xilinx_5213.boardcraft.bsc",
+  "gate": "unknown",
+  "report_path": "C:\\Users\\sandr\\AppData\\Local\\boardcraft\\runs\\demo-coldfire-01\\import_report.json",
+  "summary": {
+    "blocking": false,
+    "components": 160,
+    "errors": 0,
+    "low_confidence": 137,
+    "matched": 134,
+    "skipped": 0,
+    "unmatched": 26,
+    "warnings": 30
+  }
+}

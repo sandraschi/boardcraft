@@ -1,0 +1,45 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-19T05:18:02",
+    "ignored_checks": [
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "More than one name given to this bus or net",
+            "key": "multiple_net_names"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Footprint link issue",
+            "key": "footprint_link_issues"
+        }
+    ],
+    "included_severities": [
+        "error"
+    ],
+    "kicad_version": "10.0.3",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/f5d7a48d-4587-4550-a504-c505ca11d375",
+            "violations": []
+        },
+        {
+            "path": "/xilinx/",
+            "uuid_path": "/f5d7a48d-4587-4550-a504-c505ca11d375/00000000-0000-0000-0000-000047d80204",
+            "violations": []
+        },
+        {
+            "path": "/inout_user/",
+            "uuid_path": "/f5d7a48d-4587-4550-a504-c505ca11d375/00000000-0000-0000-0000-000047d80202",
+            "violations": []
+        }
+    ],
+    "source": "kit-dev-coldfire-xilinx_5213.kicad_sch"
+}

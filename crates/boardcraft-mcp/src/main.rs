@@ -118,6 +118,32 @@ enum SubCmd {
         )]
         replace: bool,
     },
+    /// Search ready-made board designs
+    SearchCatalog {
+        #[arg(long)]
+        query: String,
+        #[arg(long, help = "Comma-separated sources; empty means every source")]
+        sources: Option<String>,
+        #[arg(long, default_value_t = 1)]
+        page: u32,
+        #[arg(long, default_value_t = 20)]
+        page_size: u32,
+    },
+    /// Download one catalog hit
+    DownloadCatalog {
+        #[arg(long)]
+        source: String,
+        #[arg(long)]
+        id: String,
+        #[arg(long)]
+        import: bool,
+        #[arg(long)]
+        project_id: Option<String>,
+        #[arg(long)]
+        replace: bool,
+    },
+    /// List designs already saved in the catalog folder
+    ListCatalogDownloads,
 }
 
 fn parse_limits(text: &str) -> Result<Vec<boardcraft_core::manifest::SimLimit>, String> {
@@ -321,6 +347,40 @@ impl ToolHost for Host {
                     "required": ["project_id", "limits"]
                 }),
             ),
+            tool_schema(
+                "boardcraft_search_catalog",
+                "Search ready-made board designs from KiCad demos, GitHub, Kitspace, OSHWHub, Open Hardware Directory, and GitLab",
+                json!({
+                    "type": "object",
+                    "properties": {
+                        "query": { "type": "string" },
+                        "sources": { "type": "array", "items": { "type": "string" } },
+                        "page": { "type": "integer" },
+                        "page_size": { "type": "integer" }
+                    },
+                    "required": ["query"]
+                }),
+            ),
+            tool_schema(
+                "boardcraft_download_catalog",
+                "Download one catalog hit into the local catalog folder; set import true to register a KiCad project when one is in the download",
+                json!({
+                    "type": "object",
+                    "properties": {
+                        "source": { "type": "string" },
+                        "id": { "type": "string" },
+                        "import": { "type": "boolean" },
+                        "project_id": { "type": "string" },
+                        "replace": { "type": "boolean" }
+                    },
+                    "required": ["source", "id"]
+                }),
+            ),
+            tool_schema(
+                "boardcraft_list_catalog_downloads",
+                "List designs already saved in the local catalog folder",
+                json!({ "type": "object", "properties": {} }),
+            ),
         ]
     }
 
@@ -428,6 +488,54 @@ impl ToolHost for Host {
                     confirm,
                 }
             }
+            "boardcraft_search_catalog" => {
+                let query = args
+                    .get("query")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| "query required".to_string())?
+                    .to_string();
+                let sources = args
+                    .get("sources")
+                    .and_then(Value::as_array)
+                    .map(|arr| {
+                        arr.iter()
+                            .filter_map(Value::as_str)
+                            .map(str::to_string)
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                Command::SearchCatalog {
+                    query,
+                    sources,
+                    page: args.get("page").and_then(Value::as_u64).map(|n| n as u32),
+                    page_size: args
+                        .get("page_size")
+                        .and_then(Value::as_u64)
+                        .map(|n| n as u32),
+                }
+            }
+            "boardcraft_download_catalog" => Command::DownloadCatalog {
+                source: args
+                    .get("source")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| "source required".to_string())?
+                    .to_string(),
+                id: args
+                    .get("id")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| "id required".to_string())?
+                    .to_string(),
+                import: args.get("import").and_then(Value::as_bool).unwrap_or(false),
+                project_id: args
+                    .get("project_id")
+                    .and_then(Value::as_str)
+                    .map(str::to_string),
+                replace: args
+                    .get("replace")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false),
+            },
+            "boardcraft_list_catalog_downloads" => Command::ListCatalogDownloads,
             "boardcraft_skill_read" => {
                 let name = args.get("name").and_then(Value::as_str).unwrap_or("");
                 if name.is_empty() {
@@ -611,6 +719,46 @@ fn main() {
                 std::process::exit(2);
             }
         },
+        SubCmd::SearchCatalog {
+            query,
+            sources,
+            page,
+            page_size,
+        } => {
+            let sources = sources
+                .unwrap_or_default()
+                .split(',')
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+                .collect();
+            print_json(dispatch(
+                &store,
+                Command::SearchCatalog {
+                    query,
+                    sources,
+                    page: Some(page),
+                    page_size: Some(page_size),
+                },
+            ))
+        }
+        SubCmd::DownloadCatalog {
+            source,
+            id,
+            import,
+            project_id,
+            replace,
+        } => print_json(dispatch(
+            &store,
+            Command::DownloadCatalog {
+                source,
+                id,
+                import,
+                project_id,
+                replace,
+            },
+        )),
+        SubCmd::ListCatalogDownloads => print_json(dispatch(&store, Command::ListCatalogDownloads)),
     }
 }
 

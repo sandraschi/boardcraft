@@ -1,0 +1,787 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-19T04:48:48",
+    "ignored_checks": [
+        {
+            "description": "Copper sliver",
+            "key": "copper_sliver"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "key": "silk_edge_clearance"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.3",
+    "schematic_parity": [],
+    "source": "kit-dev-coldfire-xilinx_5213.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C107",
+                    "pos": {
+                        "x": 136.652,
+                        "y": 117.729
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dc4e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C106",
+                    "pos": {
+                        "x": 136.652,
+                        "y": 123.063
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dc5a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C105",
+                    "pos": {
+                        "x": 164.846,
+                        "y": 94.361
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dc66"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C110",
+                    "pos": {
+                        "x": 141.605,
+                        "y": 91.059
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dc72"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C111",
+                    "pos": {
+                        "x": 134.493,
+                        "y": 91.44
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dc7e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C113",
+                    "pos": {
+                        "x": 125.349,
+                        "y": 99.822
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dc96"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C114",
+                    "pos": {
+                        "x": 124.587,
+                        "y": 103.505
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dca2"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C115",
+                    "pos": {
+                        "x": 131.953,
+                        "y": 112.268
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dcae"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C116",
+                    "pos": {
+                        "x": 137.668,
+                        "y": 111.76
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dcba"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C101",
+                    "pos": {
+                        "x": 160.401,
+                        "y": 105.537
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dcde"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C104",
+                    "pos": {
+                        "x": 160.401,
+                        "y": 111.252
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dcea"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C109",
+                    "pos": {
+                        "x": 123.825,
+                        "y": 108.712
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dd12"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C102",
+                    "pos": {
+                        "x": 141.732,
+                        "y": 112.395
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dd1e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C103",
+                    "pos": {
+                        "x": 143.891,
+                        "y": 112.395
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dd2a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C203",
+                    "pos": {
+                        "x": 192.532,
+                        "y": 74.168
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dd36"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C204",
+                    "pos": {
+                        "x": 189.23,
+                        "y": 71.247
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dd42"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C205",
+                    "pos": {
+                        "x": 181.102,
+                        "y": 73.914
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dd4e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C206",
+                    "pos": {
+                        "x": 181.102,
+                        "y": 78.232
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dd5a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C202",
+                    "pos": {
+                        "x": 102.616,
+                        "y": 111.252
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dd66"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C207",
+                    "pos": {
+                        "x": 178.562,
+                        "y": 78.105
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dd72"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C208",
+                    "pos": {
+                        "x": 164.592,
+                        "y": 74.168
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dd7e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C209",
+                    "pos": {
+                        "x": 161.29,
+                        "y": 71.247
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dd8a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C210",
+                    "pos": {
+                        "x": 153.162,
+                        "y": 73.787
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dd96"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C211",
+                    "pos": {
+                        "x": 153.035,
+                        "y": 78.105
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dda2"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C214",
+                    "pos": {
+                        "x": 150.876,
+                        "y": 78.105
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8ddae"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C219",
+                    "pos": {
+                        "x": 108.458,
+                        "y": 84.328
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8ddba"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C217",
+                    "pos": {
+                        "x": 128.27,
+                        "y": 71.247
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8ddc6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C220",
+                    "pos": {
+                        "x": 120.142,
+                        "y": 78.105
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8ddd2"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C213",
+                    "pos": {
+                        "x": 104.0,
+                        "y": 77.5
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8ddea"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C201",
+                    "pos": {
+                        "x": 183.769,
+                        "y": 125.73
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8ddf6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C218",
+                    "pos": {
+                        "x": 120.142,
+                        "y": 73.787
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8de02"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C221",
+                    "pos": {
+                        "x": 117.602,
+                        "y": 78.105
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8de0e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C216",
+                    "pos": {
+                        "x": 130.937,
+                        "y": 74.549
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8de1a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"DSUB-9_Female_Horizontal_P2.77x2.84mm_EdgePinOffset7.70mm_Housed_MountingHolesOffset9.12mm\" nicht in Bibliothek \"kit-dev-coldfire\" gefunden.",
+            "items": [
+                {
+                    "description": "Footprint UARTCAN201",
+                    "pos": {
+                        "x": 192.5,
+                        "y": 66.5
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005d80d3af"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "Footprint \"DSUB-9_Female_Horizontal_P2.77x2.84mm_EdgePinOffset7.70mm_Housed_MountingHolesOffset9.12mm\" nicht in Bibliothek \"kit-dev-coldfire\" gefunden.",
+            "items": [
+                {
+                    "description": "Footprint UARTCAN202",
+                    "pos": {
+                        "x": 156.5,
+                        "y": 66.5
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005d80d406"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "Footprint \"DSUB-9_Female_Horizontal_P2.77x2.84mm_EdgePinOffset7.70mm_Housed_MountingHolesOffset9.12mm\" nicht in Bibliothek \"kit-dev-coldfire\" gefunden.",
+            "items": [
+                {
+                    "description": "Footprint UARTCAN203",
+                    "pos": {
+                        "x": 121.5,
+                        "y": 66.5
+                    },
+                    "uuid": "00000000-0000-0000-0000-00005d80d45d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C112",
+                    "pos": {
+                        "x": 129.921,
+                        "y": 91.44
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dc8a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C117",
+                    "pos": {
+                        "x": 145.288,
+                        "y": 104.775
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dcc6"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C118",
+                    "pos": {
+                        "x": 145.415,
+                        "y": 99.314
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8dcd2"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C301",
+                    "pos": {
+                        "x": 209.296,
+                        "y": 100.838
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8de26"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C302",
+                    "pos": {
+                        "x": 191.008,
+                        "y": 107.315
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8de32"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C303",
+                    "pos": {
+                        "x": 203.454,
+                        "y": 100.838
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8de3e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C304",
+                    "pos": {
+                        "x": 208.28,
+                        "y": 110.49
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8de4a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C305",
+                    "pos": {
+                        "x": 201.422,
+                        "y": 123.444
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8de56"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C306",
+                    "pos": {
+                        "x": 208.28,
+                        "y": 119.38
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8de62"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C307",
+                    "pos": {
+                        "x": 190.5,
+                        "y": 99.06
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8de6e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C308",
+                    "pos": {
+                        "x": 199.009,
+                        "y": 100.838
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8de7a"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C309",
+                    "pos": {
+                        "x": 205.359,
+                        "y": 123.444
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8de86"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C310",
+                    "pos": {
+                        "x": 197.485,
+                        "y": 123.444
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8de92"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint \"C_0805_2012Metric\" stimmt nicht mit Kopie in Bibliothek \"kit-dev-coldfire\" überein.",
+            "items": [
+                {
+                    "description": "Footprint C311",
+                    "pos": {
+                        "x": 191.008,
+                        "y": 115.189
+                    },
+                    "uuid": "00000000-0000-0000-0000-000053d8de9e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        }
+    ]
+}
