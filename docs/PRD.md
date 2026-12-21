@@ -138,12 +138,66 @@ Full window Settings (`Ctrl+,`): Appearance, Toolchain paths, Automation roots, 
 
 Physical flow: BoardCraft validates Gerbers/BOM -> MakerCraft runs pick-and-place / CNC / reflow checklist (documentation + shared skills in Tier 2; no hardcoded cross-crate dep).
 
-## 15. Clean room
+## 15. EasyEDA lane (planned, next minor release)
+
+**Status 2026-12-21:** Planned. Today BoardCraft only locates `easyeda-pro.exe`
+(`adapters::easyeda`, probe only), lists it in the setup wizard and documents install and sign-in
+(`docs/help/EASYEDA.md`). It reads no EasyEDA project and runs no EasyEDA command; every gate is
+KiCad.
+
+**Why:** EasyEDA Pro (JLC) is the free editor most small-batch boards are drawn in, tied to JLCPCB
+fabrication and assembly. Reading its projects lets BoardCraft check, document and hand on those
+boards (BOM with LCSC numbers, placements, the enclosure chain to codecad-mcp / SolidCraft /
+freecad-mcp) without the user converting to KiCad first.
+
+**Phase A: read EasyEDA projects (native, low risk)**
+
+| Item | Status |
+|------|--------|
+| `crates/easyeda-format`: clean-room `.eprj3` PCB reader (outline, stackup, placements with LCSC and 3D-model refs, 3D Shell) per `crates/easyeda-format/SPEC.md` | Partial: spec committed, implementation in progress |
+| `import-easyeda` (CLI, MCP, app dialog), beside `import-kicad`; manifest records the source as EasyEDA | Planned |
+| Board workbench draws the EasyEDA outline and placements | Planned |
+| BOM and placement export from the project data (LCSC part numbers) | Planned |
+| Enclosure handoff: outline DXF + placement JSON for codecad-mcp / SolidCraft / freecad-mcp | Planned |
+
+Tests need no EasyEDA install, so `verify.ps1` stays deterministic.
+
+**Phase B: drive the EasyEDA client (operator-gated, high risk)**
+
+| Item | Status |
+|------|--------|
+| EasyEDA DRC through the vendor CLI / MCP (`invoke`, `--mcp stdio`) | Planned |
+| Gerber, BOM, pick-and-place and 3D STEP export through the client (component 3D models live in the vendor's online library, so STEP needs the client) | Planned |
+| Operator switch; never run by `verify.ps1`, CI or `--smoke`; no `--mcp http` until a fleet port is claimed | Planned |
+
+Needs a signed-in account and half-offline mode, and can break on any client update; pin the
+tested client version and fail closed (an unknown client version is BLOCKED, not PASS).
+
+**Decision needed (Sandra) before Phase B:** which gate is the source of truth for an EasyEDA
+board. Either (a) EasyEDA's own DRC and fabrication output count as `layout_drc` and
+`fabrication_bom` for EasyEDA projects, or (b) KiCad stays the only gate engine and EasyEDA is
+import-only. Phase A does not depend on this choice.
+
+**Prerequisites:**
+
+- Phase A waits until the 31 uncommitted files from 2026-12-19 (catalog, plot, desk UI, demo
+  fixtures, root `Cargo.toml`) are committed or discarded by their owner: the import touches the
+  same core, MCP and app files.
+- `easyeda-format` passes its own gates first; it may later move to storytold `craft-libs` as
+  `craft-easyeda` (issue drafted, not posted). Depend on it by path until then.
+
+**Clean room:** the reader is built from EasyEDA's published MIT format spec
+(`easyeda/easyeda-format-skill`); its implementer never ran the client. If BoardCraft goes to
+Storytold Beta, Phase B follows craft-contrib `standards/clean-room.md` section 2: one session
+operates EasyEDA Pro and writes a behaviour spec of the CLI/MCP; a different session writes the
+adapter. EasyEDA's example projects carry no licence and are never committed as fixtures.
+
+## 16. Clean room
 
 - Do **not** read BetterSPICE or KiCad **source** (GPL/AGPL). CLI `--help`, user manuals, and stdout/json protocols only.
 - Adapter code is fleet-authored; behaviour specs in `docs/ARCHITECTURE.md`.
 
-## 16. Success metrics
+## 17. Success metrics
 
 | Milestone | Metric |
 |-----------|--------|
@@ -152,7 +206,7 @@ Physical flow: BoardCraft validates Gerbers/BOM -> MakerCraft runs pick-and-plac
 | Tier 2 (beta prep) | 50+ tests, installer, screenshots, STORYTOLD_BETA_TODO complete |
 | Tier 3 | kicad-mcp HTTP delegation for IPC place/route |
 
-## 17. References
+## 18. References
 
 - Fleet: `kicad-mcp`, `makercraft`, `logiccraft`, `mcp-central-docs/projects/craft-fleet-expansion/MASTER_CRAFT_EXPANSION_PLAN.md`
 - External: [BetterSPICE](https://bspicesim.com), [KiCad](https://www.kicad.org/)
