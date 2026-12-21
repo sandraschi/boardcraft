@@ -17,6 +17,7 @@ sha2.workspace = true
 gltf = { version = "1.4", default-features = false, features = ["import", "utils"] }
 ureq.workspace = true
 zip.workspace = true
+resvg = "0.51"
 
 [lints]
 workspace = true
