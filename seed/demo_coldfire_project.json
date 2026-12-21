@@ -1,0 +1,14 @@
+{
+  "id": "demo-coldfire-01",
+  "display_name": "Demo: ColdFire MCF5213 microcontroller board",
+  "root_path": "fixtures/demo_coldfire",
+  "schematic_relpath": "kit-dev-coldfire-xilinx_5213.kicad_sch",
+  "board_pcb_relpath": "kit-dev-coldfire-xilinx_5213.kicad_pcb",
+  "spice_bsc_relpath": null,
+  "gerber_dir": null,
+  "gates": {},
+  "sim_limits": [],
+  "sim_import": null,
+  "toolchain": { "kicad_cli": null, "bspice": null },
+  "is_demo": true
+}

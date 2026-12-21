@@ -1,0 +1,14 @@
+{
+  "id": "demo-pic-01",
+  "display_name": "Demo: PIC programmer board (PIC12C508A and PIC16F54)",
+  "root_path": "fixtures/demo_pic_programmer",
+  "schematic_relpath": "pic_programmer.kicad_sch",
+  "board_pcb_relpath": "pic_programmer.kicad_pcb",
+  "spice_bsc_relpath": null,
+  "gerber_dir": null,
+  "gates": {},
+  "sim_limits": [],
+  "sim_import": null,
+  "toolchain": { "kicad_cli": null, "bspice": null },
+  "is_demo": true
+}
