@@ -6,6 +6,8 @@ BoardCraft is dual-licensed under `MIT OR Apache-2.0`.
 
 - `fixtures/demo_rectifier/` - KiCad 10 stock demo `simulation/rectifier` (GPL). Subprocess and fixture copy only.
 - `fixtures/demo_microwave_pcb/` - KiCad 10 stock demo `microwave` PCB (GPL).
+- `fixtures/demo_pic_programmer/` - KiCad 10 stock demo `pic_programmer` with its project footprint and 3D-shape libraries (GPL). Copied from the KiCad 10.0 install `share/kicad/demos/`.
+- `fixtures/demo_coldfire/` - KiCad 10 stock demo `kit-dev-coldfire-xilinx_5213` with its project footprint library and 3D shapes (GPL). Copied from the KiCad 10.0 install `share/kicad/demos/`.
 
 ## External tools (not bundled)
 
