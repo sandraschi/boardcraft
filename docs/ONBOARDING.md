@@ -30,7 +30,7 @@ It does not replace KiCad, BetterSPICE, or EasyEDA. It does not edit their files
 2. From this checkout, run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-craft.ps1` or `.\start.ps1`. Packaging options stay in [INSTALL.md](../INSTALL.md).
 3. The first window is the welcome modal. Choose **Set up this machine**.
 4. On the tools step, read Found or Missing. **Re-check tools** after you install something. The wizard does not download the tools.
-5. **Load demo projects**, select `demo-psu-01` or `saschirob-pdu-01`, then **Run the gates**.
+5. **Load demo projects**, select `demo-coldfire-01` to see a microcontroller board, or `demo-psu-01` when you want a simulation that can finish, then **Run the gates**.
 6. Sign in to EasyEDA only when you want that editor. **Open EasyEDA Pro** launches the exe the probe found.
 
 ## Pitfalls
@@ -51,7 +51,7 @@ It does not replace KiCad, BetterSPICE, or EasyEDA. It does not edit their files
 
 ## Declared doubles
 
-- Demo projects (`demo-psu-01`, `demo-pcb-01`, `saschirob-pdu-01`) are fixtures in this repo. Their names say demo. They are not a live fabrication order.
+- Demo projects (`demo-psu-01`, `demo-pcb-01`, `saschirob-pdu-01`, `demo-pic-01`, `demo-coldfire-01`) are fixtures in this repo. Their names say demo. They are not a live fabrication order. Circuit simulation on the PIC and ColdFire boards cannot finish: those chips have no SPICE models.
 - A project with no schematic skips ERC and simulation and says so. That skip is not a pass of those gates.
 - `--screenshot` skips the welcome modal so captures stay stable. It does not mark onboarding finished.
 - EasyEDA is optional. The toolchain gate still requires `kicad-cli` when EasyEDA is the only editor installed.

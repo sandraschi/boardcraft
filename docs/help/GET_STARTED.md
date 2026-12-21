@@ -30,7 +30,7 @@ The first launch opens a welcome window. **Set up this machine** starts the setu
 
 1. Launch `cargo run -p boardcraft-app` or use CLI below.
 2. **File > Load demo** (or toolbar Load demo).
-3. **Commands > Run all gates** (toolchain, ERC, spice import and transient, DRC when the project has a board), then **Commands > Export fabrication pack**. `saschirob-pdu-01` goes green on all five gates; `demo-pcb-01` (bare RF board) passes DRC and fabrication; ERC and simulation are skipped.
+3. **Commands > Run all gates** (toolchain, ERC, spice import and transient, DRC when the project has a board), then **Commands > Export fabrication pack**. `saschirob-pdu-01` goes green on all five gates; `demo-pcb-01` (bare RF board) passes DRC and fabrication; ERC and simulation are skipped. `demo-coldfire-01` and `demo-pic-01` are microcontroller boards with a schematic and a layout. `demo-pic-01` can pass the drawing check and the layout check. `demo-coldfire-01` can pass the drawing check and the layout check. Search ready-made boards on **Catalog**. Circuit simulation on those two cannot finish, because the chips have no SPICE models. Use `demo-psu-01` when you want a simulation that can complete.
 
 Logs: `%LOCALAPPDATA%\boardcraft\runs\<project-id>\`
 

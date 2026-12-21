@@ -1,0 +1,1046 @@
+{
+  "addedSupplies": [],
+  "components": 66,
+  "errors": [],
+  "file": "pic_programmer.kicad_sch",
+  "format": "kicad",
+  "gridMm": 1.27,
+  "matched": [
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "1": "1",
+        "2": "2",
+        "3": "3",
+        "4": "4",
+        "5": "5",
+        "P6": "6",
+        "P7": "7",
+        "P8": "8",
+        "P9": "9"
+      },
+      "ref": "J1",
+      "rule": "connector with named pins: pass-through box",
+      "sheet": "/",
+      "symbol": "pic_programmer:DB9",
+      "type": "chip",
+      "value": "DB9-FEMAL",
+      "variant": "generic"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R1",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "10K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R2",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "10K",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "D2",
+      "rule": "schottky diode, pins by pin names",
+      "sheet": "/",
+      "symbol": "pic_programmer:D_Schottky",
+      "type": "diode",
+      "value": "BAT43",
+      "variant": "schottky"
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "D3",
+      "rule": "schottky diode, pins by pin names",
+      "sheet": "/",
+      "symbol": "pic_programmer:D_Schottky",
+      "type": "diode",
+      "value": "BAT43",
+      "variant": "schottky"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R3",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "10K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R4",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "10K",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "D4",
+      "rule": "schottky diode, pins by pin names",
+      "sheet": "/",
+      "symbol": "pic_programmer:D_Schottky",
+      "type": "diode",
+      "value": "BAT43",
+      "variant": "schottky"
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "D5",
+      "rule": "schottky diode, pins by pin names",
+      "sheet": "/",
+      "symbol": "pic_programmer:D_Schottky",
+      "type": "diode",
+      "value": "BAT43",
+      "variant": "schottky"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R5",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "10K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R6",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "10K",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "D6",
+      "rule": "schottky diode, pins by pin names",
+      "sheet": "/",
+      "symbol": "pic_programmer:D_Schottky",
+      "type": "diode",
+      "value": "BAT43",
+      "variant": "schottky"
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "D7",
+      "rule": "schottky diode, pins by pin names",
+      "sheet": "/",
+      "symbol": "pic_programmer:D_Schottky",
+      "type": "diode",
+      "value": "BAT43",
+      "variant": "schottky"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R12",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "470",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R13",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "470",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R8",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "1K",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "b": "2",
+        "c": "1",
+        "e": "3"
+      },
+      "ref": "Q1",
+      "rule": "NPN transistor, pins by pin names",
+      "sheet": "/",
+      "symbol": "pic_programmer:BC237",
+      "type": "npn",
+      "value": "BC237",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R11",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "22K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R7",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "10K",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "b": "2",
+        "c": "1",
+        "e": "3"
+      },
+      "ref": "Q2",
+      "rule": "NPN transistor, pins by pin names",
+      "sheet": "/",
+      "symbol": "pic_programmer:BC307",
+      "type": "npn",
+      "value": "BC307",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R9",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "2.2K",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "D8",
+      "rule": "LED, pins by pin names",
+      "sheet": "/",
+      "symbol": "pic_programmer:LED",
+      "type": "led",
+      "value": "RED-LED",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "1": "1",
+        "2": "2"
+      },
+      "ref": "P1",
+      "rule": "connector 1xN, pins by number",
+      "sheet": "/",
+      "symbol": "pic_programmer:CONN_2",
+      "type": "conn",
+      "value": "CONN_2",
+      "variant": "1xN"
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "D1",
+      "rule": "rectifier diode, pins by pin names",
+      "sheet": "/",
+      "symbol": "pic_programmer:D",
+      "type": "diode",
+      "value": "1N4004",
+      "variant": "rectifier"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C2",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:CP",
+      "type": "cap",
+      "value": "220uF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C1",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:CP",
+      "type": "cap",
+      "value": "100µF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R14",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "470",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "D9",
+      "rule": "LED, pins by pin names",
+      "sheet": "/",
+      "symbol": "pic_programmer:LED",
+      "type": "led",
+      "value": "GREEN-LED",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R17",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "22K",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "L1",
+      "rule": "inductor, pins by pin names",
+      "sheet": "/",
+      "symbol": "pic_programmer:INDUCTOR",
+      "type": "ind",
+      "value": "22uH",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C3",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:CP",
+      "type": "cap",
+      "value": "22uF/25V",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C5",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:C",
+      "type": "cap",
+      "value": "10nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R15",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "6.2K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R16",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "62K",
+      "variant": null
+    },
+    {
+      "confidence": 0.699999988079071,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C4",
+      "rule": "capacitor, pins by pin numbers (package convention), value not readable, default 1 µF",
+      "sheet": "/",
+      "symbol": "pic_programmer:C",
+      "type": "cap",
+      "value": "0",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R10",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "5,1K",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "D10",
+      "rule": "schottky diode, pins by pin names",
+      "sheet": "/",
+      "symbol": "pic_programmer:D_Schottky",
+      "type": "diode",
+      "value": "SCHOTTKY",
+      "variant": "schottky"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R18",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "220",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "a": "1",
+        "b": "3",
+        "wiper": "2"
+      },
+      "ref": "RV1",
+      "rule": "potentiometer, pins by pin names",
+      "sheet": "/",
+      "symbol": "pic_programmer:POT",
+      "type": "pot",
+      "value": "1K",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "b": "2",
+        "c": "1",
+        "e": "3"
+      },
+      "ref": "Q3",
+      "rule": "NPN transistor, pins by pin names",
+      "sheet": "/",
+      "symbol": "pic_programmer:BC307",
+      "type": "npn",
+      "value": "BC307",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R19",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "2.2K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R20",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "2.2K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R21",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:R",
+      "type": "res",
+      "value": "470",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "D12",
+      "rule": "LED, pins by pin names",
+      "sheet": "/",
+      "symbol": "pic_programmer:LED",
+      "type": "led",
+      "value": "YELLOW-LED",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "D11",
+      "rule": "schottky diode, pins by pin names",
+      "sheet": "/",
+      "symbol": "pic_programmer:D_Schottky",
+      "type": "diode",
+      "value": "BAT43",
+      "variant": "schottky"
+    },
+    {
+      "confidence": 0.8999999761581421,
+      "notes": [
+        "excluded from simulation in the source (kept as a box, no physics)"
+      ],
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "JP1",
+      "rule": "jumper",
+      "sheet": "/",
+      "symbol": "pic_programmer:JUMPER",
+      "type": "jumper",
+      "value": "JUMPER",
+      "variant": "open"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C9",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "pic_programmer:C",
+      "type": "cap",
+      "value": "220nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.8999999761581421,
+      "pinmap": {
+        "GND": "2",
+        "IN": "1",
+        "OUT": "3"
+      },
+      "ref": "U3",
+      "rule": "package table 78xx_to220 (high), pins by number",
+      "sheet": "/",
+      "symbol": "pic_programmer:7805",
+      "type": "ldo",
+      "value": "7805",
+      "variant": "fixed3"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "1": "1",
+        "10": "10",
+        "11": "11",
+        "12": "12",
+        "13": "13",
+        "14": "14",
+        "15": "15",
+        "16": "16",
+        "17": "17",
+        "18": "18",
+        "19": "19",
+        "2": "2",
+        "20": "20",
+        "21": "21",
+        "22": "22",
+        "23": "23",
+        "24": "24",
+        "25": "25",
+        "26": "26",
+        "27": "27",
+        "28": "28",
+        "29": "29",
+        "3": "3",
+        "30": "30",
+        "31": "31",
+        "32": "32",
+        "33": "33",
+        "34": "34",
+        "35": "35",
+        "36": "36",
+        "37": "37",
+        "38": "38",
+        "39": "39",
+        "4": "4",
+        "40": "40",
+        "5": "5",
+        "6": "6",
+        "7": "7",
+        "8": "8",
+        "9": "9"
+      },
+      "ref": "P3",
+      "rule": "connector with named pins: pass-through box",
+      "sheet": "/pic_sockets/",
+      "symbol": "pic_programmer:SUPP40",
+      "type": "chip",
+      "value": "SUPP40",
+      "variant": "generic"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C6",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/pic_sockets/",
+      "symbol": "pic_programmer:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C7",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/pic_sockets/",
+      "symbol": "pic_programmer:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "1": "1",
+        "10": "10",
+        "11": "11",
+        "12": "12",
+        "13": "13",
+        "14": "14",
+        "15": "15",
+        "16": "16",
+        "17": "17",
+        "18": "18",
+        "19": "19",
+        "2": "2",
+        "20": "20",
+        "21": "21",
+        "22": "22",
+        "23": "23",
+        "24": "24",
+        "25": "25",
+        "26": "26",
+        "27": "27",
+        "28": "28",
+        "3": "3",
+        "4": "4",
+        "5": "5",
+        "6": "6",
+        "7": "7",
+        "8": "8",
+        "9": "9"
+      },
+      "ref": "P2",
+      "rule": "connector with named pins: pass-through box",
+      "sheet": "/pic_sockets/",
+      "symbol": "pic_programmer:SUPP28",
+      "type": "chip",
+      "value": "SUPP28",
+      "variant": "generic"
+    }
+  ],
+  "matchedCount": 52,
+  "matchedPercent": 86.7,
+  "nets": {
+    "bsc": 111,
+    "merged": 0,
+    "pinsChecked": 284,
+    "rejoined": 3,
+    "source": 111
+  },
+  "parts": 52,
+  "sheets": [
+    "/",
+    "/pic_sockets/"
+  ],
+  "skipped": [
+    {
+      "reason": "no pins (mechanical or graphic symbol)",
+      "ref": "P101",
+      "symbol": "pic_programmer:MOUNTING_HOLE"
+    },
+    {
+      "reason": "no pins (mechanical or graphic symbol)",
+      "ref": "P102",
+      "symbol": "pic_programmer:MOUNTING_HOLE"
+    },
+    {
+      "reason": "no pins (mechanical or graphic symbol)",
+      "ref": "P103",
+      "symbol": "pic_programmer:MOUNTING_HOLE"
+    },
+    {
+      "reason": "no pins (mechanical or graphic symbol)",
+      "ref": "P104",
+      "symbol": "pic_programmer:MOUNTING_HOLE"
+    },
+    {
+      "reason": "no pins (mechanical or graphic symbol)",
+      "ref": "P105",
+      "symbol": "pic_programmer:MOUNTING_HOLE"
+    },
+    {
+      "reason": "no pins (mechanical or graphic symbol)",
+      "ref": "P106",
+      "symbol": "pic_programmer:MOUNTING_HOLE"
+    }
+  ],
+  "skippedCount": 6,
+  "summary": "pic_programmer.kicad_sch: 66 components, 52 matched (86.7%), 8 as boxes, 6 skipped. 52 parts, 111 nets, 2 sheet(s), 10 warnings, 0 errors, 3 connections joined with ~ labels.",
+  "unmatched": [
+    {
+      "pins": 20,
+      "reason": "U2 '74HC125' (pic_programmer:74LS125) not recognised: placed as a box (20 pins kept). Assign a model",
+      "ref": "U2",
+      "sheet": "/",
+      "symbol": "pic_programmer:74LS125",
+      "value": "74HC125"
+    },
+    {
+      "pins": 1,
+      "reason": "#PWR122 'VPP' (pic_programmer:VPP) not recognised: placed as a box (1 pins kept). Assign a model",
+      "ref": "#PWR122",
+      "sheet": "/",
+      "symbol": "pic_programmer:VPP",
+      "value": "VPP"
+    },
+    {
+      "pins": 1,
+      "reason": "#PWR123 'VPP' (pic_programmer:VPP) not recognised: placed as a box (1 pins kept). Assign a model",
+      "ref": "#PWR123",
+      "sheet": "/",
+      "symbol": "pic_programmer:VPP",
+      "value": "VPP"
+    },
+    {
+      "pins": 1,
+      "reason": "#PWR134 'VPP' (pic_programmer:VPP) not recognised: placed as a box (1 pins kept). Assign a model",
+      "ref": "#PWR134",
+      "sheet": "/",
+      "symbol": "pic_programmer:VPP",
+      "value": "VPP"
+    },
+    {
+      "pins": 8,
+      "reason": "U4 'LT1373' (pic_programmer:LT1373) not recognised: placed as a box (8 pins kept). Assign a model",
+      "ref": "U4",
+      "sheet": "/",
+      "symbol": "pic_programmer:LT1373",
+      "value": "LT1373"
+    },
+    {
+      "pins": 22,
+      "reason": "U6 'PIC_8_PINS' (pic_programmer:PIC12C508A) not recognised: placed as a box (22 pins kept). Assign a model",
+      "ref": "U6",
+      "sheet": "/pic_sockets/",
+      "symbol": "pic_programmer:PIC12C508A",
+      "value": "PIC_8_PINS"
+    },
+    {
+      "pins": 18,
+      "reason": "U5 'PIC_18_PINS' (pic_programmer:PIC16F54) not recognised: placed as a box (18 pins kept). Assign a model",
+      "ref": "U5",
+      "sheet": "/pic_sockets/",
+      "symbol": "pic_programmer:PIC16F54",
+      "value": "PIC_18_PINS"
+    },
+    {
+      "pins": 12,
+      "reason": "U1 '24Cxx' (pic_programmer:24C16) not recognised: placed as a box (12 pins kept). Assign a model",
+      "ref": "U1",
+      "sheet": "/pic_sockets/",
+      "symbol": "pic_programmer:24C16",
+      "value": "24Cxx"
+    }
+  ],
+  "unmatchedCount": 8,
+  "unmatchedPassives": 0,
+  "warnings": [
+    {
+      "at": [],
+      "code": "W_IMPORT_PIN",
+      "fix": "Nothing to do. Drag the parts apart and wire them if you prefer wires.",
+      "message": "12 pin connections had no free route for a short wire and use a pair of local labels named '~<part>.<pin>' instead.",
+      "parts": [],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "U2 '74HC125' (pic_programmer:74LS125) not recognised: placed as a box with its 20 pins. Assign a model.",
+      "parts": [
+        "U2A",
+        "U2B",
+        "U2C",
+        "U2D"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "#PWR122 'VPP' (pic_programmer:VPP) not recognised: placed as a box with its 1 pins. Assign a model.",
+      "parts": [
+        "#PWR122"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "#PWR123 'VPP' (pic_programmer:VPP) not recognised: placed as a box with its 1 pins. Assign a model.",
+      "parts": [
+        "#PWR123"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "#PWR134 'VPP' (pic_programmer:VPP) not recognised: placed as a box with its 1 pins. Assign a model.",
+      "parts": [
+        "#PWR134"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "U4 'LT1373' (pic_programmer:LT1373) not recognised: placed as a box with its 8 pins. Assign a model.",
+      "parts": [
+        "U4"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_APPROX",
+      "fix": "Check its pins against the datasheet.",
+      "message": "C4 (pic_programmer:C): matched as cap with low confidence (70 %): capacitor, pins by pin numbers (package convention), value not readable, default 1 µF.",
+      "parts": [
+        "C4"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "U6 'PIC_8_PINS' (pic_programmer:PIC12C508A) not recognised: placed as a box with its 22 pins. Assign a model.",
+      "parts": [
+        "U6"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "U5 'PIC_18_PINS' (pic_programmer:PIC16F54) not recognised: placed as a box with its 18 pins. Assign a model.",
+      "parts": [
+        "U5"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "U1 '24Cxx' (pic_programmer:24C16) not recognised: placed as a box with its 12 pins. Assign a model.",
+      "parts": [
+        "U1"
+      ],
+      "severity": "Warning",
+      "time": null
+    }
+  ]
+}

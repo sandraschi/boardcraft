@@ -1,7 +1,9 @@
 #![forbid(unsafe_code)]
 
 mod board_viz;
+mod catalog_ui;
 mod chat_assistant;
+mod desk;
 mod help_ui;
 mod limits_ui;
 mod locale;
@@ -18,15 +20,17 @@ use boardcraft_core::violations::{self, Violation};
 use boardcraft_core::{
     board_extents_from_pcb, board_frame_from_pcb_text, default_db_path, default_tran_json_path,
     dispatch, load_board_mesh_glb, load_tran_plot, pad_anchors_from_pcb_text,
-    paths::{pcb_path, resolve_project_root},
-    preview_paths, probe_cursor_at, probe_local_xy, refresh_kicad_preview, stack_model_from_pcb,
-    BoardFrame, BoardMesh, BoardStore, Command, GateStatus, HelpTopic, PadAnchor, PcbStackModel,
-    ProbeCursor, TranPlot, APP_VERSION,
+    paths::{pcb_path, resolve_project_root, schematic_path},
+    preview_paths, probe_cursor_at, probe_local_xy, refresh_board_layer_plot,
+    refresh_kicad_preview, refresh_schematic_plots, stack_model_from_pcb, BoardFrame, BoardMesh,
+    BoardStore, Command, GateStatus, HelpTopic, PadAnchor, PcbStackModel, PlotSheet, ProbeCursor,
+    TranPlot, APP_VERSION, BOARD_LAYERS,
 };
 use eframe::egui;
 use shell::{
     apply_theme, menu_bar, sidebar, AppLocale, DeskChrome, MenuActions, ThemeChoice, Workbench,
 };
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 fn run_smoke() -> i32 {
@@ -78,8 +82,34 @@ fn run_smoke() -> i32 {
             return 1;
         }
     }
+    match dispatch(
+        &store,
+        Command::SearchCatalog {
+            query: "coldfire".into(),
+            sources: vec!["kicad_demos".into()],
+            page: Some(1),
+            page_size: Some(20),
+        },
+    ) {
+        Ok(v) => {
+            let count = v.get("count").and_then(|n| n.as_u64()).unwrap_or(0);
+            let errors = v
+                .get("source_errors")
+                .and_then(|e| e.as_array())
+                .map(|a| a.len())
+                .unwrap_or(0);
+            if count == 0 && errors == 0 {
+                eprintln!("smoke: catalog search for coldfire in KiCad demos returned nothing");
+                return 1;
+            }
+        }
+        Err(e) => {
+            eprintln!("smoke: catalog search: {e}");
+            return 1;
+        }
+    }
     eprintln!(
-        "boardcraft-app smoke OK: store opens, {} demos load, 5 gates each, none green before a tool run (no tool was run)",
+        "boardcraft-app smoke OK: store opens, {} demos load, 5 gates each, none green before a tool run, catalog search ran (no tool was run)",
         projects.len()
     );
     0
@@ -96,6 +126,18 @@ struct ShotPlan {
 
 /// Frames to draw before the capture, so layout and the mesh have settled.
 const SHOT_SETTLE_FRAMES: u32 = 10;
+
+fn load_png_texture(ctx: &egui::Context, path: &Path) -> Result<egui::TextureHandle, String> {
+    let image = image::open(path).map_err(|e| e.to_string())?;
+    let rgba = image.to_rgba8();
+    let size = [rgba.width() as usize, rgba.height() as usize];
+    let color = egui::ColorImage::from_rgba_unmultiplied(size, rgba.as_raw());
+    Ok(ctx.load_texture(
+        path.display().to_string(),
+        color,
+        egui::TextureOptions::LINEAR,
+    ))
+}
 
 fn save_png(path: &Path, image: &egui::ColorImage) -> Result<(), String> {
     let w = u32::try_from(image.size[0]).map_err(|e| e.to_string())?;
@@ -242,7 +284,7 @@ struct BoardCraftApp {
     selected_project: Option<String>,
     gate_text: String,
     status_line: String,
-    toolchain_text: String,
+    toolchain_error: Option<String>,
     last_action: String,
     workbench: Workbench,
     help_open: bool,
@@ -276,6 +318,14 @@ struct BoardCraftApp {
     sim_playing: bool,
     limits_editor: limits_ui::LimitsEditor,
     sidebar_projects: Vec<(String, String)>,
+    schematic_sheets: Vec<PlotSheet>,
+    schematic_sheet: usize,
+    schematic_plot_key: Option<String>,
+    board_layer: String,
+    board_layer_png: Option<PathBuf>,
+    board_plot_key: Option<String>,
+    plot_error: Option<String>,
+    plot_textures: HashMap<String, egui::TextureHandle>,
     shot: Option<ShotPlan>,
     db_path: PathBuf,
     toolchain_probe: serde_json::Value,
@@ -283,6 +333,7 @@ struct BoardCraftApp {
     wizard_open: bool,
     wizard_step: usize,
     chrome: studio::StudioChrome,
+    catalog: catalog_ui::CatalogState,
 }
 
 impl BoardCraftApp {
@@ -299,9 +350,9 @@ impl BoardCraftApp {
             selected_project,
             gate_text: String::new(),
             status_line: format!("BoardCraft v{APP_VERSION} (Tier 3)"),
-            toolchain_text: String::new(),
+            toolchain_error: None,
             last_action: String::new(),
-            workbench: Workbench::Gates,
+            workbench: Workbench::Dashboard,
             help_open: false,
             help_tab: HelpTopic::GetStarted,
             about_open: false,
@@ -332,6 +383,14 @@ impl BoardCraftApp {
             sim_playing: false,
             limits_editor: limits_ui::LimitsEditor::new(),
             sidebar_projects: Vec::new(),
+            schematic_sheets: Vec::new(),
+            schematic_sheet: 0,
+            schematic_plot_key: None,
+            board_layer: "F.Cu".into(),
+            board_layer_png: None,
+            board_plot_key: None,
+            plot_error: None,
+            plot_textures: HashMap::new(),
             shot: None,
             db_path: path,
             toolchain_probe: serde_json::Value::Null,
@@ -339,6 +398,7 @@ impl BoardCraftApp {
             wizard_open: false,
             wizard_step: 0,
             chrome: studio::StudioChrome::load(),
+            catalog: catalog_ui::CatalogState::default(),
         };
         app.refresh_sidebar_projects();
         app.refresh_toolchain_probe();
@@ -361,15 +421,12 @@ impl BoardCraftApp {
     fn refresh_toolchain_probe(&mut self) {
         match dispatch(&self.store, Command::ProbeToolchain) {
             Ok(v) => {
-                self.toolchain_probe = v.clone();
-                self.toolchain_text = shorten_home(
-                    &serde_json::to_string_pretty(&v)
-                        .unwrap_or_else(|_| format!("{{\"raw\":{}}}", v)),
-                );
+                self.toolchain_probe = v;
+                self.toolchain_error = None;
             }
             Err(e) => {
                 self.toolchain_probe = serde_json::Value::Null;
-                self.toolchain_text = shorten_home(&format!("probe error: {e}"));
+                self.toolchain_error = Some(shorten_home(&format!("probe error: {e}")));
             }
         }
     }
@@ -450,6 +507,84 @@ impl BoardCraftApp {
         }
         // The mesh/stack choice is the user's (checkbox, or --view): it is not reset here.
         self.viz_project_key = Some(pid);
+        self.schematic_plot_key = None;
+        self.board_plot_key = None;
+        self.plot_textures.clear();
+    }
+
+    fn refresh_schematic_view(&mut self, project: &BoardProject) {
+        if self.schematic_plot_key.as_deref() == Some(project.id.as_str()) {
+            return;
+        }
+        self.plot_error = None;
+        self.schematic_sheets.clear();
+        self.schematic_sheet = 0;
+        self.plot_textures.clear();
+        let root = resolve_project_root(&project.root_path);
+        let sch = schematic_path(&root, &project.schematic_relpath);
+        match refresh_schematic_plots(&sch, &project.id) {
+            Ok(sheets) => {
+                self.schematic_sheets = sheets;
+                self.schematic_plot_key = Some(project.id.clone());
+            }
+            Err(e) => {
+                self.plot_error = Some(e.to_string());
+                self.schematic_plot_key = Some(project.id.clone());
+            }
+        }
+    }
+
+    fn refresh_board_layer_view(&mut self, project: &BoardProject) {
+        let key = format!("{}:{}", project.id, self.board_layer);
+        if self.board_plot_key.as_deref() == Some(key.as_str()) {
+            return;
+        }
+        self.plot_error = None;
+        self.board_layer_png = None;
+        self.plot_textures.clear();
+        let Some(pcb_rel) = &project.board_pcb_relpath else {
+            self.board_plot_key = Some(key);
+            return;
+        };
+        let root = resolve_project_root(&project.root_path);
+        let pcb = pcb_path(&root, pcb_rel);
+        match refresh_board_layer_plot(&pcb, &project.id, &self.board_layer) {
+            Ok(png) => {
+                self.board_layer_png = Some(png);
+                self.board_plot_key = Some(key);
+            }
+            Err(e) => {
+                self.plot_error = Some(e.to_string());
+                self.board_plot_key = Some(key);
+            }
+        }
+    }
+
+    fn show_plot_image(&mut self, ui: &mut egui::Ui, png: &Path) {
+        let key = png.display().to_string();
+        if !self.plot_textures.contains_key(&key) {
+            match load_png_texture(ui.ctx(), png) {
+                Ok(tex) => {
+                    self.plot_textures.insert(key.clone(), tex);
+                }
+                Err(e) => {
+                    ui.label(e);
+                    return;
+                }
+            }
+        }
+        if let Some(tex) = self.plot_textures.get(&key) {
+            egui::ScrollArea::both().max_height(520.0).show(ui, |ui| {
+                let size = tex.size_vec2();
+                let avail = ui.available_width().max(320.0);
+                let scale = if size.x > 1.0 {
+                    (avail / size.x).clamp(0.2, 3.0)
+                } else {
+                    1.0
+                };
+                ui.add(egui::Image::from_texture(tex).fit_to_exact_size(size * scale));
+            });
+        }
     }
 
     fn probe_pulse(&self) -> f32 {
@@ -481,6 +616,9 @@ impl BoardCraftApp {
         if actions.re_probe {
             self.refresh_gates();
             self.refresh_toolchain_probe();
+        }
+        if actions.settings {
+            self.open_settings();
         }
         if let Some(id) = self.project_id() {
             if actions.tier1 {
@@ -552,21 +690,259 @@ impl BoardCraftApp {
         *actions = MenuActions::default();
     }
 
+    fn open_settings(&mut self) {
+        self.workbench = Workbench::Settings;
+        self.chrome.settings_open = true;
+    }
+
+    fn clear_demo_data(&mut self) {
+        match dispatch(&self.store, Command::ClearDemoData) {
+            Ok(v) => {
+                let removed = v.get("removed").and_then(|n| n.as_u64()).unwrap_or(0);
+                self.last_action = format!("Cleared {removed} demo projects.");
+            }
+            Err(e) => {
+                self.last_action = format!("Could not clear demo data: {e}");
+            }
+        }
+        self.refresh_sidebar_projects();
+        self.selected_project = self
+            .store
+            .list_projects()
+            .ok()
+            .and_then(|list| list.first().map(|p| p.id.clone()));
+        self.viz_project_key = None;
+        self.refresh_gates();
+    }
+
     fn render_workbench(&mut self, ui: &mut egui::Ui) {
         match self.workbench {
+            Workbench::Dashboard => self.render_dashboard(ui),
+            Workbench::Projects => self.render_projects(ui),
+            Workbench::Catalog => self.render_catalog(ui),
+            Workbench::Downloads => self.render_downloads(ui),
             Workbench::Gates => self.render_gates(ui),
             Workbench::Schematic => self.render_schematic(ui),
             Workbench::Simulation => self.render_simulation(ui),
             Workbench::Board => self.render_board(ui),
             Workbench::Fabrication => self.render_fabrication(ui),
             Workbench::Assistant => self.render_assistant(ui),
+            Workbench::Settings => self.render_settings(ui),
+        }
+    }
+
+    fn render_dashboard(&mut self, ui: &mut egui::Ui) {
+        let project = self
+            .project_id()
+            .as_ref()
+            .and_then(|pid| self.store.get_project(pid).ok());
+        let click = desk::render_dashboard(
+            ui,
+            self.locale,
+            project.as_ref(),
+            &self.last_action,
+            &self.toolchain_probe,
+            self.toolchain_error.as_deref(),
+        );
+        if click.open_gates {
+            self.workbench = Workbench::Gates;
+            self.chrome.settings_open = false;
+        }
+        if click.open_settings {
+            self.open_settings();
+        }
+        if click.load_demo {
+            let mut actions = MenuActions {
+                load_demo: true,
+                ..MenuActions::default()
+            };
+            self.handle_menus(&mut actions);
+        }
+        if click.re_probe {
+            self.refresh_gates();
+            self.refresh_toolchain_probe();
+        }
+        if click.run_gates {
+            if let Some(id) = self.project_id() {
+                self.run_cmd(Command::RunTier2Walkthrough { project_id: id });
+            } else {
+                self.last_action = "Load a sample project before running the checks.".into();
+            }
+        }
+    }
+
+    fn render_settings(&mut self, ui: &mut egui::Ui) {
+        self.chrome.settings_chrome(ui);
+        ui.separator();
+        if desk::render_settings_tools(
+            ui,
+            self.locale,
+            &self.toolchain_probe,
+            self.toolchain_error.as_deref(),
+        ) {
+            self.refresh_toolchain_probe();
+        }
+        ui.separator();
+        self.chrome.settings_llm(ui);
+        ui.separator();
+        let click = desk::render_settings_coop(ui, self.locale);
+        if click.clear_demo {
+            self.clear_demo_data();
+        }
+        if click.load_demo {
+            let mut actions = MenuActions {
+                load_demo: true,
+                ..MenuActions::default()
+            };
+            self.handle_menus(&mut actions);
+        }
+    }
+
+    fn render_catalog(&mut self, ui: &mut egui::Ui) {
+        if !self.catalog.searched {
+            self.catalog.searched = true;
+            self.run_catalog_search();
+        }
+        let click = catalog_ui::render_catalog(ui, self.locale, &mut self.catalog);
+        if click.search {
+            self.run_catalog_search();
+        }
+        if click.open_downloads {
+            self.workbench = Workbench::Downloads;
+            self.refresh_catalog_downloads();
+        }
+        if let Some((source, id, import)) = click.download {
+            self.run_catalog_download(&source, &id, import);
+        }
+    }
+
+    fn render_downloads(&mut self, ui: &mut egui::Ui) {
+        if self.catalog.downloads.is_empty() {
+            self.refresh_catalog_downloads();
+        }
+        let click = catalog_ui::render_downloads(ui, self.locale, &mut self.catalog);
+        if click.refresh {
+            self.refresh_catalog_downloads();
+        }
+        if let Some((source, id)) = click.open {
+            self.run_catalog_download(&source, &id, true);
+        }
+    }
+
+    fn run_catalog_search(&mut self) {
+        match dispatch(
+            &self.store,
+            Command::SearchCatalog {
+                query: self.catalog.query.clone(),
+                sources: self.catalog.selected_sources(),
+                page: Some(self.catalog.page),
+                page_size: Some(20),
+            },
+        ) {
+            Ok(v) => {
+                self.catalog.hits = v
+                    .get("hits")
+                    .and_then(|h| h.as_array())
+                    .cloned()
+                    .unwrap_or_default();
+                self.catalog.source_errors = v
+                    .get("source_errors")
+                    .and_then(|h| h.as_array())
+                    .cloned()
+                    .unwrap_or_default();
+                self.catalog.status = format!(
+                    "{} hits from {} sources.",
+                    self.catalog.hits.len(),
+                    self.catalog.selected_sources().len()
+                );
+            }
+            Err(e) => {
+                self.catalog.status = format!("Catalog search failed: {e}");
+            }
+        }
+    }
+
+    fn refresh_catalog_downloads(&mut self) {
+        match dispatch(&self.store, Command::ListCatalogDownloads) {
+            Ok(v) => {
+                self.catalog.downloads = v
+                    .get("items")
+                    .and_then(|h| h.as_array())
+                    .cloned()
+                    .unwrap_or_default();
+            }
+            Err(e) => {
+                self.catalog.status = format!("Could not list downloads: {e}");
+            }
+        }
+    }
+
+    fn run_catalog_download(&mut self, source: &str, id: &str, import: bool) {
+        match dispatch(
+            &self.store,
+            Command::DownloadCatalog {
+                source: source.to_string(),
+                id: id.to_string(),
+                import,
+                project_id: None,
+                replace: true,
+            },
+        ) {
+            Ok(v) => {
+                self.catalog.status = format!("Downloaded {source}:{id}.");
+                if import {
+                    if let Some(pid) = v.pointer("/imported/project_id").and_then(|s| s.as_str()) {
+                        self.selected_project = Some(pid.to_string());
+                        self.refresh_sidebar_projects();
+                        self.workbench = Workbench::Projects;
+                    }
+                }
+                self.refresh_catalog_downloads();
+            }
+            Err(e) => {
+                self.catalog.status = format!("Download failed: {e}");
+            }
+        }
+    }
+
+    fn render_projects(&mut self, ui: &mut egui::Ui) {
+        let selected = self.selected_project.clone();
+        let cards: Vec<desk::ProjectCard> = self
+            .store
+            .list_projects()
+            .unwrap_or_default()
+            .iter()
+            .map(|p| desk::project_card(self.locale, p))
+            .collect();
+        let click = desk::render_projects(ui, self.locale, &cards, selected.as_deref());
+        if let Some(id) = click.selected {
+            self.selected_project = Some(id);
+        }
+        if click.load_demo {
+            let mut actions = MenuActions {
+                load_demo: true,
+                ..MenuActions::default()
+            };
+            self.handle_menus(&mut actions);
+        }
+        if click.open_import {
+            self.import_open = true;
         }
     }
 
     fn render_gates(&mut self, ui: &mut egui::Ui) {
-        ui.heading(self.locale.t("Gates workbench"));
+        ui.heading(self.locale.t("Checks"));
+        ui.label(self.locale.t(
+            "A board is ready to order only after these checks pass. Run them from the buttons on the Dashboard, or from the Commands menu.",
+        ));
         if let Some(id) = self.project_id() {
-            ui.label(format!("{}: {id}", self.locale.t("Project")));
+            if let Ok(project) = self.store.get_project(&id) {
+                ui.label(format!(
+                    "{}: {}",
+                    self.locale.t("Project"),
+                    project.display_name
+                ));
+            }
         }
         if !self.last_action.is_empty() {
             ui.label(self.locale.t("Last action"));
@@ -582,23 +958,23 @@ impl BoardCraftApp {
             let evals = evaluate_current(&project);
             let locale = self.locale;
             egui::Grid::new("gate_grid").show(ui, |ui| {
-                ui.label(locale.t("Gate"));
+                ui.label(locale.t("Check"));
                 ui.label(locale.t("Status"));
-                ui.label(locale.t("Message"));
+                ui.label(locale.t("What this means"));
                 ui.end_row();
                 for ev in evals {
-                    ui.label(ev.gate.as_str());
+                    ui.label(desk::check_title(ev.gate, locale));
                     ui.colored_label(
                         status_colour(ev.status, ui.visuals().dark_mode),
                         status_label(ev.status, locale),
                     );
-                    ui.label(locale.gate_message(&shorten_home(&ev.message)));
+                    ui.label(desk::plain_gate_message(locale, &ev.message));
                     ui.end_row();
                 }
             });
         }
         ui.separator();
-        ui.collapsing(self.locale.t("Raw gate JSON"), |ui| {
+        ui.collapsing(self.locale.t("Raw check data"), |ui| {
             ui.add(
                 egui::TextEdit::multiline(&mut self.gate_text)
                     .font(egui::TextStyle::Monospace)
@@ -626,6 +1002,27 @@ impl BoardCraftApp {
                     "Schematic: {}/{}",
                     project.root_path, project.schematic_relpath
                 )));
+                self.refresh_schematic_view(&project);
+                if let Some(err) = &self.plot_error {
+                    ui.colored_label(egui::Color32::from_rgb(185, 28, 28), err);
+                }
+                if self.schematic_sheets.len() > 1 {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(self.locale.t("Sheet"));
+                        for (idx, sheet) in self.schematic_sheets.iter().enumerate() {
+                            if ui
+                                .selectable_label(self.schematic_sheet == idx, &sheet.label)
+                                .clicked()
+                            {
+                                self.schematic_sheet = idx;
+                            }
+                        }
+                    });
+                }
+                if let Some(sheet) = self.schematic_sheets.get(self.schematic_sheet) {
+                    let png = sheet.png.clone();
+                    self.show_plot_image(ui, &png);
+                }
             }
             ui.label(gate_line(&project, GateId::SchematicErc, self.locale));
             ui.separator();
@@ -723,6 +1120,30 @@ impl BoardCraftApp {
                         "Schematic-only project: no board to show until a .kicad_pcb is linked.",
                     ));
                 }
+            }
+            if project.board_pcb_relpath.is_some() {
+                self.refresh_board_layer_view(&project);
+                ui.label(self.locale.t(
+                    "Pick a layer to see the copper traces, pads, and silk. Front copper is the default.",
+                ));
+                ui.horizontal_wrapped(|ui| {
+                    for (id, title) in BOARD_LAYERS {
+                        if ui
+                            .selectable_label(self.board_layer == *id, self.locale.t(title))
+                            .clicked()
+                        {
+                            self.board_layer = (*id).to_string();
+                            self.board_plot_key = None;
+                        }
+                    }
+                });
+                if let Some(err) = &self.plot_error {
+                    ui.colored_label(egui::Color32::from_rgb(185, 28, 28), err);
+                }
+                if let Some(png) = self.board_layer_png.clone() {
+                    self.show_plot_image(ui, &png);
+                }
+                ui.separator();
             }
             if project.board_pcb_relpath.is_some() && self.stack_model.is_none() {
                 ui.label(self.locale.t(
@@ -1044,7 +1465,11 @@ impl eframe::App for BoardCraftApp {
         if ui.input(|i| i.modifiers.command && i.key_pressed(egui::Key::J)) {
             self.chrome.chat.open = !self.chrome.chat.open;
         }
+        if ui.input(|i| i.modifiers.command && i.key_pressed(egui::Key::Comma)) {
+            self.open_settings();
+        }
 
+        let prev_workbench = self.workbench;
         if self.chrome.layout.quick {
             let locale = self.locale;
             egui::Panel::top("boardcraft_buttonbar").show(ui, |ui| {
@@ -1055,25 +1480,7 @@ impl eframe::App for BoardCraftApp {
         let prev_project = self.selected_project.clone();
         if self.chrome.layout.nav {
             egui::Panel::left("boardcraft_sidebar").show(ui, |ui| {
-                sidebar(
-                    ui,
-                    &mut self.workbench,
-                    &self.sidebar_projects,
-                    &mut self.selected_project,
-                    self.locale,
-                );
-                ui.separator();
-                ui.heading(self.locale.t("Toolchain"));
-                ui.label("KICAD_CLI_PATH / BSPICE_PATH / EASYEDA_PRO_PATH");
-                ui.add(
-                    egui::TextEdit::multiline(&mut self.toolchain_text)
-                        .font(egui::TextStyle::Monospace)
-                        .desired_rows(8)
-                        .desired_width(f32::INFINITY),
-                );
-                if ui.button(self.locale.t("Re-probe")).clicked() {
-                    self.refresh_toolchain_probe();
-                }
+                sidebar(ui, &mut self.workbench, self.locale);
             });
         }
 
@@ -1081,10 +1488,19 @@ impl eframe::App for BoardCraftApp {
             self.viz_project_key = None;
             self.refresh_gates();
         }
+        if self.workbench != prev_workbench && self.workbench != Workbench::Settings {
+            self.chrome.settings_open = false;
+        }
+        if self.workbench == Workbench::Settings {
+            self.chrome.settings_open = true;
+        }
         self.handle_menus(&mut menu_actions);
         let project = self.selected_project.clone();
         let status = self.status_line.clone();
         self.chrome.chat_dock(ui, project.as_deref(), &status);
+        if self.chrome.settings_open {
+            self.workbench = Workbench::Settings;
+        }
         // A real central panel: it paints the theme's background. Drawn straight on the
         // root, the light theme put dark text on the dark window clear colour.
         egui::CentralPanel::default().show(ui, |ui| {
@@ -1093,13 +1509,13 @@ impl eframe::App for BoardCraftApp {
                 .id_salt("workbench_scroll")
                 .auto_shrink([false, false])
                 .show(ui, |ui| {
-                    if self.chrome.settings_open {
-                        self.chrome.settings_page(ui);
-                    } else {
-                        self.render_workbench(ui);
-                    }
+                    self.render_workbench(ui);
                 });
         });
+        if prev_project != self.selected_project {
+            self.viz_project_key = None;
+            self.refresh_gates();
+        }
         let mut limits_saved = false;
         self.limits_editor
             .render(ui.ctx(), &self.store, &mut || limits_saved = true);
@@ -1180,11 +1596,20 @@ impl BoardCraftApp {
             self.viz_project_key = None;
         }
         if let Some(name) = arg_value(args, "--workbench") {
-            self.workbench = Workbench::ALL
-                .iter()
-                .copied()
-                .find(|w| w.label().eq_ignore_ascii_case(&name))
+            self.workbench = Workbench::from_cli_name(&name)
                 .ok_or_else(|| format!("--workbench {name}: unknown workbench"))?;
+        }
+        if let Some(id) = self.project_id() {
+            if let Ok(project) = self.store.get_project(&id) {
+                if self.workbench == Workbench::Schematic
+                    && !project.schematic_relpath.trim().is_empty()
+                {
+                    self.refresh_schematic_view(&project);
+                }
+                if self.workbench == Workbench::Board && project.board_pcb_relpath.is_some() {
+                    self.refresh_board_layer_view(&project);
+                }
+            }
         }
         match arg_value(args, "--view").as_deref() {
             None | Some("mesh") => {}
@@ -1221,7 +1646,7 @@ impl BoardCraftApp {
             self.chrome.chat.open = true;
         }
         if args.iter().any(|a| a == "--settings") {
-            self.chrome.settings_open = true;
+            self.open_settings();
         }
         if let Some(code) = arg_value(args, "--locale") {
             let picked = match code.as_str() {

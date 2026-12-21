@@ -9,6 +9,8 @@ pub const EMBEDDED_DEMO_SEEDS: &[&str] = &[
     include_str!("../../../seed/demo_project.json"),
     include_str!("../../../seed/demo_pcb_project.json"),
     include_str!("../../../seed/saschirob_pdu_project.json"),
+    include_str!("../../../seed/demo_pic_project.json"),
+    include_str!("../../../seed/demo_coldfire_project.json"),
 ];
 
 /// One past gate result. History is append-only; the project blob holds the latest record.

@@ -32,6 +32,9 @@ cargo run -p boardcraft-mcp -- run-erc --project-id demo-psu-01
 cargo run -p boardcraft-mcp -- run-drc --project-id demo-psu-01
 cargo run -p boardcraft-mcp -- run-gerbers --project-id demo-psu-01
 cargo run -p boardcraft-mcp -- run-spice-tran --project-id demo-psu-01
+cargo run -p boardcraft-mcp -- search-catalog --query esp32 --sources kicad_demos,github,kitspace
+cargo run -p boardcraft-mcp -- download-catalog --source kicad_demos --id pic_programmer --import
+cargo run -p boardcraft-mcp -- list-catalog-downloads
 ```
 
 Database default: `%LOCALAPPDATA%\boardcraft\boardcraft.db`. Override with `--db path`.

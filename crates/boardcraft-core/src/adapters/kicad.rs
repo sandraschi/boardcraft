@@ -614,6 +614,108 @@ pub fn export_step(pcb: &Path, output_step: &Path, log_dir: &Path) -> Result<Cad
     )
 }
 
+/// `kicad-cli sch export svg`: one SVG per schematic sheet, written into `out_dir`.
+pub fn export_sch_svg(schematic: &Path, out_dir: &Path, log_dir: &Path) -> Result<Vec<PathBuf>> {
+    let cli = cli()?;
+    std::fs::create_dir_all(out_dir)?;
+    clear_svg_files(out_dir)?;
+    let sch_s = path_str(schematic, "schematic")?;
+    let out_s = path_str(out_dir, "schematic SVG folder")?;
+    let run = run_logged(
+        Path::new(&cli),
+        &[
+            "sch",
+            "export",
+            "svg",
+            sch_s,
+            "--output",
+            out_s,
+            "--exclude-drawing-sheet",
+        ],
+        log_dir,
+    )?;
+    if run.exit_code != Some(0) {
+        return Err(BoardError::Toolchain(format!(
+            "schematic SVG export failed (exit {:?}); log {}",
+            run.exit_code,
+            run.log_path.display()
+        )));
+    }
+    let mut files = svg_files_in(out_dir)?;
+    if files.is_empty() {
+        return Err(BoardError::Toolchain(format!(
+            "schematic SVG export wrote no files; log {}",
+            run.log_path.display()
+        )));
+    }
+    files.sort();
+    Ok(files)
+}
+
+/// `kicad-cli pcb export svg --mode-single` for one layer plot.
+pub fn export_pcb_layer_svg(
+    pcb: &Path,
+    layers: &str,
+    output_svg: &Path,
+    log_dir: &Path,
+) -> Result<CadExportOutcome> {
+    let pcb_s = path_str(pcb, "PCB")?;
+    let out_s = path_str(output_svg, "PCB SVG output")?;
+    run_cad_export(
+        "pcb svg",
+        &[
+            "pcb",
+            "export",
+            "svg",
+            pcb_s,
+            "--mode-single",
+            "--layers",
+            layers,
+            "--fit-page-to-board",
+            "--exclude-drawing-sheet",
+            "--page-size-mode",
+            "2",
+            "--output",
+            out_s,
+        ],
+        output_svg,
+        log_dir,
+    )
+}
+
+fn clear_svg_files(dir: &Path) -> Result<()> {
+    if !dir.is_dir() {
+        return Ok(());
+    }
+    for entry in std::fs::read_dir(dir)? {
+        let path = entry?.path();
+        if path
+            .extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(|e| e.eq_ignore_ascii_case("svg"))
+        {
+            std::fs::remove_file(path)?;
+        }
+    }
+    Ok(())
+}
+
+fn svg_files_in(dir: &Path) -> Result<Vec<PathBuf>> {
+    let mut files = Vec::new();
+    for entry in std::fs::read_dir(dir)? {
+        let path = entry?.path();
+        if path.is_file()
+            && path
+                .extension()
+                .and_then(|e| e.to_str())
+                .is_some_and(|e| e.eq_ignore_ascii_case("svg"))
+        {
+            files.push(path);
+        }
+    }
+    Ok(files)
+}
+
 /// The schematic KiCad compares a board with: same folder, same file stem.
 /// `None` for a board that has no schematic beside it (parity cannot be checked).
 pub fn parity_schematic(pcb: &Path) -> Option<std::path::PathBuf> {

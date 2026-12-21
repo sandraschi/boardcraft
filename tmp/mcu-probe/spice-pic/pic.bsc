@@ -1,0 +1,6030 @@
+{
+  "bsc": 1,
+  "globals": [
+    {
+      "at": [
+        205,
+        107
+      ],
+      "name": "~VPP"
+    },
+    {
+      "at": [
+        122,
+        17
+      ],
+      "name": "~VPP"
+    },
+    {
+      "at": [
+        131,
+        24
+      ],
+      "name": "~VPP"
+    }
+  ],
+  "graphics": [
+    {
+      "at": [
+        7.87,
+        7.87
+      ],
+      "kind": "rect",
+      "text": "frame",
+      "to": [
+        225.98,
+        157.48
+      ]
+    },
+    {
+      "at": [
+        139.37,
+        132.28
+      ],
+      "kind": "rect",
+      "text": "title block",
+      "to": [
+        225.98,
+        157.48
+      ]
+    },
+    {
+      "at": [
+        140.94,
+        137.8
+      ],
+      "kind": "text",
+      "size": 1.57,
+      "text": "Sheet: pic_programmer"
+    },
+    {
+      "at": [
+        140.94,
+        142.52
+      ],
+      "kind": "text",
+      "size": 1.57,
+      "text": "Title: JDM - COM84 PIC Programmer with 13V DC/DC converter"
+    },
+    {
+      "at": [
+        140.94,
+        147.24
+      ],
+      "kind": "text",
+      "size": 1.57,
+      "text": "05 jan 2014  Rev 2"
+    },
+    {
+      "at": [
+        140.94,
+        151.97
+      ],
+      "kind": "text",
+      "size": 1.57,
+      "text": "KiCad"
+    },
+    {
+      "at": [
+        196.0,
+        118.0
+      ],
+      "kind": "text",
+      "size": 1.0,
+      "text": "ADJUST for VPP = 13V"
+    },
+    {
+      "at": [
+        17.0,
+        130.0
+      ],
+      "kind": "text",
+      "size": 1.2,
+      "text": "8 to 15V"
+    },
+    {
+      "at": [
+        162.0,
+        94.0
+      ],
+      "kind": "text",
+      "size": 2.0,
+      "text": "VPP (13V) power"
+    },
+    {
+      "at": [
+        37.0,
+        70.0
+      ],
+      "kind": "text",
+      "size": 1.2,
+      "text": "RTS"
+    },
+    {
+      "at": [
+        37.0,
+        72.0
+      ],
+      "kind": "text",
+      "size": 1.2,
+      "text": "TXD"
+    },
+    {
+      "at": [
+        37.0,
+        74.0
+      ],
+      "kind": "text",
+      "size": 1.2,
+      "text": "CTS"
+    },
+    {
+      "at": [
+        37.0,
+        76.0
+      ],
+      "kind": "text",
+      "size": 1.2,
+      "text": "DTR"
+    },
+    {
+      "at": [
+        121.0,
+        154.0
+      ],
+      "kind": "text",
+      "size": 0.8,
+      "text": "Mounting holes"
+    },
+    {
+      "at": [
+        136.0,
+        155.0
+      ],
+      "kind": "polyline",
+      "pts": [
+        [
+          136.0,
+          155.0
+        ],
+        [
+          117.0,
+          155.0
+        ]
+      ]
+    },
+    {
+      "at": [
+        223.0,
+        90.0
+      ],
+      "kind": "polyline",
+      "pts": [
+        [
+          223.0,
+          90.0
+        ],
+        [
+          223.0,
+          129.0
+        ]
+      ]
+    },
+    {
+      "at": [
+        117.0,
+        155.0
+      ],
+      "kind": "polyline",
+      "pts": [
+        [
+          117.0,
+          155.0
+        ],
+        [
+          117.0,
+          134.0
+        ]
+      ]
+    },
+    {
+      "at": [
+        136.0,
+        134.0
+      ],
+      "kind": "polyline",
+      "pts": [
+        [
+          136.0,
+          134.0
+        ],
+        [
+          136.0,
+          155.0
+        ]
+      ]
+    },
+    {
+      "at": [
+        128.0,
+        129.0
+      ],
+      "kind": "polyline",
+      "pts": [
+        [
+          128.0,
+          129.0
+        ],
+        [
+          223.0,
+          129.0
+        ]
+      ]
+    },
+    {
+      "at": [
+        128.0,
+        90.0
+      ],
+      "kind": "polyline",
+      "pts": [
+        [
+          128.0,
+          90.0
+        ],
+        [
+          128.0,
+          129.0
+        ]
+      ]
+    },
+    {
+      "at": [
+        117.0,
+        134.0
+      ],
+      "kind": "polyline",
+      "pts": [
+        [
+          117.0,
+          134.0
+        ],
+        [
+          136.0,
+          134.0
+        ]
+      ]
+    },
+    {
+      "at": [
+        223.0,
+        90.0
+      ],
+      "kind": "polyline",
+      "pts": [
+        [
+          223.0,
+          90.0
+        ],
+        [
+          128.0,
+          90.0
+        ]
+      ]
+    }
+  ],
+  "import": {
+    "format": "kicad",
+    "gridMm": 1.27,
+    "source": "pic_programmer.kicad_sch",
+    "summary": "pic_programmer.kicad_sch: 66 components, 52 matched (86.7%), 8 as boxes, 6 skipped. 52 parts, 111 nets, 2 sheet(s), 10 warnings, 0 errors, 3 connections joined with ~ labels."
+  },
+  "labels": [
+    {
+      "at": [
+        120,
+        63
+      ],
+      "name": "DATA-RB7"
+    },
+    {
+      "at": [
+        117,
+        102
+      ],
+      "name": "CLOCK-RB6"
+    },
+    {
+      "at": [
+        54,
+        84
+      ],
+      "name": "PC-DATA-IN"
+    },
+    {
+      "at": [
+        168,
+        83
+      ],
+      "name": "CLOCK-RB6"
+    },
+    {
+      "at": [
+        50,
+        63
+      ],
+      "name": "PC-DATA-OUT"
+    },
+    {
+      "at": [
+        165,
+        32
+      ],
+      "name": "VPP/MCLR"
+    },
+    {
+      "at": [
+        46,
+        34
+      ],
+      "name": "VPP_ON"
+    },
+    {
+      "at": [
+        47,
+        102
+      ],
+      "name": "PC-CLOCK-OUT"
+    },
+    {
+      "at": [
+        168,
+        70
+      ],
+      "name": "VPP/MCLR"
+    },
+    {
+      "at": [
+        167,
+        77
+      ],
+      "name": "DATA-RB7"
+    }
+  ],
+  "name": "JDM - COM84 PIC Programmer with 13V DC/DC converter",
+  "parts": [
+    {
+      "id": "J1",
+      "p": {
+        "pinout": "1:r P6:r 2:r P7:r 3:r P8:r 4:r P9:r 5:r",
+        "title": "J1"
+      },
+      "pins": [
+        [
+          34,
+          64
+        ],
+        [
+          34,
+          66
+        ],
+        [
+          34,
+          68
+        ],
+        [
+          34,
+          70
+        ],
+        [
+          34,
+          72
+        ],
+        [
+          34,
+          74
+        ],
+        [
+          34,
+          76
+        ],
+        [
+          34,
+          78
+        ],
+        [
+          34,
+          80
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Connector_Dsub:DSUB-9_Socket_Horizontal_P2.77x2.84mm_EdgePinOffset7.70mm_Housed_MountingHolesOffset9.12mm",
+        "pins": {
+          "1": "1",
+          "2": "2",
+          "3": "3",
+          "4": "4",
+          "5": "5",
+          "P6": "6",
+          "P7": "7",
+          "P8": "8",
+          "P9": "9"
+        },
+        "ref": "J1",
+        "rule": "connector with named pins: pass-through box",
+        "symbol": "pic_programmer:DB9",
+        "value": "DB9-FEMAL"
+      },
+      "type": "chip",
+      "variant": "generic"
+    },
+    {
+      "id": "U2A",
+      "p": {
+        "pinout": "2:l VCC:t 3:r GND:b 1:b",
+        "title": "74HC125"
+      },
+      "pins": [
+        [
+          75,
+          34
+        ],
+        [
+          79,
+          30
+        ],
+        [
+          83,
+          34
+        ],
+        [
+          78,
+          38
+        ],
+        [
+          80,
+          38
+        ]
+      ],
+      "src": {
+        "confidence": 0.0,
+        "footprint": "Package_DIP:DIP-14_W7.62mm_LongPads",
+        "pins": {
+          "1": "1",
+          "2": "2",
+          "3": "3",
+          "GND": "7",
+          "VCC": "14"
+        },
+        "ref": "U2",
+        "rule": "generic box",
+        "symbol": "pic_programmer:74LS125",
+        "unmatched": "U2 '74HC125' (pic_programmer:74LS125) not recognised",
+        "value": "74HC125"
+      },
+      "type": "subckt"
+    },
+    {
+      "id": "U2B",
+      "p": {
+        "pinout": "5:l VCC:t 6:r GND:b 4:b",
+        "title": "74HC125"
+      },
+      "pins": [
+        [
+          83,
+          63
+        ],
+        [
+          87,
+          59
+        ],
+        [
+          91,
+          63
+        ],
+        [
+          86,
+          67
+        ],
+        [
+          88,
+          67
+        ]
+      ],
+      "src": {
+        "confidence": 0.0,
+        "footprint": "Package_DIP:DIP-14_W7.62mm_LongPads",
+        "pins": {
+          "4": "4",
+          "5": "5",
+          "6": "6",
+          "GND": "7",
+          "VCC": "14"
+        },
+        "ref": "U2",
+        "rule": "generic box",
+        "symbol": "pic_programmer:74LS125",
+        "unmatched": "U2 '74HC125' (pic_programmer:74LS125) not recognised",
+        "value": "74HC125"
+      },
+      "type": "subckt"
+    },
+    {
+      "id": "U2C",
+      "p": {
+        "pinout": "9:l VCC:t 8:r GND:b 10:b",
+        "title": "74HC125"
+      },
+      "pins": [
+        [
+          83,
+          102
+        ],
+        [
+          87,
+          98
+        ],
+        [
+          91,
+          102
+        ],
+        [
+          86,
+          106
+        ],
+        [
+          88,
+          106
+        ]
+      ],
+      "src": {
+        "confidence": 0.0,
+        "footprint": "Package_DIP:DIP-14_W7.62mm_LongPads",
+        "pins": {
+          "10": "10",
+          "8": "8",
+          "9": "9",
+          "GND": "7",
+          "VCC": "14"
+        },
+        "ref": "U2",
+        "rule": "generic box",
+        "symbol": "pic_programmer:74LS125",
+        "unmatched": "U2 '74HC125' (pic_programmer:74LS125) not recognised",
+        "value": "74HC125"
+      },
+      "type": "subckt"
+    },
+    {
+      "id": "U2D",
+      "p": {
+        "pinout": "11:l VCC:t 12:r 13:b GND:b",
+        "title": "74HC125"
+      },
+      "pins": [
+        [
+          83,
+          84
+        ],
+        [
+          87,
+          80
+        ],
+        [
+          91,
+          84
+        ],
+        [
+          86,
+          88
+        ],
+        [
+          88,
+          88
+        ]
+      ],
+      "src": {
+        "confidence": 0.0,
+        "footprint": "Package_DIP:DIP-14_W7.62mm_LongPads",
+        "pins": {
+          "11": "11",
+          "12": "12",
+          "13": "13",
+          "GND": "7",
+          "VCC": "14"
+        },
+        "ref": "U2",
+        "rule": "generic box",
+        "symbol": "pic_programmer:74LS125",
+        "unmatched": "U2 '74HC125' (pic_programmer:74LS125) not recognised",
+        "value": "74HC125"
+      },
+      "type": "subckt"
+    },
+    {
+      "id": "R1",
+      "p": {
+        "r": 10000.0
+      },
+      "pins": [
+        [
+          59,
+          34
+        ],
+        [
+          65,
+          34
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R1",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "10K"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R2",
+      "p": {
+        "r": 10000.0
+      },
+      "pins": [
+        [
+          56,
+          37
+        ],
+        [
+          56,
+          43
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R2",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "10K"
+      },
+      "type": "res"
+    },
+    {
+      "id": "D2",
+      "p": {},
+      "pins": [
+        [
+          69,
+          32
+        ],
+        [
+          69,
+          26
+        ]
+      ],
+      "src": {
+        "confidence": 0.949999988079071,
+        "footprint": "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal",
+        "pins": {
+          "anode": "2",
+          "cathode": "1"
+        },
+        "ref": "D2",
+        "rule": "schottky diode, pins by pin names",
+        "symbol": "pic_programmer:D_Schottky",
+        "value": "BAT43"
+      },
+      "type": "diode",
+      "variant": "schottky"
+    },
+    {
+      "id": "D3",
+      "p": {},
+      "pins": [
+        [
+          69,
+          43
+        ],
+        [
+          69,
+          37
+        ]
+      ],
+      "src": {
+        "confidence": 0.949999988079071,
+        "footprint": "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal",
+        "pins": {
+          "anode": "2",
+          "cathode": "1"
+        },
+        "ref": "D3",
+        "rule": "schottky diode, pins by pin names",
+        "symbol": "pic_programmer:D_Schottky",
+        "value": "BAT43"
+      },
+      "type": "diode",
+      "variant": "schottky"
+    },
+    {
+      "id": "R3",
+      "p": {
+        "r": 10000.0
+      },
+      "pins": [
+        [
+          67,
+          63
+        ],
+        [
+          73,
+          63
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R3",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "10K"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R4",
+      "p": {
+        "r": 10000.0
+      },
+      "pins": [
+        [
+          64,
+          66
+        ],
+        [
+          64,
+          72
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R4",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "10K"
+      },
+      "type": "res"
+    },
+    {
+      "id": "D4",
+      "p": {},
+      "pins": [
+        [
+          77,
+          61
+        ],
+        [
+          77,
+          55
+        ]
+      ],
+      "src": {
+        "confidence": 0.949999988079071,
+        "footprint": "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal",
+        "pins": {
+          "anode": "2",
+          "cathode": "1"
+        },
+        "ref": "D4",
+        "rule": "schottky diode, pins by pin names",
+        "symbol": "pic_programmer:D_Schottky",
+        "value": "BAT43"
+      },
+      "type": "diode",
+      "variant": "schottky"
+    },
+    {
+      "id": "D5",
+      "p": {},
+      "pins": [
+        [
+          77,
+          72
+        ],
+        [
+          77,
+          66
+        ]
+      ],
+      "src": {
+        "confidence": 0.949999988079071,
+        "footprint": "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal",
+        "pins": {
+          "anode": "2",
+          "cathode": "1"
+        },
+        "ref": "D5",
+        "rule": "schottky diode, pins by pin names",
+        "symbol": "pic_programmer:D_Schottky",
+        "value": "BAT43"
+      },
+      "type": "diode",
+      "variant": "schottky"
+    },
+    {
+      "id": "R5",
+      "p": {
+        "r": 10000.0
+      },
+      "pins": [
+        [
+          67,
+          102
+        ],
+        [
+          73,
+          102
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R5",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "10K"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R6",
+      "p": {
+        "r": 10000.0
+      },
+      "pins": [
+        [
+          64,
+          105
+        ],
+        [
+          64,
+          111
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R6",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "10K"
+      },
+      "type": "res"
+    },
+    {
+      "id": "D6",
+      "p": {},
+      "pins": [
+        [
+          77,
+          100
+        ],
+        [
+          77,
+          94
+        ]
+      ],
+      "src": {
+        "confidence": 0.949999988079071,
+        "footprint": "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal",
+        "pins": {
+          "anode": "2",
+          "cathode": "1"
+        },
+        "ref": "D6",
+        "rule": "schottky diode, pins by pin names",
+        "symbol": "pic_programmer:D_Schottky",
+        "value": "BAT43"
+      },
+      "type": "diode",
+      "variant": "schottky"
+    },
+    {
+      "id": "D7",
+      "p": {},
+      "pins": [
+        [
+          77,
+          111
+        ],
+        [
+          77,
+          105
+        ]
+      ],
+      "src": {
+        "confidence": 0.949999988079071,
+        "footprint": "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal",
+        "pins": {
+          "anode": "2",
+          "cathode": "1"
+        },
+        "ref": "D7",
+        "rule": "schottky diode, pins by pin names",
+        "symbol": "pic_programmer:D_Schottky",
+        "value": "BAT43"
+      },
+      "type": "diode",
+      "variant": "schottky"
+    },
+    {
+      "id": "R12",
+      "p": {
+        "r": 470.0
+      },
+      "pins": [
+        [
+          99,
+          63
+        ],
+        [
+          105,
+          63
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R12",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "470"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R13",
+      "p": {
+        "r": 470.0
+      },
+      "pins": [
+        [
+          99,
+          102
+        ],
+        [
+          105,
+          102
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R13",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "470"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R8",
+      "p": {
+        "r": 1000.0
+      },
+      "pins": [
+        [
+          91,
+          34
+        ],
+        [
+          97,
+          34
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R8",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "1K"
+      },
+      "type": "res"
+    },
+    {
+      "id": "Q1",
+      "p": {},
+      "pins": [
+        [
+          109,
+          34
+        ],
+        [
+          106,
+          36
+        ],
+        [
+          109,
+          38
+        ]
+      ],
+      "src": {
+        "confidence": 0.949999988079071,
+        "footprint": "footprints:TO-92",
+        "pins": {
+          "b": "2",
+          "c": "1",
+          "e": "3"
+        },
+        "ref": "Q1",
+        "rule": "NPN transistor, pins by pin names",
+        "symbol": "pic_programmer:BC237",
+        "value": "BC237"
+      },
+      "type": "npn"
+    },
+    {
+      "id": "R11",
+      "p": {
+        "r": 22000.0
+      },
+      "pins": [
+        [
+          112,
+          28
+        ],
+        [
+          118,
+          28
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R11",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "22K"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R7",
+      "p": {
+        "r": 10000.0
+      },
+      "pins": [
+        [
+          122,
+          17
+        ],
+        [
+          122,
+          23
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R7",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "10K"
+      },
+      "type": "res"
+    },
+    {
+      "id": "Q2",
+      "p": {},
+      "pins": [
+        [
+          131,
+          28
+        ],
+        [
+          128,
+          26
+        ],
+        [
+          131,
+          24
+        ]
+      ],
+      "src": {
+        "confidence": 0.949999988079071,
+        "footprint": "footprints:TO-92",
+        "pins": {
+          "b": "2",
+          "c": "1",
+          "e": "3"
+        },
+        "ref": "Q2",
+        "rule": "NPN transistor, pins by pin names",
+        "symbol": "pic_programmer:BC307",
+        "value": "BC307"
+      },
+      "type": "npn"
+    },
+    {
+      "id": "#PWR122",
+      "p": {
+        "pinout": "VPP:b",
+        "title": "VPP"
+      },
+      "pins": [
+        [
+          122,
+          14
+        ]
+      ],
+      "src": {
+        "confidence": 0.0,
+        "pins": {
+          "VPP": "1"
+        },
+        "ref": "#PWR122",
+        "rule": "generic box",
+        "symbol": "pic_programmer:VPP",
+        "unmatched": "#PWR122 'VPP' (pic_programmer:VPP) not recognised",
+        "value": "VPP"
+      },
+      "type": "subckt"
+    },
+    {
+      "id": "#PWR123",
+      "p": {
+        "pinout": "VPP:b",
+        "title": "VPP"
+      },
+      "pins": [
+        [
+          131,
+          22
+        ]
+      ],
+      "src": {
+        "confidence": 0.0,
+        "pins": {
+          "VPP": "1"
+        },
+        "ref": "#PWR123",
+        "rule": "generic box",
+        "symbol": "pic_programmer:VPP",
+        "unmatched": "#PWR123 'VPP' (pic_programmer:VPP) not recognised",
+        "value": "VPP"
+      },
+      "type": "subckt"
+    },
+    {
+      "id": "R9",
+      "p": {
+        "r": 2200.0
+      },
+      "pins": [
+        [
+          131,
+          35
+        ],
+        [
+          131,
+          41
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R9",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "2.2K"
+      },
+      "type": "res"
+    },
+    {
+      "id": "D8",
+      "p": {
+        "color": "red"
+      },
+      "pins": [
+        [
+          131,
+          44
+        ],
+        [
+          131,
+          52
+        ]
+      ],
+      "src": {
+        "confidence": 0.949999988079071,
+        "footprint": "LED_THT:LED_D5.0mm",
+        "pins": {
+          "anode": "2",
+          "cathode": "1"
+        },
+        "ref": "D8",
+        "rule": "LED, pins by pin names",
+        "symbol": "pic_programmer:LED",
+        "value": "RED-LED"
+      },
+      "type": "led"
+    },
+    {
+      "id": "P1",
+      "p": {
+        "n": 2,
+        "title": "P1"
+      },
+      "pins": [
+        [
+          27,
+          135
+        ],
+        [
+          27,
+          133
+        ]
+      ],
+      "src": {
+        "confidence": 0.949999988079071,
+        "footprint": "TerminalBlock_Altech:Altech_AK300_1x02_P5.00mm_45-Degree",
+        "pins": {
+          "1": "1",
+          "2": "2"
+        },
+        "ref": "P1",
+        "rule": "connector 1xN, pins by number",
+        "symbol": "pic_programmer:CONN_2",
+        "value": "CONN_2"
+      },
+      "type": "conn",
+      "variant": "1xN"
+    },
+    {
+      "id": "D1",
+      "p": {},
+      "pins": [
+        [
+          30,
+          133
+        ],
+        [
+          36,
+          133
+        ]
+      ],
+      "src": {
+        "confidence": 0.949999988079071,
+        "footprint": "Diode_THT:D_DO-35_SOD27_P12.70mm_Horizontal",
+        "pins": {
+          "anode": "2",
+          "cathode": "1"
+        },
+        "ref": "D1",
+        "rule": "rectifier diode, pins by pin names",
+        "symbol": "pic_programmer:D",
+        "value": "1N4004"
+      },
+      "type": "diode",
+      "variant": "rectifier"
+    },
+    {
+      "id": "C2",
+      "p": {
+        "c": 0.00021999999999999998
+      },
+      "pins": [
+        [
+          39,
+          135
+        ],
+        [
+          39,
+          141
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Capacitor_THT:CP_Axial_L18.0mm_D6.5mm_P25.00mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "C2",
+        "rule": "capacitor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:CP",
+        "value": "220uF"
+      },
+      "type": "cap"
+    },
+    {
+      "id": "C1",
+      "p": {
+        "c": 0.00009999999999999999
+      },
+      "pins": [
+        [
+          64,
+          135
+        ],
+        [
+          64,
+          141
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Capacitor_THT:CP_Axial_L18.0mm_D6.5mm_P25.00mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "C1",
+        "rule": "capacitor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:CP",
+        "value": "100µF"
+      },
+      "type": "cap"
+    },
+    {
+      "id": "R14",
+      "p": {
+        "r": 470.0
+      },
+      "pins": [
+        [
+          74,
+          133
+        ],
+        [
+          80,
+          133
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R14",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "470"
+      },
+      "type": "res"
+    },
+    {
+      "id": "D9",
+      "p": {
+        "color": "green"
+      },
+      "pins": [
+        [
+          83,
+          135
+        ],
+        [
+          83,
+          143
+        ]
+      ],
+      "src": {
+        "confidence": 0.949999988079071,
+        "footprint": "LED_THT:LED_D5.0mm",
+        "pins": {
+          "anode": "2",
+          "cathode": "1"
+        },
+        "ref": "D9",
+        "rule": "LED, pins by pin names",
+        "symbol": "pic_programmer:LED",
+        "value": "GREEN-LED"
+      },
+      "type": "led"
+    },
+    {
+      "id": "R17",
+      "p": {
+        "r": 22000.0
+      },
+      "pins": [
+        [
+          141,
+          37
+        ],
+        [
+          141,
+          43
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R17",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "22K"
+      },
+      "type": "res"
+    },
+    {
+      "id": "L1",
+      "p": {
+        "l": 0.000022
+      },
+      "pins": [
+        [
+          176,
+          103
+        ],
+        [
+          188,
+          103
+        ]
+      ],
+      "src": {
+        "confidence": 0.949999988079071,
+        "footprint": "Inductor_THT:L_Radial_D7.8mm_P5.00mm_Fastron_07HCP",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "L1",
+        "rule": "inductor, pins by pin names",
+        "symbol": "pic_programmer:INDUCTOR",
+        "value": "22uH"
+      },
+      "type": "ind"
+    },
+    {
+      "id": "#PWR134",
+      "p": {
+        "pinout": "VPP:b",
+        "title": "VPP"
+      },
+      "pins": [
+        [
+          205,
+          107
+        ]
+      ],
+      "src": {
+        "confidence": 0.0,
+        "pins": {
+          "VPP": "1"
+        },
+        "ref": "#PWR134",
+        "rule": "generic box",
+        "symbol": "pic_programmer:VPP",
+        "unmatched": "#PWR134 'VPP' (pic_programmer:VPP) not recognised",
+        "value": "VPP"
+      },
+      "type": "subckt"
+    },
+    {
+      "id": "C3",
+      "p": {
+        "c": 0.000022
+      },
+      "pins": [
+        [
+          208,
+          108
+        ],
+        [
+          214,
+          108
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Capacitor_THT:C_Axial_L12.0mm_D6.5mm_P20.00mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "C3",
+        "rule": "capacitor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:CP",
+        "value": "22uF/25V"
+      },
+      "type": "cap"
+    },
+    {
+      "id": "C5",
+      "p": {
+        "c": 1e-8
+      },
+      "pins": [
+        [
+          177,
+          120
+        ],
+        [
+          183,
+          120
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Capacitor_THT:C_Disc_D5.1mm_W3.2mm_P5.00mm",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "C5",
+        "rule": "capacitor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:C",
+        "value": "10nF"
+      },
+      "type": "cap"
+    },
+    {
+      "id": "R15",
+      "p": {
+        "r": 6200.0
+      },
+      "pins": [
+        [
+          197,
+          123
+        ],
+        [
+          203,
+          123
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R15",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "6.2K"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R16",
+      "p": {
+        "r": 62000.0
+      },
+      "pins": [
+        [
+          197,
+          113
+        ],
+        [
+          203,
+          113
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R16",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "62K"
+      },
+      "type": "res"
+    },
+    {
+      "id": "U4",
+      "p": {
+        "pinout": "FB-:l S/S:l Vin:t Vsw:r FB+:r GND:b GND_S:b Vc:b",
+        "title": "LT1373"
+      },
+      "pins": [
+        [
+          148,
+          116
+        ],
+        [
+          148,
+          118
+        ],
+        [
+          152,
+          112
+        ],
+        [
+          156,
+          116
+        ],
+        [
+          156,
+          118
+        ],
+        [
+          150,
+          122
+        ],
+        [
+          152,
+          122
+        ],
+        [
+          154,
+          122
+        ]
+      ],
+      "src": {
+        "confidence": 0.0,
+        "footprint": "Package_DIP:DIP-8_W7.62mm_LongPads",
+        "pins": {
+          "FB+": "2",
+          "FB-": "3",
+          "GND": "7",
+          "GND_S": "6",
+          "S/S": "4",
+          "Vc": "1",
+          "Vin": "5",
+          "Vsw": "8"
+        },
+        "ref": "U4",
+        "rule": "generic box",
+        "symbol": "pic_programmer:LT1373",
+        "unmatched": "U4 'LT1373' (pic_programmer:LT1373) not recognised",
+        "value": "LT1373"
+      },
+      "type": "subckt"
+    },
+    {
+      "id": "C4",
+      "p": {},
+      "pins": [
+        [
+          174,
+          126
+        ],
+        [
+          180,
+          126
+        ]
+      ],
+      "src": {
+        "confidence": 0.699999988079071,
+        "footprint": "Capacitor_THT:C_Disc_D5.1mm_W3.2mm_P5.00mm",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "C4",
+        "rule": "capacitor, pins by pin numbers (package convention), value not readable, default 1 µF",
+        "symbol": "pic_programmer:C",
+        "value": "0"
+      },
+      "type": "cap"
+    },
+    {
+      "id": "R10",
+      "p": {
+        "r": 1000.0
+      },
+      "pins": [
+        [
+          164,
+          122
+        ],
+        [
+          170,
+          122
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R10",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "5,1K"
+      },
+      "type": "res"
+    },
+    {
+      "id": "D10",
+      "p": {},
+      "pins": [
+        [
+          185,
+          108
+        ],
+        [
+          191,
+          108
+        ]
+      ],
+      "src": {
+        "confidence": 0.949999988079071,
+        "footprint": "Diode_THT:D_DO-35_SOD27_P12.70mm_Horizontal",
+        "pins": {
+          "anode": "2",
+          "cathode": "1"
+        },
+        "ref": "D10",
+        "rule": "schottky diode, pins by pin names",
+        "symbol": "pic_programmer:D_Schottky",
+        "value": "SCHOTTKY"
+      },
+      "type": "diode",
+      "variant": "schottky"
+    },
+    {
+      "id": "R18",
+      "p": {
+        "r": 220.0
+      },
+      "pins": [
+        [
+          144,
+          32
+        ],
+        [
+          150,
+          32
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R18",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "220"
+      },
+      "type": "res"
+    },
+    {
+      "id": "RV1",
+      "p": {
+        "r": 1000.0
+      },
+      "pins": [
+        [
+          191,
+          120
+        ],
+        [
+          191,
+          116
+        ],
+        [
+          189,
+          118
+        ]
+      ],
+      "src": {
+        "confidence": 0.949999988079071,
+        "footprint": "footprints:RV2X4",
+        "pins": {
+          "a": "1",
+          "b": "3",
+          "wiper": "2"
+        },
+        "ref": "RV1",
+        "rule": "potentiometer, pins by pin names",
+        "symbol": "pic_programmer:POT",
+        "value": "1K"
+      },
+      "type": "pot"
+    },
+    {
+      "id": "Q3",
+      "p": {},
+      "pins": [
+        [
+          166,
+          58
+        ],
+        [
+          163,
+          56
+        ],
+        [
+          166,
+          54
+        ]
+      ],
+      "src": {
+        "confidence": 0.949999988079071,
+        "footprint": "footprints:TO-92",
+        "pins": {
+          "b": "2",
+          "c": "1",
+          "e": "3"
+        },
+        "ref": "Q3",
+        "rule": "NPN transistor, pins by pin names",
+        "symbol": "pic_programmer:BC307",
+        "value": "BC307"
+      },
+      "type": "npn"
+    },
+    {
+      "id": "R19",
+      "p": {
+        "r": 2200.0
+      },
+      "pins": [
+        [
+          150,
+          58
+        ],
+        [
+          156,
+          58
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R19",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "2.2K"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R20",
+      "p": {
+        "r": 2200.0
+      },
+      "pins": [
+        [
+          150,
+          53
+        ],
+        [
+          156,
+          53
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R20",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "2.2K"
+      },
+      "type": "res"
+    },
+    {
+      "id": "R21",
+      "p": {
+        "r": 470.0
+      },
+      "pins": [
+        [
+          155,
+          64
+        ],
+        [
+          161,
+          64
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "R21",
+        "rule": "resistor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:R",
+        "value": "470"
+      },
+      "type": "res"
+    },
+    {
+      "id": "D12",
+      "p": {
+        "color": "yellow"
+      },
+      "pins": [
+        [
+          153,
+          66
+        ],
+        [
+          153,
+          74
+        ]
+      ],
+      "src": {
+        "confidence": 0.949999988079071,
+        "footprint": "LED_THT:LED_D5.0mm",
+        "pins": {
+          "anode": "2",
+          "cathode": "1"
+        },
+        "ref": "D12",
+        "rule": "LED, pins by pin names",
+        "symbol": "pic_programmer:LED",
+        "value": "YELLOW-LED"
+      },
+      "type": "led"
+    },
+    {
+      "id": "D11",
+      "p": {},
+      "pins": [
+        [
+          146,
+          58
+        ],
+        [
+          140,
+          58
+        ]
+      ],
+      "src": {
+        "confidence": 0.949999988079071,
+        "footprint": "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal",
+        "pins": {
+          "anode": "2",
+          "cathode": "1"
+        },
+        "ref": "D11",
+        "rule": "schottky diode, pins by pin names",
+        "symbol": "pic_programmer:D_Schottky",
+        "value": "BAT43"
+      },
+      "type": "diode",
+      "variant": "schottky"
+    },
+    {
+      "id": "JP1",
+      "p": {},
+      "pins": [
+        [
+          173,
+          59
+        ],
+        [
+          173,
+          63
+        ]
+      ],
+      "src": {
+        "confidence": 0.8999999761581421,
+        "footprint": "Jumper:SolderJumper-2_P1.3mm_Open_TrianglePad1.0x1.5mm",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "JP1",
+        "rule": "jumper",
+        "symbol": "pic_programmer:JUMPER",
+        "value": "JUMPER"
+      },
+      "type": "jumper",
+      "variant": "open"
+    },
+    {
+      "id": "C9",
+      "p": {
+        "c": 2.2e-7
+      },
+      "pins": [
+        [
+          114,
+          17
+        ],
+        [
+          114,
+          23
+        ]
+      ],
+      "src": {
+        "confidence": 0.800000011920929,
+        "footprint": "Capacitor_THT:C_Disc_D5.1mm_W3.2mm_P5.00mm",
+        "pins": {
+          "a": "1",
+          "b": "2"
+        },
+        "ref": "C9",
+        "rule": "capacitor, pins by pin numbers (package convention)",
+        "symbol": "pic_programmer:C",
+        "value": "220nF"
+      },
+      "type": "cap"
+    },
+    {
+      "id": "U3",
+      "p": {},
+      "pins": [
+        [
+          50,
+          136
+        ],
+        [
+          54,
+          139
+        ],
+        [
+          58,
+          136
+        ]
+      ],
+      "src": {
+        "confidence": 0.8999999761581421,
+        "datasheet": "www.st.com/resource/en/datasheet/l78.pdf",
+        "footprint": "Package_TO_SOT_THT:TO-220-3_Horizontal_TabDown",
+        "pins": {
+          "GND": "2",
+          "IN": "1",
+          "OUT": "3"
+        },
+        "ref": "U3",
+        "rule": "package table 78xx_to220 (high), pins by number",
+        "symbol": "pic_programmer:7805",
+        "value": "7805"
+      },
+      "type": "ldo",
+      "variant": "fixed3"
+    },
+    {
+      "id": "#PWR035",
+      "p": {},
+      "pins": [
+        [
+          81,
+          38
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR035",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR034",
+      "p": {},
+      "pins": [
+        [
+          69,
+          44
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR034",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR032",
+      "p": {},
+      "pins": [
+        [
+          89,
+          67
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR032",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR031",
+      "p": {},
+      "pins": [
+        [
+          77,
+          72
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR031",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR029",
+      "p": {},
+      "pins": [
+        [
+          89,
+          106
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR029",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR028",
+      "p": {},
+      "pins": [
+        [
+          77,
+          112
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR028",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR026",
+      "p": {},
+      "pins": [
+        [
+          85,
+          88
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR026",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR025",
+      "p": {},
+      "pins": [
+        [
+          64,
+          72
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR025",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR024",
+      "p": {},
+      "pins": [
+        [
+          64,
+          111
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR024",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR023",
+      "p": {},
+      "pins": [
+        [
+          56,
+          43
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR023",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR022",
+      "p": {},
+      "pins": [
+        [
+          34,
+          80
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR022",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR021",
+      "p": {},
+      "pins": [
+        [
+          109,
+          38
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR021",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR020",
+      "p": {},
+      "pins": [
+        [
+          28,
+          138
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR020",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR019",
+      "p": {},
+      "pins": [
+        [
+          39,
+          141
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR019",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR018",
+      "p": {},
+      "pins": [
+        [
+          54,
+          139
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR018",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR017",
+      "p": {},
+      "pins": [
+        [
+          64,
+          141
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR017",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR016",
+      "p": {},
+      "pins": [
+        [
+          83,
+          143
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR016",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR014",
+      "p": {},
+      "pins": [
+        [
+          141,
+          43
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR014",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR012",
+      "p": {},
+      "pins": [
+        [
+          149,
+          123
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR012",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR011",
+      "p": {},
+      "pins": [
+        [
+          216,
+          109
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR011",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR08",
+      "p": {},
+      "pins": [
+        [
+          185,
+          120
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR08",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR07",
+      "p": {},
+      "pins": [
+        [
+          205,
+          124
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR07",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR05",
+      "p": {},
+      "pins": [
+        [
+          131,
+          53
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR05",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR03",
+      "p": {},
+      "pins": [
+        [
+          153,
+          74
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR03",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR047",
+      "p": {},
+      "pins": [
+        [
+          86,
+          67
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR047",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR048",
+      "p": {},
+      "pins": [
+        [
+          88,
+          88
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR048",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR049",
+      "p": {},
+      "pins": [
+        [
+          86,
+          106
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR049",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    },
+    {
+      "id": "#PWR06",
+      "p": {},
+      "pins": [
+        [
+          78,
+          38
+        ]
+      ],
+      "src": {
+        "net": "GND",
+        "ref": "#PWR06",
+        "symbol": "pic_programmer:GND"
+      },
+      "type": "gnd"
+    }
+  ],
+  "power": [
+    {
+      "at": [
+        69,
+        25
+      ],
+      "net": "VCC",
+      "style": "bar"
+    },
+    {
+      "at": [
+        77,
+        54
+      ],
+      "net": "VCC",
+      "style": "bar"
+    },
+    {
+      "at": [
+        77,
+        93
+      ],
+      "net": "VCC",
+      "style": "bar"
+    },
+    {
+      "at": [
+        68,
+        132
+      ],
+      "net": "VCC",
+      "style": "bar"
+    },
+    {
+      "at": [
+        155,
+        93
+      ],
+      "net": "VCC",
+      "style": "bar"
+    },
+    {
+      "at": [
+        188,
+        101
+      ],
+      "net": "VCC",
+      "style": "bar"
+    },
+    {
+      "at": [
+        148,
+        53
+      ],
+      "net": "VCC",
+      "style": "bar"
+    },
+    {
+      "at": [
+        166,
+        54
+      ],
+      "net": "VCC",
+      "style": "bar"
+    },
+    {
+      "at": [
+        173,
+        51
+      ],
+      "net": "VCC",
+      "style": "bar"
+    },
+    {
+      "at": [
+        86,
+        98
+      ],
+      "net": "VCC",
+      "style": "bar"
+    },
+    {
+      "at": [
+        88,
+        80
+      ],
+      "net": "VCC",
+      "style": "bar"
+    },
+    {
+      "at": [
+        86,
+        59
+      ],
+      "net": "VCC",
+      "style": "bar"
+    },
+    {
+      "at": [
+        78,
+        30
+      ],
+      "net": "VCC",
+      "style": "bar"
+    }
+  ],
+  "probes": [],
+  "sheets": [
+    {
+      "at": [
+        184,
+        62
+      ],
+      "doc": {
+        "bsc": 1,
+        "graphics": [
+          {
+            "at": [
+              7.87,
+              7.87
+            ],
+            "kind": "rect",
+            "text": "frame",
+            "to": [
+              225.98,
+              157.48
+            ]
+          },
+          {
+            "at": [
+              139.37,
+              132.28
+            ],
+            "kind": "rect",
+            "text": "title block",
+            "to": [
+              225.98,
+              157.48
+            ]
+          },
+          {
+            "at": [
+              140.94,
+              137.8
+            ],
+            "kind": "text",
+            "size": 1.57,
+            "text": "Sheet: pic_sockets"
+          },
+          {
+            "at": [
+              140.94,
+              142.52
+            ],
+            "kind": "text",
+            "size": 1.57,
+            "text": "Title: JDM - COM84 PIC Programmer with 13V DC/DC converter"
+          },
+          {
+            "at": [
+              140.94,
+              147.24
+            ],
+            "kind": "text",
+            "size": 1.57,
+            "text": "Sun 22 Mar 2015  Rev 3"
+          },
+          {
+            "at": [
+              140.94,
+              151.97
+            ],
+            "kind": "text",
+            "size": 1.57,
+            "text": "KiCad"
+          }
+        ],
+        "labels": [
+          {
+            "at": [
+              59,
+              80
+            ],
+            "name": "~U5.RA2"
+          },
+          {
+            "at": [
+              71,
+              98
+            ],
+            "name": "~U5.RA2"
+          },
+          {
+            "at": [
+              59,
+              83
+            ],
+            "name": "~U5.RA3"
+          },
+          {
+            "at": [
+              69,
+              98
+            ],
+            "name": "~U5.RA3"
+          },
+          {
+            "at": [
+              59,
+              86
+            ],
+            "name": "~U5.T0ckl"
+          },
+          {
+            "at": [
+              67,
+              98
+            ],
+            "name": "~U5.T0ckl"
+          },
+          {
+            "at": [
+              59,
+              89
+            ],
+            "name": "~U5.MCLR"
+          },
+          {
+            "at": [
+              65,
+              98
+            ],
+            "name": "~U5.MCLR"
+          },
+          {
+            "at": [
+              90,
+              83
+            ],
+            "name": "~U5.RA0"
+          },
+          {
+            "at": [
+              69,
+              90
+            ],
+            "name": "~U5.RA0"
+          },
+          {
+            "at": [
+              90,
+              86
+            ],
+            "name": "~U5.OSC1/CLKI"
+          },
+          {
+            "at": [
+              67,
+              90
+            ],
+            "name": "~U5.OSC1/CLKI"
+          },
+          {
+            "at": [
+              90,
+              89
+            ],
+            "name": "~U5.OSC2/CLKO"
+          },
+          {
+            "at": [
+              65,
+              90
+            ],
+            "name": "~U5.OSC2/CLKO"
+          },
+          {
+            "at": [
+              90,
+              92
+            ],
+            "name": "~U5.VDD"
+          },
+          {
+            "at": [
+              63,
+              90
+            ],
+            "name": "~U5.VDD"
+          },
+          {
+            "at": [
+              90,
+              95
+            ],
+            "name": "~U5.ICSPD/RB7"
+          },
+          {
+            "at": [
+              61,
+              90
+            ],
+            "name": "~U5.ICSPD/RB7"
+          },
+          {
+            "at": [
+              90,
+              98
+            ],
+            "name": "~U5.ICSPC/RB6"
+          },
+          {
+            "at": [
+              59,
+              90
+            ],
+            "name": "~U5.ICSPC/RB6"
+          },
+          {
+            "at": [
+              90,
+              101
+            ],
+            "name": "~U5.RB5"
+          },
+          {
+            "at": [
+              57,
+              90
+            ],
+            "name": "~U5.RB5"
+          },
+          {
+            "at": [
+              90,
+              104
+            ],
+            "name": "~U5.RB4"
+          },
+          {
+            "at": [
+              55,
+              90
+            ],
+            "name": "~U5.RB4"
+          },
+          {
+            "at": [
+              187,
+              38
+            ],
+            "name": "DATA-RB7"
+          },
+          {
+            "at": [
+              93,
+              98
+            ],
+            "name": "CLOCK-RB6"
+          },
+          {
+            "at": [
+              187,
+              80
+            ],
+            "name": "CLOCK-RB6"
+          },
+          {
+            "at": [
+              74,
+              16
+            ],
+            "name": "VCC_PIC"
+          },
+          {
+            "at": [
+              189,
+              94
+            ],
+            "name": "VCC_PIC"
+          },
+          {
+            "at": [
+              144,
+              98
+            ],
+            "name": "VCC_PIC"
+          },
+          {
+            "at": [
+              95,
+              92
+            ],
+            "name": "VCC_PIC"
+          },
+          {
+            "at": [
+              55,
+              130
+            ],
+            "name": "VCC_PIC"
+          },
+          {
+            "at": [
+              91,
+              30
+            ],
+            "name": "DATA-RB7"
+          },
+          {
+            "at": [
+              93,
+              95
+            ],
+            "name": "DATA-RB7"
+          },
+          {
+            "at": [
+              46,
+              89
+            ],
+            "name": "VPP-MCLR"
+          },
+          {
+            "at": [
+              47,
+              68
+            ],
+            "name": "VPP-MCLR"
+          },
+          {
+            "at": [
+              147,
+              78
+            ],
+            "name": "VPP-MCLR"
+          },
+          {
+            "at": [
+              147,
+              38
+            ],
+            "name": "VPP-MCLR"
+          },
+          {
+            "at": [
+              49,
+              48
+            ],
+            "name": "VCC_PIC"
+          },
+          {
+            "at": [
+              189,
+              54
+            ],
+            "name": "VCC_PIC"
+          },
+          {
+            "at": [
+              187,
+              78
+            ],
+            "name": "DATA-RB7"
+          },
+          {
+            "at": [
+              92,
+              62
+            ],
+            "name": "CLOCK-RB6"
+          },
+          {
+            "at": [
+              92,
+              54
+            ],
+            "name": "DATA-RB7"
+          },
+          {
+            "at": [
+              187,
+              40
+            ],
+            "name": "CLOCK-RB6"
+          },
+          {
+            "at": [
+              91,
+              28
+            ],
+            "name": "CLOCK-RB6"
+          },
+          {
+            "at": [
+              38,
+              40
+            ],
+            "name": "CLOCK-RB6"
+          },
+          {
+            "at": [
+              38,
+              42
+            ],
+            "name": "DATA-RB7"
+          },
+          {
+            "at": [
+              38,
+              126
+            ],
+            "name": "VPP-MCLR"
+          },
+          {
+            "at": [
+              38,
+              124
+            ],
+            "name": "VCC_PIC"
+          }
+        ],
+        "name": "pic_sockets",
+        "parts": [
+          {
+            "id": "U6",
+            "p": {
+              "pinout": "VDD:l ·:l ·:l GP5/OSC1:l ·:l ·:l ·:l GP4/OSC2:l ·:l ·:l GP3/MCLR:l VSS:r ·:r ·:r GP0:r ·:r ·:r ·:r GP1:r ·:r ·:r GP2:r",
+              "title": "PIC_8_PINS"
+            },
+            "pins": [
+              [
+                81,
+                48
+              ],
+              [
+                81,
+                50
+              ],
+              [
+                81,
+                52
+              ],
+              [
+                81,
+                54
+              ],
+              [
+                81,
+                56
+              ],
+              [
+                81,
+                58
+              ],
+              [
+                81,
+                60
+              ],
+              [
+                81,
+                62
+              ],
+              [
+                81,
+                64
+              ],
+              [
+                81,
+                66
+              ],
+              [
+                81,
+                68
+              ],
+              [
+                89,
+                48
+              ],
+              [
+                89,
+                50
+              ],
+              [
+                89,
+                52
+              ],
+              [
+                89,
+                54
+              ],
+              [
+                89,
+                56
+              ],
+              [
+                89,
+                58
+              ],
+              [
+                89,
+                60
+              ],
+              [
+                89,
+                62
+              ],
+              [
+                89,
+                64
+              ],
+              [
+                89,
+                66
+              ],
+              [
+                89,
+                68
+              ]
+            ],
+            "src": {
+              "confidence": 0.0,
+              "footprint": "Package_DIP:DIP-8_W7.62mm_Socket_LongPads",
+              "pins": {
+                "GP0": "7",
+                "GP1": "6",
+                "GP2": "5",
+                "GP3/MCLR": "4",
+                "GP4/OSC2": "3",
+                "GP5/OSC1": "2",
+                "VDD": "1",
+                "VSS": "8",
+                "·": ""
+              },
+              "ref": "U6",
+              "rule": "generic box",
+              "symbol": "pic_programmer:PIC12C508A",
+              "unmatched": "U6 'PIC_8_PINS' (pic_programmer:PIC12C508A) not recognised",
+              "value": "PIC_8_PINS"
+            },
+            "type": "subckt"
+          },
+          {
+            "id": "U5",
+            "p": {
+              "pinout": "RA2:l RA3:l T0ckl:l MCLR:l VSS:l RB0:l RB1:l RB2:l RB3:l RA1:r RA0:r OSC1/CLKI:r OSC2/CLKO:r VDD:r ICSPD/RB7:r ICSPC/RB6:r RB5:r RB4:r",
+              "title": "PIC_18_PINS"
+            },
+            "pins": [
+              [
+                71,
+                98
+              ],
+              [
+                69,
+                98
+              ],
+              [
+                67,
+                98
+              ],
+              [
+                65,
+                98
+              ],
+              [
+                63,
+                98
+              ],
+              [
+                61,
+                98
+              ],
+              [
+                59,
+                98
+              ],
+              [
+                57,
+                98
+              ],
+              [
+                55,
+                98
+              ],
+              [
+                71,
+                90
+              ],
+              [
+                69,
+                90
+              ],
+              [
+                67,
+                90
+              ],
+              [
+                65,
+                90
+              ],
+              [
+                63,
+                90
+              ],
+              [
+                61,
+                90
+              ],
+              [
+                59,
+                90
+              ],
+              [
+                57,
+                90
+              ],
+              [
+                55,
+                90
+              ]
+            ],
+            "src": {
+              "confidence": 0.0,
+              "footprint": "Package_DIP:DIP-18_W7.62mm_Socket_LongPads",
+              "pins": {
+                "ICSPC/RB6": "12",
+                "ICSPD/RB7": "13",
+                "MCLR": "4",
+                "OSC1/CLKI": "16",
+                "OSC2/CLKO": "15",
+                "RA0": "17",
+                "RA1": "18",
+                "RA2": "1",
+                "RA3": "2",
+                "RB0": "6",
+                "RB1": "7",
+                "RB2": "8",
+                "RB3": "9",
+                "RB4": "10",
+                "RB5": "11",
+                "T0ckl": "3",
+                "VDD": "14",
+                "VSS": "5"
+              },
+              "ref": "U5",
+              "rule": "generic box",
+              "symbol": "pic_programmer:PIC16F54",
+              "unmatched": "U5 'PIC_18_PINS' (pic_programmer:PIC16F54) not recognised",
+              "value": "PIC_18_PINS"
+            },
+            "type": "subckt"
+          },
+          {
+            "id": "U1",
+            "p": {
+              "pinout": "A0:l A1:l A2:l ·:l ·:l ·:r WP:r ·:r SCL:r SDA:r VCC:t GND:b",
+              "title": "24Cxx"
+            },
+            "pins": [
+              [
+                80,
+                22
+              ],
+              [
+                80,
+                24
+              ],
+              [
+                80,
+                26
+              ],
+              [
+                80,
+                28
+              ],
+              [
+                80,
+                30
+              ],
+              [
+                88,
+                22
+              ],
+              [
+                88,
+                24
+              ],
+              [
+                88,
+                26
+              ],
+              [
+                88,
+                28
+              ],
+              [
+                88,
+                30
+              ],
+              [
+                84,
+                18
+              ],
+              [
+                84,
+                34
+              ]
+            ],
+            "src": {
+              "confidence": 0.0,
+              "footprint": "Package_DIP:DIP-8_W7.62mm_Socket_LongPads",
+              "pins": {
+                "A0": "1",
+                "A1": "2",
+                "A2": "3",
+                "GND": "4",
+                "SCL": "6",
+                "SDA": "5",
+                "VCC": "8",
+                "WP": "7",
+                "·": ""
+              },
+              "ref": "U1",
+              "rule": "generic box",
+              "symbol": "pic_programmer:24C16",
+              "unmatched": "U1 '24Cxx' (pic_programmer:24C16) not recognised",
+              "value": "24Cxx"
+            },
+            "type": "subckt"
+          },
+          {
+            "id": "P3",
+            "p": {
+              "pinout": "1:l 2:l 3:l 4:l 5:l 6:l 7:l 8:l 9:l 10:l 11:l 12:l 13:l 14:l 15:l 16:l 17:l 18:l 19:l 20:l 40:r 39:r 38:r 37:r 36:r 35:r 34:r 33:r 32:r 31:r 30:r 29:r 28:r 27:r 26:r 25:r 24:r 23:r 22:r 21:r",
+              "title": "P3"
+            },
+            "pins": [
+              [
+                178,
+                78
+              ],
+              [
+                178,
+                80
+              ],
+              [
+                178,
+                82
+              ],
+              [
+                178,
+                84
+              ],
+              [
+                178,
+                86
+              ],
+              [
+                178,
+                88
+              ],
+              [
+                178,
+                90
+              ],
+              [
+                178,
+                92
+              ],
+              [
+                178,
+                94
+              ],
+              [
+                178,
+                96
+              ],
+              [
+                178,
+                98
+              ],
+              [
+                178,
+                100
+              ],
+              [
+                178,
+                102
+              ],
+              [
+                178,
+                104
+              ],
+              [
+                178,
+                106
+              ],
+              [
+                178,
+                108
+              ],
+              [
+                178,
+                110
+              ],
+              [
+                178,
+                112
+              ],
+              [
+                178,
+                114
+              ],
+              [
+                178,
+                116
+              ],
+              [
+                184,
+                78
+              ],
+              [
+                184,
+                80
+              ],
+              [
+                184,
+                82
+              ],
+              [
+                184,
+                84
+              ],
+              [
+                184,
+                86
+              ],
+              [
+                184,
+                88
+              ],
+              [
+                184,
+                90
+              ],
+              [
+                184,
+                92
+              ],
+              [
+                184,
+                94
+              ],
+              [
+                184,
+                96
+              ],
+              [
+                184,
+                98
+              ],
+              [
+                184,
+                100
+              ],
+              [
+                184,
+                102
+              ],
+              [
+                184,
+                104
+              ],
+              [
+                184,
+                106
+              ],
+              [
+                184,
+                108
+              ],
+              [
+                184,
+                110
+              ],
+              [
+                184,
+                112
+              ],
+              [
+                184,
+                114
+              ],
+              [
+                184,
+                116
+              ]
+            ],
+            "src": {
+              "confidence": 0.800000011920929,
+              "footprint": "footprints:40tex-Ell600",
+              "pins": {
+                "1": "1",
+                "10": "10",
+                "11": "11",
+                "12": "12",
+                "13": "13",
+                "14": "14",
+                "15": "15",
+                "16": "16",
+                "17": "17",
+                "18": "18",
+                "19": "19",
+                "2": "2",
+                "20": "20",
+                "21": "21",
+                "22": "22",
+                "23": "23",
+                "24": "24",
+                "25": "25",
+                "26": "26",
+                "27": "27",
+                "28": "28",
+                "29": "29",
+                "3": "3",
+                "30": "30",
+                "31": "31",
+                "32": "32",
+                "33": "33",
+                "34": "34",
+                "35": "35",
+                "36": "36",
+                "37": "37",
+                "38": "38",
+                "39": "39",
+                "4": "4",
+                "40": "40",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9"
+              },
+              "ref": "P3",
+              "rule": "connector with named pins: pass-through box",
+              "symbol": "pic_programmer:SUPP40",
+              "value": "SUPP40"
+            },
+            "type": "chip",
+            "variant": "generic"
+          },
+          {
+            "id": "C6",
+            "p": {
+              "c": 1.0000000000000001e-7
+            },
+            "pins": [
+              [
+                48,
+                132
+              ],
+              [
+                48,
+                138
+              ]
+            ],
+            "src": {
+              "confidence": 0.800000011920929,
+              "footprint": "Capacitor_THT:C_Disc_D5.1mm_W3.2mm_P5.00mm",
+              "pins": {
+                "a": "1",
+                "b": "2"
+              },
+              "ref": "C6",
+              "rule": "capacitor, pins by pin numbers (package convention)",
+              "symbol": "pic_programmer:C",
+              "value": "100nF"
+            },
+            "type": "cap"
+          },
+          {
+            "id": "C7",
+            "p": {
+              "c": 1.0000000000000001e-7
+            },
+            "pins": [
+              [
+                66,
+                132
+              ],
+              [
+                66,
+                138
+              ]
+            ],
+            "src": {
+              "confidence": 0.800000011920929,
+              "footprint": "Capacitor_THT:C_Disc_D5.1mm_W3.2mm_P5.00mm",
+              "pins": {
+                "a": "1",
+                "b": "2"
+              },
+              "ref": "C7",
+              "rule": "capacitor, pins by pin numbers (package convention)",
+              "symbol": "pic_programmer:C",
+              "value": "100nF"
+            },
+            "type": "cap"
+          },
+          {
+            "id": "P2",
+            "p": {
+              "pinout": "1:l 2:l 3:l 4:l 5:l 6:l 7:l 8:l 9:l 10:l 11:l 12:l 13:l 14:l 28:r 27:r 26:r 25:r 24:r 23:r 22:r 21:r 20:r 19:r 18:r 17:r 16:r 15:r",
+              "title": "P2"
+            },
+            "pins": [
+              [
+                178,
+                38
+              ],
+              [
+                178,
+                40
+              ],
+              [
+                178,
+                42
+              ],
+              [
+                178,
+                44
+              ],
+              [
+                178,
+                46
+              ],
+              [
+                178,
+                48
+              ],
+              [
+                178,
+                50
+              ],
+              [
+                178,
+                52
+              ],
+              [
+                178,
+                54
+              ],
+              [
+                178,
+                56
+              ],
+              [
+                178,
+                58
+              ],
+              [
+                178,
+                60
+              ],
+              [
+                178,
+                62
+              ],
+              [
+                178,
+                64
+              ],
+              [
+                184,
+                38
+              ],
+              [
+                184,
+                40
+              ],
+              [
+                184,
+                42
+              ],
+              [
+                184,
+                44
+              ],
+              [
+                184,
+                46
+              ],
+              [
+                184,
+                48
+              ],
+              [
+                184,
+                50
+              ],
+              [
+                184,
+                52
+              ],
+              [
+                184,
+                54
+              ],
+              [
+                184,
+                56
+              ],
+              [
+                184,
+                58
+              ],
+              [
+                184,
+                60
+              ],
+              [
+                184,
+                62
+              ],
+              [
+                184,
+                64
+              ]
+            ],
+            "src": {
+              "confidence": 0.800000011920929,
+              "footprint": "Package_DIP:DIP-28_W7.62mm_Socket_LongPads",
+              "pins": {
+                "1": "1",
+                "10": "10",
+                "11": "11",
+                "12": "12",
+                "13": "13",
+                "14": "14",
+                "15": "15",
+                "16": "16",
+                "17": "17",
+                "18": "18",
+                "19": "19",
+                "2": "2",
+                "20": "20",
+                "21": "21",
+                "22": "22",
+                "23": "23",
+                "24": "24",
+                "25": "25",
+                "26": "26",
+                "27": "27",
+                "28": "28",
+                "3": "3",
+                "4": "4",
+                "5": "5",
+                "6": "6",
+                "7": "7",
+                "8": "8",
+                "9": "9"
+              },
+              "ref": "P2",
+              "rule": "connector with named pins: pass-through box",
+              "symbol": "pic_programmer:SUPP28",
+              "value": "SUPP28"
+            },
+            "type": "chip",
+            "variant": "generic"
+          },
+          {
+            "id": "#PWR045",
+            "p": {},
+            "pins": [
+              [
+                89,
+                48
+              ]
+            ],
+            "src": {
+              "net": "GND",
+              "ref": "#PWR045",
+              "symbol": "pic_programmer:GND"
+            },
+            "type": "gnd"
+          },
+          {
+            "id": "#PWR044",
+            "p": {},
+            "pins": [
+              [
+                55,
+                93
+              ]
+            ],
+            "src": {
+              "net": "GND",
+              "ref": "#PWR044",
+              "symbol": "pic_programmer:GND"
+            },
+            "type": "gnd"
+          },
+          {
+            "id": "#PWR036",
+            "p": {},
+            "pins": [
+              [
+                160,
+                100
+              ]
+            ],
+            "src": {
+              "net": "GND",
+              "ref": "#PWR036",
+              "symbol": "pic_programmer:GND"
+            },
+            "type": "gnd"
+          },
+          {
+            "id": "#PWR043",
+            "p": {},
+            "pins": [
+              [
+                56,
+                27
+              ]
+            ],
+            "src": {
+              "net": "GND",
+              "ref": "#PWR043",
+              "symbol": "pic_programmer:GND"
+            },
+            "type": "gnd"
+          },
+          {
+            "id": "#PWR042",
+            "p": {},
+            "pins": [
+              [
+                184,
+                96
+              ]
+            ],
+            "src": {
+              "net": "GND",
+              "ref": "#PWR042",
+              "symbol": "pic_programmer:GND"
+            },
+            "type": "gnd"
+          },
+          {
+            "id": "#PWR041",
+            "p": {},
+            "pins": [
+              [
+                48,
+                139
+              ]
+            ],
+            "src": {
+              "net": "GND",
+              "ref": "#PWR041",
+              "symbol": "pic_programmer:GND"
+            },
+            "type": "gnd"
+          },
+          {
+            "id": "#PWR040",
+            "p": {},
+            "pins": [
+              [
+                66,
+                139
+              ]
+            ],
+            "src": {
+              "net": "GND",
+              "ref": "#PWR040",
+              "symbol": "pic_programmer:GND"
+            },
+            "type": "gnd"
+          },
+          {
+            "id": "#PWR039",
+            "p": {},
+            "pins": [
+              [
+                160,
+                52
+              ]
+            ],
+            "src": {
+              "net": "GND",
+              "ref": "#PWR039",
+              "symbol": "pic_programmer:GND"
+            },
+            "type": "gnd"
+          },
+          {
+            "id": "#PWR038",
+            "p": {},
+            "pins": [
+              [
+                184,
+                56
+              ]
+            ],
+            "src": {
+              "net": "GND",
+              "ref": "#PWR038",
+              "symbol": "pic_programmer:GND"
+            },
+            "type": "gnd"
+          },
+          {
+            "id": "#PWR037",
+            "p": {},
+            "pins": [
+              [
+                160,
+                92
+              ]
+            ],
+            "src": {
+              "net": "GND",
+              "ref": "#PWR037",
+              "symbol": "pic_programmer:GND"
+            },
+            "type": "gnd"
+          },
+          {
+            "id": "#PWR046",
+            "p": {},
+            "pins": [
+              [
+                74,
+                37
+              ]
+            ],
+            "src": {
+              "net": "GND",
+              "ref": "#PWR046",
+              "symbol": "pic_programmer:GND"
+            },
+            "type": "gnd"
+          }
+        ],
+        "ports": [
+          {
+            "at": [
+              38,
+              40
+            ],
+            "name": "CLOCK-RB6"
+          },
+          {
+            "at": [
+              38,
+              42
+            ],
+            "name": "DATA-RB7"
+          },
+          {
+            "at": [
+              38,
+              126
+            ],
+            "name": "VPP-MCLR"
+          },
+          {
+            "at": [
+              38,
+              124
+            ],
+            "name": "VCC_PIC"
+          }
+        ],
+        "probes": [],
+        "wires": [
+          [
+            60,
+            48,
+            81,
+            48
+          ],
+          [
+            60,
+            54,
+            81,
+            54
+          ],
+          [
+            60,
+            62,
+            81,
+            62
+          ],
+          [
+            60,
+            68,
+            81,
+            68
+          ],
+          [
+            59,
+            92,
+            63,
+            92
+          ],
+          [
+            63,
+            92,
+            63,
+            98
+          ],
+          [
+            59,
+            95,
+            61,
+            95
+          ],
+          [
+            61,
+            95,
+            61,
+            98
+          ],
+          [
+            59,
+            101,
+            57,
+            101
+          ],
+          [
+            57,
+            101,
+            57,
+            98
+          ],
+          [
+            59,
+            104,
+            55,
+            104
+          ],
+          [
+            55,
+            104,
+            55,
+            98
+          ],
+          [
+            90,
+            80,
+            71,
+            80
+          ],
+          [
+            71,
+            80,
+            71,
+            90
+          ],
+          [
+            60,
+            22,
+            80,
+            22
+          ],
+          [
+            60,
+            24,
+            80,
+            24
+          ],
+          [
+            60,
+            26,
+            80,
+            26
+          ],
+          [
+            74,
+            16,
+            84,
+            16
+          ],
+          [
+            84,
+            16,
+            84,
+            18
+          ],
+          [
+            74,
+            36,
+            84,
+            36
+          ],
+          [
+            84,
+            36,
+            84,
+            34
+          ],
+          [
+            160,
+            78,
+            178,
+            78
+          ],
+          [
+            160,
+            80,
+            178,
+            80
+          ],
+          [
+            160,
+            82,
+            178,
+            82
+          ],
+          [
+            160,
+            84,
+            178,
+            84
+          ],
+          [
+            160,
+            86,
+            178,
+            86
+          ],
+          [
+            160,
+            88,
+            178,
+            88
+          ],
+          [
+            160,
+            90,
+            178,
+            90
+          ],
+          [
+            160,
+            92,
+            178,
+            92
+          ],
+          [
+            160,
+            94,
+            178,
+            94
+          ],
+          [
+            160,
+            96,
+            178,
+            96
+          ],
+          [
+            160,
+            98,
+            178,
+            98
+          ],
+          [
+            160,
+            100,
+            178,
+            100
+          ],
+          [
+            160,
+            102,
+            178,
+            102
+          ],
+          [
+            160,
+            104,
+            178,
+            104
+          ],
+          [
+            160,
+            106,
+            178,
+            106
+          ],
+          [
+            160,
+            108,
+            178,
+            108
+          ],
+          [
+            160,
+            110,
+            178,
+            110
+          ],
+          [
+            160,
+            112,
+            178,
+            112
+          ],
+          [
+            160,
+            114,
+            178,
+            114
+          ],
+          [
+            160,
+            116,
+            178,
+            116
+          ],
+          [
+            160,
+            38,
+            178,
+            38
+          ],
+          [
+            160,
+            40,
+            178,
+            40
+          ],
+          [
+            160,
+            42,
+            178,
+            42
+          ],
+          [
+            160,
+            44,
+            178,
+            44
+          ],
+          [
+            160,
+            46,
+            178,
+            46
+          ],
+          [
+            160,
+            48,
+            178,
+            48
+          ],
+          [
+            160,
+            50,
+            178,
+            50
+          ],
+          [
+            160,
+            52,
+            178,
+            52
+          ],
+          [
+            160,
+            54,
+            178,
+            54
+          ],
+          [
+            160,
+            56,
+            178,
+            56
+          ],
+          [
+            160,
+            58,
+            178,
+            58
+          ],
+          [
+            160,
+            60,
+            178,
+            60
+          ],
+          [
+            160,
+            62,
+            178,
+            62
+          ],
+          [
+            160,
+            64,
+            178,
+            64
+          ],
+          [
+            204,
+            124,
+            204,
+            94
+          ],
+          [
+            66,
+            138,
+            66,
+            139
+          ],
+          [
+            142,
+            126,
+            44,
+            126
+          ],
+          [
+            88,
+            30,
+            91,
+            30
+          ],
+          [
+            91,
+            30,
+            106,
+            30
+          ],
+          [
+            108,
+            40,
+            108,
+            62
+          ],
+          [
+            144,
+            124,
+            204,
+            124
+          ],
+          [
+            202,
+            28,
+            202,
+            40
+          ],
+          [
+            55,
+            92,
+            55,
+            93
+          ],
+          [
+            42,
+            48,
+            42,
+            124
+          ],
+          [
+            106,
+            30,
+            106,
+            42
+          ],
+          [
+            142,
+            38,
+            147,
+            38
+          ],
+          [
+            147,
+            38,
+            160,
+            38
+          ],
+          [
+            106,
+            95,
+            93,
+            95
+          ],
+          [
+            93,
+            95,
+            90,
+            95
+          ],
+          [
+            56,
+            26,
+            56,
+            27
+          ],
+          [
+            38,
+            124,
+            42,
+            124
+          ],
+          [
+            142,
+            38,
+            142,
+            78
+          ],
+          [
+            202,
+            40,
+            202,
+            80
+          ],
+          [
+            44,
+            89,
+            44,
+            126
+          ],
+          [
+            108,
+            98,
+            93,
+            98
+          ],
+          [
+            93,
+            98,
+            90,
+            98
+          ],
+          [
+            106,
+            54,
+            92,
+            54
+          ],
+          [
+            92,
+            54,
+            89,
+            54
+          ],
+          [
+            59,
+            92,
+            55,
+            92
+          ],
+          [
+            200,
+            30,
+            200,
+            38
+          ],
+          [
+            38,
+            40,
+            108,
+            40
+          ],
+          [
+            48,
+            124,
+            48,
+            130
+          ],
+          [
+            88,
+            28,
+            91,
+            28
+          ],
+          [
+            91,
+            28,
+            108,
+            28
+          ],
+          [
+            144,
+            98,
+            144,
+            124
+          ],
+          [
+            110,
+            124,
+            144,
+            124
+          ],
+          [
+            160,
+            98,
+            144,
+            98
+          ],
+          [
+            56,
+            24,
+            60,
+            24
+          ],
+          [
+            44,
+            68,
+            44,
+            89
+          ],
+          [
+            110,
+            124,
+            110,
+            92
+          ],
+          [
+            110,
+            92,
+            95,
+            92
+          ],
+          [
+            95,
+            92,
+            90,
+            92
+          ],
+          [
+            38,
+            42,
+            106,
+            42
+          ],
+          [
+            48,
+            130,
+            48,
+            132
+          ],
+          [
+            48,
+            124,
+            110,
+            124
+          ],
+          [
+            44,
+            126,
+            38,
+            126
+          ],
+          [
+            60,
+            26,
+            56,
+            26
+          ],
+          [
+            142,
+            78,
+            142,
+            126
+          ],
+          [
+            200,
+            78,
+            187,
+            78
+          ],
+          [
+            187,
+            78,
+            184,
+            78
+          ],
+          [
+            184,
+            40,
+            187,
+            40
+          ],
+          [
+            187,
+            40,
+            202,
+            40
+          ],
+          [
+            60,
+            68,
+            47,
+            68
+          ],
+          [
+            47,
+            68,
+            44,
+            68
+          ],
+          [
+            108,
+            28,
+            108,
+            40
+          ],
+          [
+            142,
+            78,
+            147,
+            78
+          ],
+          [
+            147,
+            78,
+            160,
+            78
+          ],
+          [
+            44,
+            89,
+            46,
+            89
+          ],
+          [
+            46,
+            89,
+            59,
+            89
+          ],
+          [
+            108,
+            62,
+            108,
+            98
+          ],
+          [
+            66,
+            130,
+            55,
+            130
+          ],
+          [
+            55,
+            130,
+            48,
+            130
+          ],
+          [
+            200,
+            38,
+            200,
+            78
+          ],
+          [
+            110,
+            92,
+            110,
+            16
+          ],
+          [
+            106,
+            42,
+            106,
+            54
+          ],
+          [
+            110,
+            16,
+            74,
+            16
+          ],
+          [
+            74,
+            37,
+            74,
+            36
+          ],
+          [
+            48,
+            138,
+            48,
+            139
+          ],
+          [
+            204,
+            94,
+            204,
+            54
+          ],
+          [
+            42,
+            48,
+            49,
+            48
+          ],
+          [
+            49,
+            48,
+            60,
+            48
+          ],
+          [
+            202,
+            80,
+            187,
+            80
+          ],
+          [
+            187,
+            80,
+            184,
+            80
+          ],
+          [
+            56,
+            22,
+            56,
+            24
+          ],
+          [
+            56,
+            22,
+            60,
+            22
+          ],
+          [
+            56,
+            24,
+            56,
+            26
+          ],
+          [
+            66,
+            132,
+            66,
+            130
+          ],
+          [
+            204,
+            94,
+            189,
+            94
+          ],
+          [
+            189,
+            94,
+            184,
+            94
+          ],
+          [
+            106,
+            30,
+            200,
+            30
+          ],
+          [
+            106,
+            54,
+            106,
+            95
+          ],
+          [
+            108,
+            28,
+            202,
+            28
+          ],
+          [
+            42,
+            124,
+            48,
+            124
+          ],
+          [
+            108,
+            62,
+            92,
+            62
+          ],
+          [
+            92,
+            62,
+            89,
+            62
+          ],
+          [
+            184,
+            38,
+            187,
+            38
+          ],
+          [
+            187,
+            38,
+            200,
+            38
+          ],
+          [
+            204,
+            54,
+            189,
+            54
+          ],
+          [
+            189,
+            54,
+            184,
+            54
+          ]
+        ]
+      },
+      "id": "S1",
+      "name": "pic_sockets",
+      "pins": [
+        {
+          "name": "VPP-MCLR",
+          "offset": 8,
+          "side": "l"
+        },
+        {
+          "name": "CLOCK-RB6",
+          "offset": 21,
+          "side": "l"
+        },
+        {
+          "name": "DATA-RB7",
+          "offset": 15,
+          "side": "l"
+        },
+        {
+          "name": "VCC_PIC",
+          "offset": 2,
+          "side": "l"
+        }
+      ],
+      "size": [
+        31,
+        24
+      ],
+      "source": "pic_sockets.kicad_sch"
+    }
+  ],
+  "wires": [
+    [
+      73,
+      34,
+      75,
+      34
+    ],
+    [
+      78,
+      30,
+      79,
+      30
+    ],
+    [
+      85,
+      34,
+      83,
+      34
+    ],
+    [
+      81,
+      38,
+      80,
+      38
+    ],
+    [
+      81,
+      63,
+      83,
+      63
+    ],
+    [
+      86,
+      59,
+      87,
+      59
+    ],
+    [
+      93,
+      63,
+      91,
+      63
+    ],
+    [
+      89,
+      67,
+      88,
+      67
+    ],
+    [
+      81,
+      102,
+      83,
+      102
+    ],
+    [
+      86,
+      98,
+      87,
+      98
+    ],
+    [
+      93,
+      102,
+      91,
+      102
+    ],
+    [
+      89,
+      106,
+      88,
+      106
+    ],
+    [
+      81,
+      84,
+      83,
+      84
+    ],
+    [
+      88,
+      80,
+      87,
+      80
+    ],
+    [
+      93,
+      84,
+      91,
+      84
+    ],
+    [
+      85,
+      88,
+      86,
+      88
+    ],
+    [
+      109,
+      30,
+      109,
+      34
+    ],
+    [
+      103,
+      34,
+      106,
+      34
+    ],
+    [
+      106,
+      34,
+      106,
+      36
+    ],
+    [
+      131,
+      32,
+      131,
+      28
+    ],
+    [
+      125,
+      28,
+      128,
+      28
+    ],
+    [
+      128,
+      28,
+      128,
+      26
+    ],
+    [
+      27,
+      137,
+      27,
+      135
+    ],
+    [
+      135,
+      103,
+      148,
+      103
+    ],
+    [
+      148,
+      103,
+      148,
+      116
+    ],
+    [
+      135,
+      113,
+      135,
+      118
+    ],
+    [
+      135,
+      118,
+      148,
+      118
+    ],
+    [
+      155,
+      94,
+      152,
+      94
+    ],
+    [
+      152,
+      94,
+      152,
+      112
+    ],
+    [
+      175,
+      103,
+      156,
+      103
+    ],
+    [
+      156,
+      103,
+      156,
+      116
+    ],
+    [
+      175,
+      113,
+      175,
+      118
+    ],
+    [
+      175,
+      118,
+      156,
+      118
+    ],
+    [
+      149,
+      122,
+      150,
+      122
+    ],
+    [
+      160,
+      122,
+      154,
+      122
+    ],
+    [
+      192,
+      123,
+      191,
+      123
+    ],
+    [
+      191,
+      123,
+      191,
+      120
+    ],
+    [
+      192,
+      113,
+      191,
+      113
+    ],
+    [
+      191,
+      113,
+      191,
+      116
+    ],
+    [
+      166,
+      62,
+      166,
+      58
+    ],
+    [
+      160,
+      58,
+      163,
+      58
+    ],
+    [
+      163,
+      58,
+      163,
+      56
+    ],
+    [
+      173,
+      51,
+      173,
+      59
+    ],
+    [
+      46,
+      133,
+      50,
+      133
+    ],
+    [
+      50,
+      133,
+      50,
+      136
+    ],
+    [
+      62,
+      133,
+      58,
+      133
+    ],
+    [
+      58,
+      133,
+      58,
+      136
+    ],
+    [
+      69,
+      34,
+      69,
+      37
+    ],
+    [
+      77,
+      102,
+      81,
+      102
+    ],
+    [
+      81,
+      84,
+      54,
+      84
+    ],
+    [
+      54,
+      84,
+      45,
+      84
+    ],
+    [
+      197,
+      123,
+      192,
+      123
+    ],
+    [
+      83,
+      133,
+      80,
+      133
+    ],
+    [
+      45,
+      84,
+      45,
+      74
+    ],
+    [
+      197,
+      113,
+      192,
+      113
+    ],
+    [
+      30,
+      133,
+      27,
+      133
+    ],
+    [
+      185,
+      108,
+      176,
+      108
+    ],
+    [
+      131,
+      52,
+      131,
+      53
+    ],
+    [
+      105,
+      63,
+      108,
+      63
+    ],
+    [
+      205,
+      108,
+      205,
+      113
+    ],
+    [
+      164,
+      122,
+      160,
+      122
+    ],
+    [
+      109,
+      28,
+      112,
+      28
+    ],
+    [
+      201,
+      108,
+      205,
+      108
+    ],
+    [
+      205,
+      123,
+      205,
+      124
+    ],
+    [
+      158,
+      58,
+      158,
+      53
+    ],
+    [
+      73,
+      102,
+      77,
+      102
+    ],
+    [
+      158,
+      53,
+      156,
+      53
+    ],
+    [
+      103,
+      34,
+      97,
+      34
+    ],
+    [
+      77,
+      54,
+      77,
+      55
+    ],
+    [
+      68,
+      133,
+      68,
+      132
+    ],
+    [
+      28,
+      137,
+      32,
+      137
+    ],
+    [
+      216,
+      108,
+      216,
+      109
+    ],
+    [
+      141,
+      37,
+      141,
+      32
+    ],
+    [
+      183,
+      120,
+      184,
+      120
+    ],
+    [
+      214,
+      108,
+      216,
+      108
+    ],
+    [
+      150,
+      122,
+      152,
+      122
+    ],
+    [
+      156,
+      58,
+      158,
+      58
+    ],
+    [
+      34,
+      74,
+      45,
+      74
+    ],
+    [
+      109,
+      28,
+      109,
+      30
+    ],
+    [
+      114,
+      15,
+      122,
+      15
+    ],
+    [
+      45,
+      72,
+      34,
+      72
+    ],
+    [
+      184,
+      120,
+      185,
+      120
+    ],
+    [
+      64,
+      63,
+      67,
+      63
+    ],
+    [
+      109,
+      30,
+      117,
+      30
+    ],
+    [
+      117,
+      58,
+      140,
+      58
+    ],
+    [
+      28,
+      138,
+      28,
+      137
+    ],
+    [
+      108,
+      63,
+      120,
+      63
+    ],
+    [
+      64,
+      133,
+      68,
+      133
+    ],
+    [
+      184,
+      83,
+      168,
+      83
+    ],
+    [
+      188,
+      118,
+      188,
+      113
+    ],
+    [
+      93,
+      63,
+      99,
+      63
+    ],
+    [
+      161,
+      64,
+      166,
+      64
+    ],
+    [
+      39,
+      135,
+      39,
+      133
+    ],
+    [
+      166,
+      64,
+      166,
+      62
+    ],
+    [
+      42,
+      102,
+      47,
+      102
+    ],
+    [
+      47,
+      102,
+      64,
+      102
+    ],
+    [
+      62,
+      133,
+      64,
+      133
+    ],
+    [
+      150,
+      32,
+      165,
+      32
+    ],
+    [
+      122,
+      23,
+      122,
+      25
+    ],
+    [
+      117,
+      30,
+      117,
+      58
+    ],
+    [
+      166,
+      64,
+      173,
+      64
+    ],
+    [
+      69,
+      43,
+      69,
+      44
+    ],
+    [
+      148,
+      53,
+      150,
+      53
+    ],
+    [
+      189,
+      118,
+      188,
+      118
+    ],
+    [
+      153,
+      66,
+      153,
+      64
+    ],
+    [
+      149,
+      123,
+      149,
+      122
+    ],
+    [
+      91,
+      34,
+      85,
+      34
+    ],
+    [
+      188,
+      101,
+      188,
+      103
+    ],
+    [
+      27,
+      137,
+      28,
+      137
+    ],
+    [
+      180,
+      126,
+      184,
+      126
+    ],
+    [
+      56,
+      34,
+      59,
+      34
+    ],
+    [
+      205,
+      108,
+      208,
+      108
+    ],
+    [
+      160,
+      126,
+      174,
+      126
+    ],
+    [
+      131,
+      24,
+      131,
+      22
+    ],
+    [
+      68,
+      133,
+      74,
+      133
+    ],
+    [
+      173,
+      64,
+      184,
+      64
+    ],
+    [
+      77,
+      61,
+      77,
+      63
+    ],
+    [
+      45,
+      34,
+      46,
+      34
+    ],
+    [
+      46,
+      34,
+      56,
+      34
+    ],
+    [
+      205,
+      123,
+      203,
+      123
+    ],
+    [
+      184,
+      126,
+      184,
+      120
+    ],
+    [
+      49,
+      76,
+      49,
+      63
+    ],
+    [
+      42,
+      70,
+      34,
+      70
+    ],
+    [
+      49,
+      76,
+      34,
+      76
+    ],
+    [
+      168,
+      70,
+      184,
+      70
+    ],
+    [
+      167,
+      77,
+      184,
+      77
+    ],
+    [
+      122,
+      25,
+      122,
+      28
+    ],
+    [
+      118,
+      28,
+      122,
+      28
+    ],
+    [
+      69,
+      26,
+      69,
+      25
+    ],
+    [
+      108,
+      84,
+      108,
+      63
+    ],
+    [
+      172,
+      120,
+      172,
+      122
+    ],
+    [
+      114,
+      15,
+      114,
+      17
+    ],
+    [
+      45,
+      34,
+      45,
+      72
+    ],
+    [
+      158,
+      58,
+      160,
+      58
+    ],
+    [
+      114,
+      25,
+      122,
+      25
+    ],
+    [
+      36,
+      133,
+      39,
+      133
+    ],
+    [
+      173,
+      64,
+      173,
+      63
+    ],
+    [
+      176,
+      108,
+      176,
+      103
+    ],
+    [
+      64,
+      102,
+      67,
+      102
+    ],
+    [
+      117,
+      102,
+      105,
+      102
+    ],
+    [
+      77,
+      63,
+      77,
+      66
+    ],
+    [
+      77,
+      63,
+      81,
+      63
+    ],
+    [
+      122,
+      14,
+      122,
+      15
+    ],
+    [
+      131,
+      32,
+      141,
+      32
+    ],
+    [
+      160,
+      122,
+      160,
+      126
+    ],
+    [
+      69,
+      34,
+      73,
+      34
+    ],
+    [
+      205,
+      113,
+      203,
+      113
+    ],
+    [
+      153,
+      64,
+      155,
+      64
+    ],
+    [
+      131,
+      32,
+      131,
+      35
+    ],
+    [
+      141,
+      32,
+      144,
+      32
+    ],
+    [
+      83,
+      135,
+      83,
+      133
+    ],
+    [
+      64,
+      105,
+      64,
+      102
+    ],
+    [
+      205,
+      107,
+      205,
+      108
+    ],
+    [
+      42,
+      102,
+      42,
+      70
+    ],
+    [
+      64,
+      66,
+      64,
+      63
+    ],
+    [
+      122,
+      28,
+      125,
+      28
+    ],
+    [
+      49,
+      63,
+      50,
+      63
+    ],
+    [
+      50,
+      63,
+      64,
+      63
+    ],
+    [
+      69,
+      32,
+      69,
+      34
+    ],
+    [
+      150,
+      58,
+      146,
+      58
+    ],
+    [
+      64,
+      133,
+      64,
+      135
+    ],
+    [
+      177,
+      120,
+      172,
+      120
+    ],
+    [
+      201,
+      107,
+      201,
+      108
+    ],
+    [
+      77,
+      112,
+      77,
+      111
+    ],
+    [
+      114,
+      23,
+      114,
+      25
+    ],
+    [
+      93,
+      84,
+      108,
+      84
+    ],
+    [
+      73,
+      63,
+      77,
+      63
+    ],
+    [
+      65,
+      34,
+      69,
+      34
+    ],
+    [
+      172,
+      122,
+      170,
+      122
+    ],
+    [
+      131,
+      41,
+      131,
+      44
+    ],
+    [
+      32,
+      137,
+      32,
+      138
+    ],
+    [
+      99,
+      102,
+      93,
+      102
+    ],
+    [
+      77,
+      94,
+      77,
+      93
+    ],
+    [
+      77,
+      102,
+      77,
+      105
+    ],
+    [
+      77,
+      100,
+      77,
+      102
+    ],
+    [
+      155,
+      94,
+      155,
+      93
+    ],
+    [
+      191,
+      108,
+      201,
+      108
+    ],
+    [
+      122,
+      15,
+      122,
+      17
+    ],
+    [
+      176,
+      103,
+      175,
+      103
+    ],
+    [
+      39,
+      133,
+      46,
+      133
+    ],
+    [
+      56,
+      37,
+      56,
+      34
+    ],
+    [
+      188,
+      113,
+      175,
+      113
+    ]
+  ]
+}

@@ -1,0 +1,2615 @@
+{
+  "addedSupplies": [
+    "V_3_3V = 3.3 V on +3.3V"
+  ],
+  "components": 160,
+  "errors": [],
+  "file": "kit-dev-coldfire-xilinx_5213.kicad_sch",
+  "format": "kicad",
+  "gridMm": 1.27,
+  "matched": [
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C110",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C111",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C113",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C114",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C115",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C116",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C117",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C118",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C119",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CP",
+      "type": "cap",
+      "value": "100uF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R111",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "4,7K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C112",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R101",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "4,7K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R102",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "4,7K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R114",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "22",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R107",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "4,7K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R108",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "4,7K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R109",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "4,7K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R110",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "4,7K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R117",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "10K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R118",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "10K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R119",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "10K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R120",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "10K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R121",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "10K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R122",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "10K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R123",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "10K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R124",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "10K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R113",
+      "rule": "resistor, pins by pin numbers (package convention); 0 Ω link",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "jumper",
+      "value": "0",
+      "variant": "link0"
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "L101",
+      "rule": "inductor, pins by pin names",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:INDUCTOR",
+      "type": "ind",
+      "value": "10uH",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C103",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C102",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "1nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R112",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "4,7K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C101",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R104",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "1K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R105",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "20K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C104",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R103",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "270",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "LEDABRT101",
+      "rule": "LED, pins by pin names",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:LED",
+      "type": "led",
+      "value": "LED_RED",
+      "variant": null
+    },
+    {
+      "confidence": 0.8999999761581421,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "ABRT_SW101",
+      "rule": "two pins named A / K, package table sod_sma_diode (high), pins by number",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:SW_PUSH",
+      "type": "diode",
+      "value": "SW_PUSH",
+      "variant": "rectifier"
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "D101",
+      "rule": "schottky diode, pins by pin names",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:DIODE",
+      "type": "diode",
+      "value": "BAT54",
+      "variant": "schottky"
+    },
+    {
+      "confidence": 0.8999999761581421,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "VDDA101",
+      "rule": "jumper",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:JUMPER",
+      "type": "jumper",
+      "value": "JUMPER",
+      "variant": "open"
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "L102",
+      "rule": "inductor, pins by pin names",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:INDUCTOR",
+      "type": "ind",
+      "value": "10uH",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "FB101",
+      "rule": "ferrite bead, pins by pin names",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:INDUCTOR",
+      "type": "ferrite",
+      "value": "BEAD",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C109",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C108",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CP",
+      "type": "cap",
+      "value": "10uF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C105",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "1nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "D102",
+      "rule": "schottky diode, pins by pin names",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:DIODE",
+      "type": "diode",
+      "value": "BAT54",
+      "variant": "schottky"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R106",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "4,7K",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "b": "2",
+        "c": "3",
+        "e": "1"
+      },
+      "ref": "Q101",
+      "rule": "PNP transistor, pins by pin names",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:PNP",
+      "type": "pnp",
+      "value": "3906",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R115",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "4.7K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R116",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "270",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "LED_RST101",
+      "rule": "LED, pins by pin names",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:LED",
+      "type": "led",
+      "value": "LED_RED",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R125",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "1M",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C107",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "10pF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C106",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "10pF",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "x1": "1",
+        "x2": "2"
+      },
+      "ref": "Y101",
+      "rule": "crystal, pins by pin names",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CRYSTAL",
+      "type": "xtal",
+      "value": "8MHz",
+      "variant": "2pin"
+    },
+    {
+      "confidence": 0.8999999761581421,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "RST_SW101",
+      "rule": "two pins named A / K, package table sod_sma_diode (high), pins by number",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:SW_PUSH",
+      "type": "diode",
+      "value": "SW_PUSH",
+      "variant": "rectifier"
+    },
+    {
+      "confidence": 0.8999999761581421,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "CT101",
+      "rule": "jumper",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:JUMPER",
+      "type": "jumper",
+      "value": "JUMPER",
+      "variant": "open"
+    },
+    {
+      "confidence": 0.8500000238418579,
+      "pinmap": {
+        "GND": "3",
+        "VCC": "5",
+        "in": "2",
+        "out": "4"
+      },
+      "ref": "U101",
+      "rule": "logic inv gate (part number), pins by name",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:74AHC1G14",
+      "type": "gate",
+      "value": "74AHC1G14",
+      "variant": "inv_p"
+    },
+    {
+      "confidence": 0.8999999761581421,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "VX_EN201",
+      "rule": "jumper",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:JUMPER",
+      "type": "jumper",
+      "value": "JUMPER",
+      "variant": "open"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C201",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.8500000238418579,
+      "pinmap": {
+        "GND": "7",
+        "VCC": "14",
+        "in": "2",
+        "out": "3"
+      },
+      "ref": "U201A",
+      "rule": "logic buf gate (part number), pins by name",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:74LS125",
+      "type": "gate",
+      "unusedPins": [
+        "1 (E)",
+        "4 (E)",
+        "10 (E)",
+        "13 (E)"
+      ],
+      "value": "74HC125",
+      "variant": "buf_p"
+    },
+    {
+      "confidence": 0.8500000238418579,
+      "pinmap": {
+        "GND": "7",
+        "VCC": "14",
+        "in": "5",
+        "out": "6"
+      },
+      "ref": "U201B",
+      "rule": "logic buf gate (part number), pins by name",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:74LS125",
+      "type": "gate",
+      "unusedPins": [
+        "1 (E)",
+        "4 (E)",
+        "10 (E)",
+        "13 (E)"
+      ],
+      "value": "74HC125",
+      "variant": "buf_p"
+    },
+    {
+      "confidence": 0.8500000238418579,
+      "pinmap": {
+        "GND": "7",
+        "VCC": "14",
+        "in": "9",
+        "out": "8"
+      },
+      "ref": "U201C",
+      "rule": "logic buf gate (part number), pins by name",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:74LS125",
+      "type": "gate",
+      "unusedPins": [
+        "1 (E)",
+        "4 (E)",
+        "10 (E)",
+        "13 (E)"
+      ],
+      "value": "74HC125",
+      "variant": "buf_p"
+    },
+    {
+      "confidence": 0.8500000238418579,
+      "pinmap": {
+        "GND": "7",
+        "VCC": "14",
+        "in": "12",
+        "out": "11"
+      },
+      "ref": "U201D",
+      "rule": "logic buf gate (part number), pins by name",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:74LS125",
+      "type": "gate",
+      "unusedPins": [
+        "1 (E)",
+        "4 (E)",
+        "10 (E)",
+        "13 (E)"
+      ],
+      "value": "74HC125",
+      "variant": "buf_p"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R202",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "270",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R203",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "270",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R204",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "270",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R206",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "270",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "LED201",
+      "rule": "LED, pins by pin names",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:LED",
+      "type": "led",
+      "value": "LED",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "LED202",
+      "rule": "LED, pins by pin names",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:LED",
+      "type": "led",
+      "value": "LED",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "LED203",
+      "rule": "LED, pins by pin names",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:LED",
+      "type": "led",
+      "value": "LED",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "LED204",
+      "rule": "LED, pins by pin names",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:LED",
+      "type": "led",
+      "value": "LED",
+      "variant": null
+    },
+    {
+      "confidence": 0.8999999761581421,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "JP201",
+      "rule": "jumper",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:JUMPER",
+      "type": "jumper",
+      "value": "JUMPER",
+      "variant": "open"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R201",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "10K",
+      "variant": null
+    },
+    {
+      "confidence": 0.8999999761581421,
+      "pinmap": {
+        "C1+": "1",
+        "C1−": "3",
+        "C2+": "4",
+        "C2−": "5",
+        "GND": "15",
+        "R1IN": "13",
+        "R1OUT": "12",
+        "R2IN": "8",
+        "R2OUT": "9",
+        "T1IN": "11",
+        "T1OUT": "14",
+        "T2IN": "10",
+        "T2OUT": "7",
+        "V+": "2",
+        "VCC": "16",
+        "V−": "6"
+      },
+      "ref": "U202",
+      "rule": "package table max3232_16 (high), pins by number",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:MAX202",
+      "type": "rs232",
+      "value": "MAX202",
+      "variant": "max3232"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C204",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C205",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C206",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C203",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C207",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.8999999761581421,
+      "pinmap": {
+        "C1+": "1",
+        "C1−": "3",
+        "C2+": "4",
+        "C2−": "5",
+        "GND": "15",
+        "R1IN": "13",
+        "R1OUT": "12",
+        "R2IN": "8",
+        "R2OUT": "9",
+        "T1IN": "11",
+        "T1OUT": "14",
+        "T2IN": "10",
+        "T2OUT": "7",
+        "V+": "2",
+        "VCC": "16",
+        "V−": "6"
+      },
+      "ref": "U203",
+      "rule": "package table max3232_16 (high), pins by number",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:MAX202",
+      "type": "rs232",
+      "value": "MAX202",
+      "variant": "max3232"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C209",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C210",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C211",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C208",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C214",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.8999999761581421,
+      "pinmap": {
+        "C1+": "1",
+        "C1−": "3",
+        "C2+": "4",
+        "C2−": "5",
+        "GND": "15",
+        "R1IN": "13",
+        "R1OUT": "12",
+        "R2IN": "8",
+        "R2OUT": "9",
+        "T1IN": "11",
+        "T1OUT": "14",
+        "T2IN": "10",
+        "T2OUT": "7",
+        "V+": "2",
+        "VCC": "16",
+        "V−": "6"
+      },
+      "ref": "U204",
+      "rule": "package table max3232_16 (high), pins by number",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:MAX202",
+      "type": "rs232",
+      "value": "MAX202",
+      "variant": "max3232"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C217",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C218",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C220",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C216",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C221",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R215",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "10K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R208",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "10K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R205",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "10K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R211",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "4,7K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R212",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "4,7K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R213",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "4,7K",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R214",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "4,7K",
+      "variant": null
+    },
+    {
+      "confidence": 0.8999999761581421,
+      "pinmap": {
+        "a": "2",
+        "com": "1"
+      },
+      "ref": "SW201",
+      "rule": "push button",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:SW_PUSH",
+      "type": "sw",
+      "value": "SW_PUSH",
+      "variant": "push_no"
+    },
+    {
+      "confidence": 0.8999999761581421,
+      "pinmap": {
+        "a": "2",
+        "com": "1"
+      },
+      "ref": "SW202",
+      "rule": "push button",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:SW_PUSH",
+      "type": "sw",
+      "value": "SW_PUSH",
+      "variant": "push_no"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C215",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CP",
+      "type": "cap",
+      "value": "220uF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R207",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "270",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "LED205",
+      "rule": "LED, pins by pin names",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:LED",
+      "type": "led",
+      "value": "LED",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C212",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CP",
+      "type": "cap",
+      "value": "10uF",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "D201",
+      "rule": "rectifier diode, pins by pin names",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:DIODE",
+      "type": "diode",
+      "value": "1N4004",
+      "variant": "rectifier"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C213",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "F201",
+      "rule": "fuse, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:FUSE",
+      "type": "fuse",
+      "value": "FUSE",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "a": "1",
+        "b": "3",
+        "com": "2"
+      },
+      "ref": "SW_ONOFF201",
+      "rule": "SPDT switch (KiCad: pin 2 = common), pins by pin names",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:SWITCH_INV",
+      "type": "sw",
+      "value": "SWITCH_INV",
+      "variant": "spdt"
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "1": "1",
+        "2": "2",
+        "3": "3"
+      },
+      "ref": "J201",
+      "rule": "connector 1xN, pins by number",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:JACK_2P",
+      "type": "conn",
+      "value": "JACK_2P",
+      "variant": "1xN"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C219",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R210",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "1K",
+      "variant": null
+    },
+    {
+      "confidence": 0.8999999761581421,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "CAN_TERM201",
+      "rule": "jumper",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:JUMPER",
+      "type": "jumper",
+      "value": "JUMPER",
+      "variant": "open"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R209",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "62",
+      "variant": null
+    },
+    {
+      "confidence": 0.699999988079071,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "RCAN201",
+      "rule": "resistor, pins by pin numbers (package convention), value not readable, default 1 kΩ",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "R",
+      "variant": null
+    },
+    {
+      "confidence": 0.699999988079071,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "RCAN202",
+      "rule": "resistor, pins by pin numbers (package convention), value not readable, default 1 kΩ",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "R",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C202",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "1": "1",
+        "2": "2",
+        "3": "3",
+        "4": "4",
+        "5": "5",
+        "6": "6"
+      },
+      "ref": "P301",
+      "rule": "connector 1xN, pins by number",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CONN_6",
+      "type": "conn",
+      "value": "CONN_6",
+      "variant": "1xN"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R304",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "1K",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "D302",
+      "rule": "LED, pins by pin names",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:LED",
+      "type": "led",
+      "value": "LED",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C305",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C306",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C307",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C308",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C301",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C302",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C303",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C304",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C309",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C310",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "C311",
+      "rule": "capacitor, pins by pin numbers (package convention)",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:C",
+      "type": "cap",
+      "value": "100nF",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R303",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "1K",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "anode": "2",
+        "cathode": "1"
+      },
+      "ref": "D301",
+      "rule": "LED, pins by pin names",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:LED",
+      "type": "led",
+      "value": "LED",
+      "variant": null
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R301",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "4K7",
+      "variant": null
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "1": "1",
+        "2": "2",
+        "3": "3",
+        "4": "4"
+      },
+      "ref": "P302",
+      "rule": "connector 2xN, pins by number",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CONN_2X2",
+      "type": "conn",
+      "value": "CONN_2X2",
+      "variant": "2xN"
+    },
+    {
+      "confidence": 0.949999988079071,
+      "pinmap": {
+        "1": "1",
+        "10": "10",
+        "11": "11",
+        "12": "12",
+        "13": "13",
+        "14": "14",
+        "15": "15",
+        "16": "16",
+        "17": "17",
+        "18": "18",
+        "19": "19",
+        "2": "2",
+        "20": "20",
+        "21": "21",
+        "22": "22",
+        "23": "23",
+        "24": "24",
+        "25": "25",
+        "26": "26",
+        "27": "27",
+        "28": "28",
+        "29": "29",
+        "3": "3",
+        "30": "30",
+        "31": "31",
+        "32": "32",
+        "33": "33",
+        "34": "34",
+        "35": "35",
+        "36": "36",
+        "37": "37",
+        "38": "38",
+        "39": "39",
+        "4": "4",
+        "40": "40",
+        "5": "5",
+        "6": "6",
+        "7": "7",
+        "8": "8",
+        "9": "9"
+      },
+      "ref": "P303",
+      "rule": "connector 2xN, pins by number",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CONN_20X2",
+      "type": "conn",
+      "value": "CONN_20X2",
+      "variant": "2xN"
+    },
+    {
+      "confidence": 0.800000011920929,
+      "pinmap": {
+        "a": "1",
+        "b": "2"
+      },
+      "ref": "R302",
+      "rule": "resistor, pins by pin numbers (package convention)",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:R",
+      "type": "res",
+      "value": "3,3",
+      "variant": null
+    }
+  ],
+  "matchedCount": 134,
+  "matchedPercent": 83.8,
+  "nets": {
+    "bsc": 277,
+    "merged": 0,
+    "pinsChecked": 886,
+    "rejoined": 61,
+    "source": 277
+  },
+  "parts": 137,
+  "sheets": [
+    "/",
+    "/inout_user/",
+    "/xilinx/"
+  ],
+  "skipped": [],
+  "skippedCount": 0,
+  "summary": "kit-dev-coldfire-xilinx_5213.kicad_sch: 160 components, 134 matched (83.8%), 26 as boxes, 0 skipped. 137 parts, 277 nets, 3 sheet(s), 30 warnings, 0 errors, 61 connections joined with ~ labels.",
+  "unmatched": [
+    {
+      "pins": 100,
+      "reason": "U102 'MCF5213-LQFP100' (kit-dev-coldfire-xilinx_5213:MCF5213-LQFP100) not recognised: placed as a box (100 pins kept). Assign a model",
+      "ref": "U102",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:MCF5213-LQFP100",
+      "value": "MCF5213-LQFP100"
+    },
+    {
+      "pins": 26,
+      "reason": "BDM_PORT101 'CONN_13X2' (kit-dev-coldfire-xilinx_5213:CONN_13X2) not recognised: placed as a box (26 pins kept). Assign a model",
+      "ref": "BDM_PORT101",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CONN_13X2",
+      "value": "CONN_13X2"
+    },
+    {
+      "pins": 1,
+      "reason": "CLKOUT101 'CONN_1' (kit-dev-coldfire-xilinx_5213:CONN_1) not recognised: placed as a box (1 pins kept). Assign a model",
+      "ref": "CLKOUT101",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CONN_1",
+      "value": "CONN_1"
+    },
+    {
+      "pins": 1,
+      "reason": "TA-101 'CONN_1' (kit-dev-coldfire-xilinx_5213:CONN_1) not recognised: placed as a box (1 pins kept). Assign a model",
+      "ref": "TA-101",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CONN_1",
+      "value": "CONN_1"
+    },
+    {
+      "pins": 3,
+      "reason": "LV101 'DS1818' (kit-dev-coldfire-xilinx_5213:MC34064P) not recognised: placed as a box (3 pins kept). Assign a model",
+      "ref": "LV101",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:MC34064P",
+      "value": "DS1818"
+    },
+    {
+      "pins": 1,
+      "reason": "ALLPST101 'CONN_1' (kit-dev-coldfire-xilinx_5213:CONN_1) not recognised: placed as a box (1 pins kept). Assign a model",
+      "ref": "ALLPST101",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CONN_1",
+      "value": "CONN_1"
+    },
+    {
+      "pins": 1,
+      "reason": "GND101 'CONN_1' (kit-dev-coldfire-xilinx_5213:CONN_1) not recognised: placed as a box (1 pins kept). Assign a model",
+      "ref": "GND101",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CONN_1",
+      "value": "CONN_1"
+    },
+    {
+      "pins": 6,
+      "reason": "JP101 'JUMPER_TRIPLE' (kit-dev-coldfire-xilinx_5213:JUMPER_TRIPLE) not recognised: placed as a box (6 pins kept). Assign a model",
+      "ref": "JP101",
+      "sheet": "/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:JUMPER_TRIPLE",
+      "value": "JUMPER_TRIPLE"
+    },
+    {
+      "pins": 60,
+      "reason": "MCU_PORT201 'CONN_30X2' (kit-dev-coldfire-xilinx_5213:CONN_30X2) not recognised: placed as a box (60 pins kept). Assign a model",
+      "ref": "MCU_PORT201",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CONN_30X2",
+      "value": "CONN_30X2"
+    },
+    {
+      "pins": 9,
+      "reason": "UARTCAN201 'DB9' (kit-dev-coldfire-xilinx_5213:DB9) not recognised: placed as a box (9 pins kept). Assign a model",
+      "ref": "UARTCAN201",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:DB9",
+      "value": "DB9"
+    },
+    {
+      "pins": 8,
+      "reason": "UART_EN201 'CONN_4X2' (kit-dev-coldfire-xilinx_5213:CONN_4X2) not recognised: placed as a box (8 pins kept). Assign a model",
+      "ref": "UART_EN201",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CONN_4X2",
+      "value": "CONN_4X2"
+    },
+    {
+      "pins": 9,
+      "reason": "UARTCAN202 'DB9' (kit-dev-coldfire-xilinx_5213:DB9) not recognised: placed as a box (9 pins kept). Assign a model",
+      "ref": "UARTCAN202",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:DB9",
+      "value": "DB9"
+    },
+    {
+      "pins": 8,
+      "reason": "UART_EN202 'CONN_4X2' (kit-dev-coldfire-xilinx_5213:CONN_4X2) not recognised: placed as a box (8 pins kept). Assign a model",
+      "ref": "UART_EN202",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CONN_4X2",
+      "value": "CONN_4X2"
+    },
+    {
+      "pins": 9,
+      "reason": "UARTCAN203 'DB9' (kit-dev-coldfire-xilinx_5213:DB9) not recognised: placed as a box (9 pins kept). Assign a model",
+      "ref": "UARTCAN203",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:DB9",
+      "value": "DB9"
+    },
+    {
+      "pins": 8,
+      "reason": "UART_EN203 'CONN_4X2' (kit-dev-coldfire-xilinx_5213:CONN_4X2) not recognised: placed as a box (8 pins kept). Assign a model",
+      "ref": "UART_EN203",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CONN_4X2",
+      "value": "CONN_4X2"
+    },
+    {
+      "pins": 3,
+      "reason": "COM_SEL201 'CONN_3' (kit-dev-coldfire-xilinx_5213:CONN_3) not recognised: placed as a box (3 pins kept). Assign a model",
+      "ref": "COM_SEL201",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CONN_3",
+      "value": "CONN_3"
+    },
+    {
+      "pins": 3,
+      "reason": "COM_SEL202 'CONN_3' (kit-dev-coldfire-xilinx_5213:CONN_3) not recognised: placed as a box (3 pins kept). Assign a model",
+      "ref": "COM_SEL202",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CONN_3",
+      "value": "CONN_3"
+    },
+    {
+      "pins": 3,
+      "reason": "COM_SEL203 'CONN_3' (kit-dev-coldfire-xilinx_5213:CONN_3) not recognised: placed as a box (3 pins kept). Assign a model",
+      "ref": "COM_SEL203",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CONN_3",
+      "value": "CONN_3"
+    },
+    {
+      "pins": 8,
+      "reason": "PULUPEN201 'CONN_4X2' (kit-dev-coldfire-xilinx_5213:CONN_4X2) not recognised: placed as a box (8 pins kept). Assign a model",
+      "ref": "PULUPEN201",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CONN_4X2",
+      "value": "CONN_4X2"
+    },
+    {
+      "pins": 4,
+      "reason": "CAN_EN201 'CONN_2X2' (kit-dev-coldfire-xilinx_5213:CONN_2X2) not recognised: placed as a box (4 pins kept). Assign a model",
+      "ref": "CAN_EN201",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CONN_2X2",
+      "value": "CONN_2X2"
+    },
+    {
+      "pins": 3,
+      "reason": "TB201 'CONN_2' (kit-dev-coldfire-xilinx_5213:CONN_2) not recognised: placed as a box (3 pins kept). Assign a model",
+      "ref": "TB201",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CONN_2",
+      "value": "CONN_2"
+    },
+    {
+      "pins": 8,
+      "reason": "U205 'PCA82C251' (kit-dev-coldfire-xilinx_5213:PCA82C251) not recognised: placed as a box (8 pins kept). Assign a model",
+      "ref": "U205",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:PCA82C251",
+      "value": "PCA82C251"
+    },
+    {
+      "pins": 1,
+      "reason": "VREF201 'CONN_1' (kit-dev-coldfire-xilinx_5213:CONN_1) not recognised: placed as a box (1 pins kept). Assign a model",
+      "ref": "VREF201",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CONN_1",
+      "value": "CONN_1"
+    },
+    {
+      "pins": 1,
+      "reason": "RS201 'CONN_1' (kit-dev-coldfire-xilinx_5213:CONN_1) not recognised: placed as a box (1 pins kept). Assign a model",
+      "ref": "RS201",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:CONN_1",
+      "value": "CONN_1"
+    },
+    {
+      "pins": 7,
+      "reason": "VR201 'LT1129_QPACK' (kit-dev-coldfire-xilinx_5213:LT1129_QPACK) not recognised: placed as a box (7 pins kept). Assign a model",
+      "ref": "VR201",
+      "sheet": "/inout_user/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:LT1129_QPACK",
+      "value": "LT1129_QPACK"
+    },
+    {
+      "pins": 160,
+      "reason": "U301 'XCR3256-TQ144' (kit-dev-coldfire-xilinx_5213:XCR3256-TQ144) not recognised: placed as a box (160 pins kept). Assign a model",
+      "ref": "U301",
+      "sheet": "/xilinx/",
+      "symbol": "kit-dev-coldfire-xilinx_5213:XCR3256-TQ144",
+      "value": "XCR3256-TQ144"
+    }
+  ],
+  "unmatchedCount": 26,
+  "unmatchedPassives": 0,
+  "warnings": [
+    {
+      "at": [],
+      "code": "W_IMPORT_PIN",
+      "fix": "Nothing to do. Drag the parts apart and wire them if you prefer wires.",
+      "message": "116 pin connections had no free route for a short wire and use a pair of local labels named '~<part>.<pin>' instead.",
+      "parts": [],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_NET",
+      "fix": "Delete it, or replace it with your real supply, if the rail is driven some other way.",
+      "message": "Added V_3_3V: 3.3 V on rail +3.3V, because nothing in the schematic drives it (in the real board it comes from a connector or another board).",
+      "parts": [
+        "V_3_3V"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "U102 'MCF5213-LQFP100' (kit-dev-coldfire-xilinx_5213:MCF5213-LQFP100) not recognised: placed as a box with its 100 pins. Assign a model.",
+      "parts": [
+        "U102"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "BDM_PORT101 'CONN_13X2' (kit-dev-coldfire-xilinx_5213:CONN_13X2) not recognised: placed as a box with its 26 pins. Assign a model.",
+      "parts": [
+        "BDM_PORT101"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "CLKOUT101 'CONN_1' (kit-dev-coldfire-xilinx_5213:CONN_1) not recognised: placed as a box with its 1 pins. Assign a model.",
+      "parts": [
+        "CLKOUT101"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "TA-101 'CONN_1' (kit-dev-coldfire-xilinx_5213:CONN_1) not recognised: placed as a box with its 1 pins. Assign a model.",
+      "parts": [
+        "TA-101"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "LV101 'DS1818' (kit-dev-coldfire-xilinx_5213:MC34064P) not recognised: placed as a box with its 3 pins. Assign a model.",
+      "parts": [
+        "LV101"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "ALLPST101 'CONN_1' (kit-dev-coldfire-xilinx_5213:CONN_1) not recognised: placed as a box with its 1 pins. Assign a model.",
+      "parts": [
+        "ALLPST101"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "GND101 'CONN_1' (kit-dev-coldfire-xilinx_5213:CONN_1) not recognised: placed as a box with its 1 pins. Assign a model.",
+      "parts": [
+        "GND101"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "JP101 'JUMPER_TRIPLE' (kit-dev-coldfire-xilinx_5213:JUMPER_TRIPLE) not recognised: placed as a box with its 6 pins. Assign a model.",
+      "parts": [
+        "JP101A",
+        "JP101B",
+        "JP101C"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "MCU_PORT201 'CONN_30X2' (kit-dev-coldfire-xilinx_5213:CONN_30X2) not recognised: placed as a box with its 60 pins. Assign a model.",
+      "parts": [
+        "MCU_PORT201"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "UARTCAN201 'DB9' (kit-dev-coldfire-xilinx_5213:DB9) not recognised: placed as a box with its 9 pins. Assign a model.",
+      "parts": [
+        "UARTCAN201"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "UART_EN201 'CONN_4X2' (kit-dev-coldfire-xilinx_5213:CONN_4X2) not recognised: placed as a box with its 8 pins. Assign a model.",
+      "parts": [
+        "UART_EN201"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "UARTCAN202 'DB9' (kit-dev-coldfire-xilinx_5213:DB9) not recognised: placed as a box with its 9 pins. Assign a model.",
+      "parts": [
+        "UARTCAN202"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "UART_EN202 'CONN_4X2' (kit-dev-coldfire-xilinx_5213:CONN_4X2) not recognised: placed as a box with its 8 pins. Assign a model.",
+      "parts": [
+        "UART_EN202"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "UARTCAN203 'DB9' (kit-dev-coldfire-xilinx_5213:DB9) not recognised: placed as a box with its 9 pins. Assign a model.",
+      "parts": [
+        "UARTCAN203"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "UART_EN203 'CONN_4X2' (kit-dev-coldfire-xilinx_5213:CONN_4X2) not recognised: placed as a box with its 8 pins. Assign a model.",
+      "parts": [
+        "UART_EN203"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "COM_SEL201 'CONN_3' (kit-dev-coldfire-xilinx_5213:CONN_3) not recognised: placed as a box with its 3 pins. Assign a model.",
+      "parts": [
+        "COM_SEL201"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "COM_SEL202 'CONN_3' (kit-dev-coldfire-xilinx_5213:CONN_3) not recognised: placed as a box with its 3 pins. Assign a model.",
+      "parts": [
+        "COM_SEL202"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "COM_SEL203 'CONN_3' (kit-dev-coldfire-xilinx_5213:CONN_3) not recognised: placed as a box with its 3 pins. Assign a model.",
+      "parts": [
+        "COM_SEL203"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "PULUPEN201 'CONN_4X2' (kit-dev-coldfire-xilinx_5213:CONN_4X2) not recognised: placed as a box with its 8 pins. Assign a model.",
+      "parts": [
+        "PULUPEN201"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "CAN_EN201 'CONN_2X2' (kit-dev-coldfire-xilinx_5213:CONN_2X2) not recognised: placed as a box with its 4 pins. Assign a model.",
+      "parts": [
+        "CAN_EN201"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "TB201 'CONN_2' (kit-dev-coldfire-xilinx_5213:CONN_2) not recognised: placed as a box with its 3 pins. Assign a model.",
+      "parts": [
+        "TB201"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "U205 'PCA82C251' (kit-dev-coldfire-xilinx_5213:PCA82C251) not recognised: placed as a box with its 8 pins. Assign a model.",
+      "parts": [
+        "U205"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "VREF201 'CONN_1' (kit-dev-coldfire-xilinx_5213:CONN_1) not recognised: placed as a box with its 1 pins. Assign a model.",
+      "parts": [
+        "VREF201"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "RS201 'CONN_1' (kit-dev-coldfire-xilinx_5213:CONN_1) not recognised: placed as a box with its 1 pins. Assign a model.",
+      "parts": [
+        "RS201"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_APPROX",
+      "fix": "Check its pins against the datasheet.",
+      "message": "RCAN201 (kit-dev-coldfire-xilinx_5213:R): matched as res with low confidence (70 %): resistor, pins by pin numbers (package convention), value not readable, default 1 kΩ.",
+      "parts": [
+        "RCAN201"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_APPROX",
+      "fix": "Check its pins against the datasheet.",
+      "message": "RCAN202 (kit-dev-coldfire-xilinx_5213:R): matched as res with low confidence (70 %): resistor, pins by pin numbers (package convention), value not readable, default 1 kΩ.",
+      "parts": [
+        "RCAN202"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "VR201 'LT1129_QPACK' (kit-dev-coldfire-xilinx_5213:LT1129_QPACK) not recognised: placed as a box with its 7 pins. Assign a model.",
+      "parts": [
+        "VR201"
+      ],
+      "severity": "Warning",
+      "time": null
+    },
+    {
+      "at": [],
+      "code": "W_IMPORT_UNMATCHED",
+      "fix": "Double-click the part and assign a model, or pick the matching BetterSPICE part.",
+      "message": "U301 'XCR3256-TQ144' (kit-dev-coldfire-xilinx_5213:XCR3256-TQ144) not recognised: placed as a box with its 160 pins. Assign a model.",
+      "parts": [
+        "U301"
+      ],
+      "severity": "Warning",
+      "time": null
+    }
+  ]
+}
