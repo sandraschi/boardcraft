@@ -37,7 +37,30 @@ Standalone crate (own `[workspace]`), deps `serde_json` and `thiserror` only, MI
 | 3D model geometry | Planned | not in the project file (vendor online library) |
 | 3D Shell: `SHELL`, `BOSS` | Implemented | |
 | `SHELL_ENTITY`, `CREASE`, `SHELLCUT` | Planned | |
-| DXF outline, placement JSON, CLI | Planned | step 2 |
+| DXF board outline (`dxf::outline_dxf`) | Implemented | mm, R12 `POLYLINE` with bulges + `CIRCLE`, layer `BOARD_OUTLINE` |
+| Placement JSON (`placement::placements_json`) | Implemented | mm; components, board bbox/thickness, shells, bosses, warnings |
+| CLI `easyeda-format` | Implemented | writes `<pcb>.outline.dxf` + `<pcb>.placements.json` |
+| DXF: shell outline, boss holes, board holes | Planned | |
+
+## Step 2 outputs
+
+```powershell
+cargo run --release -- D:\path\to\MyProject --out D:\path\to\export
+```
+
+The input may be a project folder, its `.eprj3` file, or a single `.epcb2` file. For every PCB the
+CLI writes `<pcb>.outline.dxf` and `<pcb>.placements.json` into `--out` (default: the current
+folder), prints the written paths, and prints warnings to stderr.
+
+- **DXF**: ASCII, `$INSUNITS` = 4 (mm), y up. Each outline contour is one closed R12
+  `POLYLINE` (arcs as vertex bulges `tan(sweep/4)`), circles are `CIRCLE`. If a board has both a
+  `BOARD` record and `BOARD_OUTLINE` POLYs, all of them are written (they may overlap).
+- **Placement JSON** (`"format": "easyeda-format/placements"`, `"version": 1`): lengths in mm
+  rounded to 6 decimals, rotation in degrees CCW, `side` = `top` / `bottom` / `layer:<n>`.
+  Keys: `project`, `pcb {name, uuid}`, `board {thickness, outline_bbox}`, `components[]`
+  (`designator`, `side`, `x`, `y`, `rotation`, `lcsc`, `mpn`, `footprint`, `model_3d {uuid,
+  library_uuid, title, transform}`, plus ids), `enclosure {shells[], bosses[]}`, `warnings[]`.
+  Missing values are `null`. `model_3d.transform` is the raw string from the device.
 
 ## Spec conflicts
 
@@ -48,6 +71,9 @@ Standalone crate (own `[workspace]`), deps `serde_json` and `thiserror` only, MI
 2. `BOSS.depth` has no unit in the skill; read as mil like every other length.
 3. The pivot of a rotated `"R"` rectangle is undocumented; such rectangles give a warning.
 4. Equal tickets inside one document: the later line wins.
+5. `3D Model Transform` sizes: the skill says sizes are divided by 10 on decode, but the example's
+   values look like mil (`39.37,19.685,...` for a 1.0 x 0.5 mm 0402 part). Not decoded yet; to
+   settle before transform decoding is implemented.
 
 ## Provenance
 

@@ -13,8 +13,10 @@
 //! # Ok::<(), easyeda_format::Error>(())
 //! ```
 
+pub mod dxf;
 pub mod path;
 pub mod pcb;
+pub mod placement;
 pub mod project;
 pub mod record;
 
