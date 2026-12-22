@@ -31,6 +31,7 @@ cargo run -p boardcraft-mcp -- tier2 --project-id demo-psu-01
 cargo run -p boardcraft-mcp -- run-erc --project-id demo-psu-01
 cargo run -p boardcraft-mcp -- run-drc --project-id demo-psu-01
 cargo run -p boardcraft-mcp -- run-gerbers --project-id demo-psu-01
+cargo run -p boardcraft-mcp -- jlc-export --project-id saschirob-pdu-01 --manifest <robotcraft>\assets\saschibot\assemblies\power.toml
 cargo run -p boardcraft-mcp -- run-spice-tran --project-id demo-psu-01
 cargo run -p boardcraft-mcp -- search-catalog --query esp32 --sources kicad_demos,github,kitspace
 cargo run -p boardcraft-mcp -- download-catalog --source kicad_demos --id pic_programmer --import
@@ -59,7 +60,24 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\merge-craft-ai-app
 
 Optional: `-ReadRoot`, `-WriteRoot`, `-McpExe`, `-WhatIf`. Defaults use `BOARDCRAFT_AUTOMATION_*` env vars when set.
 
-Tools include `boardcraft_run_tier2`, `boardcraft_run_drc`, `boardcraft_run_gerbers`, `boardcraft_run_spice_tran`, plus Tier 1 tools.
+Tools include `boardcraft_run_tier2`, `boardcraft_run_drc`, `boardcraft_run_gerbers`, `boardcraft_jlc_export`, `boardcraft_run_spice_tran`, plus Tier 1 tools.
+
+## JLCPCB assembly export
+
+Run after the fabrication pack passed. Output goes to `jlc/` beside the pack: `gerbers.zip`
+for the PCB order, `bom_jlc.csv` and `cpl_jlc.csv` for SMT assembly, and `report.json`.
+The BOM and CPL are written only when all of these hold; otherwise `problems` lists each one:
+
+| Rule | Symbol fields (schematic, and on the footprint for DRC parity) |
+|------|------|
+| Every assembled part (on the board, not DNP) has its order numbers | `LCSC` = C-number, `MPN` |
+| Every cable connector (`J`/`P`, or a `Connector*` footprint) has a mating record | `Mating` (cable or plug), `Contact_Side` (top, bottom, both, n/a), `Pin_1`, `Mating_Checked` (who, YYYY-MM-DD) |
+| Placed footprints and listed parts are the same set | none |
+| With `--manifest`: one MakerCraft part names the board, none buys a board part loose | `board=<pcb name>` / `LCSC=` / `MPN=` in the manifest part's `note` |
+
+Optional `JLC_Rotation` (degrees) corrects a part whose JLC library orientation differs.
+Read the contact side and pin 1 from the datasheet drawing, not from an AI summary. Check
+rotation and polarity in the JLC placement preview before paying.
 
 JSON arguments use `project_id` for project-scoped operations.
 

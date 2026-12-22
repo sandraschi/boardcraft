@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added: JLCPCB assembly export, `jlc-export --project-id <id> [--manifest <assembly.toml>]` and MCP `boardcraft_jlc_export`. Runs after `fabrication_bom` passed and writes `jlc/gerbers.zip` (gerbers and drill only), `bom_jlc.csv` (Comment, Designator, Footprint, LCSC Part #) and `cpl_jlc.csv` (Designator, Mid X, Mid Y, Layer, Rotation) beside the fabrication pack, plus `report.json`. The BOM and CPL are written only when the board-part rules hold: every assembled part has an `LCSC` C-number and an `MPN`; every cable connector (`J`/`P` or a `Connector*` footprint) has `Mating`, `Contact_Side`, `Pin_1` and a dated `Mating_Checked`; placed and listed parts agree; and an optional MakerCraft assembly names the board once (`board=<pcb name>` in a note) and does not buy one of its parts loose (`LCSC=`/`MPN=` in a note). Every problem is listed. Optional `JLC_Rotation` field per part. Over MCP the manifest must lie under the automation read root.
+- Changed: Saschirob PDU coupon R1, R2, C1 carry LCSC, MPN and Manufacturer (C25803 UNI-ROYAL 0603WAF1003T5E, C25804 UNI-ROYAL 0603WAF1002T5E, C14663 YAGEO CC0603KRX7R9BB104; read from lcsc.com 2026-12-22) in the schematic and on the board, so DRC parity stays clean.
+
 ## 0.5.1 - 2026-12-19
 
 - Fixed: Help Center tabs sit in their own column, so a click changes the page. A shared markdown cache no longer keeps the first page on screen.

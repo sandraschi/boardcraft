@@ -32,10 +32,11 @@
 | Spice import / validate / tran + limits over the settled window | **Implemented**, verified against bspice 1.0.0 |
 | Simulation waiver with a written reason (CLI only) | **Implemented** |
 | Fabrication pack (when `board_pcb_relpath` set) | **Implemented** - gerbers, drill, position file, BOM and a zip; the gate fails if any part is missing (a PCB-only project has no BOM and cannot pass) |
+| JLCPCB assembly export (`jlc-export`, MCP `boardcraft_jlc_export`) | **Implemented** (unreleased) - after the fabrication pack passed: `jlc/gerbers.zip`, `bom_jlc.csv`, `cpl_jlc.csv`. Writes the BOM and CPL only when every assembled part has `LCSC` and `MPN`, every cable connector has a signed mating record, and (optional) a MakerCraft manifest names the board once and buys none of its parts loose. Not yet checked: JLC basic vs extended parts, rotation of parts whose JLC library orientation differs (set `JLC_Rotation`; check the JLC preview) |
 | Open your own KiCad project (`import-kicad`, MCP, app dialog) | **Implemented** in v0.3.0; overwrite protection, PCB-only projects and the documented CLI name since 2026-12-06 (unreleased) |
 | Gate staleness (input SHA-256) and gate history | **Implemented** (v0.3.0) |
 | MCP path sandbox (`--automation-*-root`) | **Partial** - import is confined to the read root, `.bsc` and gerber output to the write root; not audited beyond that |
-| MCP stdio (19 tools) | **Implemented** |
+| MCP stdio (22 tools) | **Implemented** |
 | Board viewport (layer stack, KiCad GLB mesh, probe marker) | **Partial** - v0.3.0 drew real boards wrongly (units, axes, pad positions); fixed and checked by eye (2026-12-07). Depth-buffered mesh with parts, copper and silkscreen; no soldermask, no zoom or pan yet |
 | Simulation workbench (tran scrub and play, limit bands) | **Implemented** (v0.3.0) |
 | Fleet mesh to kicad-mcp (health, delegated calls) | **Implemented** (v0.3.0), not exercised against a running kicad-mcp in tests |
