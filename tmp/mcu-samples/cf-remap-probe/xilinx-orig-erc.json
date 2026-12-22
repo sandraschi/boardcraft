@@ -1,0 +1,306 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-19T05:16:02",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error"
+    ],
+    "kicad_version": "10.0.3",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/f461a5d8-fc6d-4642-8e2f-877b228249af",
+            "violations": [
+                {
+                    "description": "Hierarchischer Bezeichner \"QSPI_DIN\" in Hauptschaltplanblatt kann nicht zu nicht-vorhandenem übergeordneten Schaltplanblatt verbunden werden",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Bezeichner \"QSPI_DIN\"",
+                            "pos": {
+                                "x": 0.3302,
+                                "y": 0.6096
+                            },
+                            "uuid": "e749b7d3-d14f-40b3-abee-ff67c52b6e48"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_connected"
+                },
+                {
+                    "description": "Hierarchischer Bezeichner \"QSPI_DOUT\" in Hauptschaltplanblatt kann nicht zu nicht-vorhandenem übergeordneten Schaltplanblatt verbunden werden",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Bezeichner \"QSPI_DOUT\"",
+                            "pos": {
+                                "x": 0.3302,
+                                "y": 0.635
+                            },
+                            "uuid": "b313d478-5bab-4ecc-820c-af149152b22b"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_connected"
+                },
+                {
+                    "description": "Hierarchischer Bezeichner \"QSPI_SCLK\" in Hauptschaltplanblatt kann nicht zu nicht-vorhandenem übergeordneten Schaltplanblatt verbunden werden",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Bezeichner \"QSPI_SCLK\"",
+                            "pos": {
+                                "x": 0.3302,
+                                "y": 0.6604
+                            },
+                            "uuid": "d93f2ecf-9eaa-447d-bab6-f5f1e904eb4a"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_connected"
+                },
+                {
+                    "description": "Hierarchischer Bezeichner \"UCTS1-\" in Hauptschaltplanblatt kann nicht zu nicht-vorhandenem übergeordneten Schaltplanblatt verbunden werden",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Bezeichner \"UCTS1-\"",
+                            "pos": {
+                                "x": 0.3302,
+                                "y": 0.6858
+                            },
+                            "uuid": "243280e2-cbb1-425a-94f0-8262b8586bb2"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_connected"
+                },
+                {
+                    "description": "Hierarchischer Bezeichner \"URTS1-\" in Hauptschaltplanblatt kann nicht zu nicht-vorhandenem übergeordneten Schaltplanblatt verbunden werden",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Bezeichner \"URTS1-\"",
+                            "pos": {
+                                "x": 0.3302,
+                                "y": 0.7112
+                            },
+                            "uuid": "6d9ebc5a-5397-4473-bee2-eff07f92ba66"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_connected"
+                },
+                {
+                    "description": "Hierarchischer Bezeichner \"QSPI_CS1\" in Hauptschaltplanblatt kann nicht zu nicht-vorhandenem übergeordneten Schaltplanblatt verbunden werden",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Bezeichner \"QSPI_CS1\"",
+                            "pos": {
+                                "x": 0.3302,
+                                "y": 0.7366
+                            },
+                            "uuid": "09629759-0feb-4821-a7ce-c4782a68625f"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_connected"
+                },
+                {
+                    "description": "Hierarchischer Bezeichner \"IRQ-1\" in Hauptschaltplanblatt kann nicht zu nicht-vorhandenem übergeordneten Schaltplanblatt verbunden werden",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Bezeichner \"IRQ-1\"",
+                            "pos": {
+                                "x": 0.3302,
+                                "y": 0.7874
+                            },
+                            "uuid": "34f1d782-aadd-4a9f-b38a-f1a62526bd48"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_connected"
+                },
+                {
+                    "description": "Hierarchischer Bezeichner \"IRQ-2\" in Hauptschaltplanblatt kann nicht zu nicht-vorhandenem übergeordneten Schaltplanblatt verbunden werden",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Bezeichner \"IRQ-2\"",
+                            "pos": {
+                                "x": 0.3302,
+                                "y": 0.8128
+                            },
+                            "uuid": "728e5035-7f99-4fb9-833b-897b7b3d7a2e"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_connected"
+                },
+                {
+                    "description": "Hierarchischer Bezeichner \"IRQ-3\" in Hauptschaltplanblatt kann nicht zu nicht-vorhandenem übergeordneten Schaltplanblatt verbunden werden",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Bezeichner \"IRQ-3\"",
+                            "pos": {
+                                "x": 0.3302,
+                                "y": 0.8382
+                            },
+                            "uuid": "3cbdeb9f-b78b-4f7d-823d-e07941e19e0c"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_connected"
+                },
+                {
+                    "description": "Hierarchischer Bezeichner \"GLCK2\" in Hauptschaltplanblatt kann nicht zu nicht-vorhandenem übergeordneten Schaltplanblatt verbunden werden",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Bezeichner \"GLCK2\"",
+                            "pos": {
+                                "x": 0.8636,
+                                "y": 0.9652
+                            },
+                            "uuid": "bc917caf-4b08-4669-97e1-9fe1088d2d62"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_connected"
+                },
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0301 Versteckter Pin 1 [+3.3V, Power input, Line]",
+                            "pos": {
+                                "x": 0.9144,
+                                "y": 0.1651
+                            },
+                            "uuid": "a605d1a6-91c3-429f-ab8c-2705a1c1fc4b"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                },
+                {
+                    "description": "Input pin not driven by any Output pins",
+                    "items": [
+                        {
+                            "description": "Symbol U301 Pin 128 [CLK0/IN0, Input, Line]",
+                            "pos": {
+                                "x": 0.9144,
+                                "y": 0.9652
+                            },
+                            "uuid": "6f9ba44d-7833-4c54-97c7-c4fd6e7af5ed"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_driven"
+                },
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol U301 Pin 125 [CLK3/IN3, Input, Line]",
+                            "pos": {
+                                "x": 0.9144,
+                                "y": 1.0414
+                            },
+                            "uuid": "acc67a63-4a6f-46fe-9883-ba1d29706123"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                },
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol U301 Versteckter Pin 24 [VCC, Power input, Line]",
+                            "pos": {
+                                "x": 1.143,
+                                "y": 0.1778
+                            },
+                            "uuid": "edcf407b-9250-458f-8251-dffa8a60107e"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                },
+                {
+                    "description": "Wires not connected to anything",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.1778 mm",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.3048
+                            },
+                            "uuid": "edb4776b-e7fb-44d4-8d13-9bbdf42c00b6"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "wire_dangling"
+                },
+                {
+                    "description": "Wires not connected to anything",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.1778 mm",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.3302
+                            },
+                            "uuid": "2a689335-649c-4578-82f7-f986c9250aa9"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "wire_dangling"
+                },
+                {
+                    "description": "Wires not connected to anything",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0254 mm",
+                            "pos": {
+                                "x": 2.4384,
+                                "y": 1.2954
+                            },
+                            "uuid": "023545ca-5d44-4bcc-a7ae-b3f19bcb124c"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "wire_dangling"
+                },
+                {
+                    "description": "Wires not connected to anything",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0254 mm",
+                            "pos": {
+                                "x": 2.4384,
+                                "y": 1.3716
+                            },
+                            "uuid": "6e265096-f6d5-466c-b845-bbedae7fb07c"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "wire_dangling"
+                }
+            ]
+        }
+    ],
+    "source": "xilinx.kicad_sch"
+}

@@ -1,0 +1,8 @@
+{
+  "exit_code": 0,
+  "gate": "pass",
+  "limits_message": "1 limit(s) hold over the last 20 % of the run: V(RECT_OUT) 0.366654..0.398861 V",
+  "limits_ok": true,
+  "stop": "10m",
+  "tran_json": "C:\\Users\\sandr\\AppData\\Local\\boardcraft\\runs\\demo-psu-01\\tran.json"
+}
