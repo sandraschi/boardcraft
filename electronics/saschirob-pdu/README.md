@@ -10,6 +10,8 @@ The sheet was bootstrapped by `scripts/gen-saschirob-pdu-power-arch.py` from the
 
 **Earlier status:** schematic skeleton (2026-12-05). No PCB layout yet; BoardCraft `layout_drc` and `fabrication_bom` stay skipped or blocked until `saschirob-pdu.kicad_pcb` exists.
 
+**Order fields (2026-12-22):** R1, R2 and C1 carry `LCSC`, `MPN` and `Manufacturer` in the schematic and on the board: C25803 (UNI-ROYAL 0603WAF1003T5E, 100k 1 %), C25804 (UNI-ROYAL 0603WAF1002T5E, 10k 1 %), C14663 (YAGEO CC0603KRX7R9BB104, 100 nF 50 V X7R), read from lcsc.com. Every new part needs them, or `jlc-export` refuses the BOM; add the same fields to the footprint (Update PCB from Schematic) or DRC parity fails.
+
 ## Sheets
 
 | Sheet | File | Spec section |

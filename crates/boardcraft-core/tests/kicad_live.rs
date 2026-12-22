@@ -460,6 +460,39 @@ fn live_saschirob_pdu_is_green_through_simulation() -> TestResult {
     assert!(fab_dir.join("position.csv").is_file());
     assert_eq!(gate(&store, id, GateId::FabricationBom)?, GateStatus::Pass);
 
+    // JLC assembly: every part carries LCSC + MPN, so the BOM and CPL are written.
+    let jlc = dispatch(
+        &store,
+        Command::JlcExport {
+            project_id: id.to_string(),
+            manifest: None,
+        },
+    )?;
+    assert_eq!(jlc.get("ok").and_then(|b| b.as_bool()), Some(true), "{jlc}");
+    let jlc_dir = fab_dir.join("jlc");
+    let bom = std::fs::read_to_string(jlc_dir.join("bom_jlc.csv"))?;
+    assert!(
+        bom.contains("\"R1\",\"R_0603_1608Metric\",\"C25803\""),
+        "{bom}"
+    );
+    let cpl = std::fs::read_to_string(jlc_dir.join("cpl_jlc.csv"))?;
+    assert_eq!(cpl.lines().count(), 4, "{cpl}");
+    // A manifest that does not name the board refuses the BOM and CPL.
+    let manifest = std::env::temp_dir().join("boardcraft-live-jlc-manifest.toml");
+    std::fs::write(
+        &manifest,
+        "[[part]]\nname = \"fuse\"\nqty = 1\nprocess = \"buy\"\n",
+    )?;
+    let refused = dispatch(
+        &store,
+        Command::JlcExport {
+            project_id: id.to_string(),
+            manifest: Some(manifest.display().to_string()),
+        },
+    )?;
+    assert_eq!(refused.get("ok").and_then(|b| b.as_bool()), Some(false));
+    assert!(!jlc_dir.join("bom_jlc.csv").exists());
+
     // A limit the divider cannot meet must fail the gate.
     dispatch(
         &store,
