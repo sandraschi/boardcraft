@@ -59,6 +59,13 @@ pub enum Command {
     RunGerbers {
         project_id: String,
     },
+    /// JLCPCB assembly files (gerbers.zip, BOM, CPL) after the fabrication pack passed.
+    /// `manifest`: optional MakerCraft assembly TOML checked against the board.
+    JlcExport {
+        project_id: String,
+        #[serde(default)]
+        manifest: Option<String>,
+    },
     RunTier2Walkthrough {
         project_id: String,
     },
@@ -246,6 +253,10 @@ pub fn dispatch(store: &BoardStore, cmd: Command) -> Result<Value> {
         Command::RunSpiceTran { project_id } => pipeline::run_spice_tran(store, &project_id),
         Command::RunDrc { project_id } => pipeline::run_drc(store, &project_id),
         Command::RunGerbers { project_id } => pipeline::run_gerbers(store, &project_id),
+        Command::JlcExport {
+            project_id,
+            manifest,
+        } => crate::jlc_export::run_jlc_export(store, &project_id, manifest.as_deref()),
         Command::RunTier2Walkthrough { project_id } => {
             pipeline::run_tier2_walkthrough(store, &project_id)
         }

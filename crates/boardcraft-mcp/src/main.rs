@@ -69,6 +69,14 @@ enum SubCmd {
         #[arg(long)]
         project_id: String,
     },
+    /// JLCPCB assembly files after the fabrication pack passed
+    JlcExport {
+        #[arg(long)]
+        project_id: String,
+        /// MakerCraft assembly TOML to check the board against
+        #[arg(long)]
+        manifest: Option<String>,
+    },
     RunSpiceValidate {
         #[arg(long)]
         project_id: String,
@@ -250,6 +258,18 @@ impl ToolHost for Host {
                 }),
             ),
             tool_schema(
+                "boardcraft_jlc_export",
+                "JLCPCB assembly files (gerbers.zip, bom_jlc.csv, cpl_jlc.csv) after fabrication_bom passed. Fails, listing every problem, when a part lacks LCSC/MPN, a connector lacks a signed mating record, or the optional MakerCraft manifest disagrees with the board",
+                json!({
+                    "type": "object",
+                    "properties": {
+                        "project_id": pid.clone(),
+                        "manifest": { "type": "string", "description": "path to a MakerCraft assembly TOML (optional)" }
+                    },
+                    "required": ["project_id"]
+                }),
+            ),
+            tool_schema(
                 "boardcraft_run_spice_tran",
                 "Run bspice tran and check sim_limits over the settled window; the only step that can pass the simulation gate",
                 json!({
@@ -417,6 +437,22 @@ impl ToolHost for Host {
             },
             "boardcraft_run_gerbers" => Command::RunGerbers {
                 project_id: project_id()?,
+            },
+            "boardcraft_jlc_export" => Command::JlcExport {
+                project_id: project_id()?,
+                // Like import, a manifest must lie under the automation read root.
+                manifest: match args.get("manifest").and_then(|v| v.as_str()) {
+                    Some(m) => Some(
+                        boardcraft_core::paths::ensure_under(
+                            &self.read_root,
+                            std::path::Path::new(m),
+                        )
+                        .map_err(|e| e.to_string())?
+                        .display()
+                        .to_string(),
+                    ),
+                    None => None,
+                },
             },
             "boardcraft_run_spice_tran" => Command::RunSpiceTran {
                 project_id: project_id()?,
@@ -652,6 +688,16 @@ fn main() {
         SubCmd::RunGerbers { project_id } => {
             print_json(dispatch(&store, Command::RunGerbers { project_id }))
         }
+        SubCmd::JlcExport {
+            project_id,
+            manifest,
+        } => print_json(dispatch(
+            &store,
+            Command::JlcExport {
+                project_id,
+                manifest,
+            },
+        )),
         SubCmd::RunSpiceValidate { project_id } => {
             print_json(dispatch(&store, Command::RunSpiceValidate { project_id }))
         }

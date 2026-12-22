@@ -11,6 +11,8 @@ pub mod fab_pack;
 pub mod gates;
 pub mod help;
 pub mod import_kicad;
+pub mod jlc;
+pub mod jlc_export;
 pub mod limits;
 pub mod manifest;
 pub mod mesh_glb;

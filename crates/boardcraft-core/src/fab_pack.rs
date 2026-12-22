@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 const JLCPCB_STUB: &str = "JLCPCB upload checklist (stub profile)\n\
 - Gerbers: upload all GTL/GBL/GTS/GBS/GTO/GBO/GKO (or KiCad default names) from this folder.\n\
 - Drill: include all .drl files from the same export.\n\
-- BOM: bom.csv from kicad-cli sch export bom (compare LCSC column manually).\n\
-- CPL: position.csv maps Ref,Val,Package,X,Y,Rot (verify mm vs mil in JLC viewer).\n\
+- BOM: for SMT assembly use jlc/bom_jlc.csv from `boardcraft-mcp jlc-export` (LCSC numbers checked).\n\
+- CPL: jlc/cpl_jlc.csv from the same export; check rotation in the JLC placement preview.\n\
 - Zip: use fabrication-pack.zip in this folder if the portal wants one archive.\n";
 
 const AISLER_STUB: &str = "Aisler upload checklist (stub profile)\n\

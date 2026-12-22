@@ -521,6 +521,42 @@ pub fn export_bom(schematic: &Path, output_csv: &Path, log_dir: &Path) -> Result
     })
 }
 
+/// `kicad-cli sch export bom`, one row per symbol with the order and mating fields that
+/// the JLC assembly rules read (`crate::jlc::PART_FIELDS`). `count` is the number of rows.
+pub fn export_parts(schematic: &Path, output_csv: &Path, log_dir: &Path) -> Result<FabFileOutcome> {
+    let cli = cli()?;
+    clear_stale(output_csv)?;
+    let sch_s = path_str(schematic, "schematic")?;
+    let out_s = path_str(output_csv, "parts list")?;
+    let fields = crate::jlc::PART_FIELDS.join(",");
+    let labels = crate::jlc::PART_LABELS.join(",");
+    let run = run_logged(
+        Path::new(&cli),
+        &[
+            "sch",
+            "export",
+            "bom",
+            sch_s,
+            "-o",
+            out_s,
+            "--fields",
+            &fields,
+            "--labels",
+            &labels,
+            "--group-by",
+            "",
+        ],
+        log_dir,
+    )?;
+    if run.exit_code != Some(0) || !output_csv.is_file() {
+        return Err(fab_step_failed("parts list", run.exit_code, &run.log_path));
+    }
+    Ok(FabFileOutcome {
+        log_path: run.log_path,
+        count: csv_rows(output_csv)?,
+    })
+}
+
 #[derive(Debug)]
 pub struct CadExportOutcome {
     pub output_path: PathBuf,
