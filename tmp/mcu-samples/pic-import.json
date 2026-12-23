@@ -1,0 +1,15 @@
+{
+  "bsc_path": "D:\\Dev\\repos\\boardcraft\\fixtures/demo_pic_programmer\\pic_programmer.boardcraft.bsc",
+  "gate": "unknown",
+  "report_path": "C:\\Users\\sandr\\AppData\\Local\\boardcraft\\runs\\demo-pic-01\\import_report.json",
+  "summary": {
+    "blocking": false,
+    "components": 66,
+    "errors": 0,
+    "low_confidence": 52,
+    "matched": 52,
+    "skipped": 6,
+    "unmatched": 8,
+    "warnings": 10
+  }
+}

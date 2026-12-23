@@ -1,0 +1,334 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-19T04:47:41",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "Conflict problem between pins",
+            "key": "pin_to_pin"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.3",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/ba76ff89-c129-45ae-a3c9-97538370856c",
+            "violations": [
+                {
+                    "description": "Die aktuelle Konfiguration enthält die Footprint-Bibliothek 'marbastlib-various' nicht",
+                    "items": [
+                        {
+                            "description": "Symbol J3 [USB_C_Receptacle_USB2.0_16P]",
+                            "pos": {
+                                "x": 0.7493,
+                                "y": 0.3937
+                            },
+                            "uuid": "a0dbcd30-1ef9-4507-8d8c-6396d1a9c85c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "Symbol \"USB_C_Receptacle_USB2.0_16P\" stimmt nicht mit Kopie in Bibliothek \"Connector\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol J3 [USB_C_Receptacle_USB2.0_16P]",
+                            "pos": {
+                                "x": 0.7493,
+                                "y": 0.3937
+                            },
+                            "uuid": "a0dbcd30-1ef9-4507-8d8c-6396d1a9c85c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0640 mm",
+                            "pos": {
+                                "x": 0.95201,
+                                "y": 0.4191
+                            },
+                            "uuid": "156d9df0-ec44-4b1f-a334-f0da3c413f69"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0503 mm",
+                            "pos": {
+                                "x": 0.9017,
+                                "y": 0.4191
+                            },
+                            "uuid": "5fb8fe39-bad5-4ef2-bce9-d57743a372f9"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Vertikale Verbindung, Länge 0.0508 mm",
+                            "pos": {
+                                "x": 0.95201,
+                                "y": 0.4699
+                            },
+                            "uuid": "115c7a8e-4dc4-42dd-b1ad-56e2468d2b67"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Symbol TP7 Pin 1 [1, Passive, Line]",
+                            "pos": {
+                                "x": 0.95201,
+                                "y": 0.4699
+                            },
+                            "uuid": "94f9e3d7-6a3a-4853-82b2-3e3673c47a5e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Die Symbolbibliothek \"hlord2000-Device\" wurde nicht unter \"D:\\Dev\\repos\\boardcraft\\tmp\\mcu-probe\\royalblue/lib/hlord2000-kicad-libraries/symbols/hlord2000-Device.kicad_sym\" gefunden",
+                    "items": [
+                        {
+                            "description": "Symbol Y2 [Crystal_GND24_Small_EZRoute]",
+                            "pos": {
+                                "x": 1.4478,
+                                "y": 0.635
+                            },
+                            "uuid": "986f9885-366b-40f1-939b-474cda9de7b6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Die Symbolbibliothek \"nordic-lib-kicad-nrf52\" wurde nicht unter \"D:\\Dev\\repos\\boardcraft\\tmp\\mcu-probe\\royalblue/lib/nordic-lib-kicad/symbols/nordic-lib-kicad-nrf52.kicad_sym\" gefunden",
+                    "items": [
+                        {
+                            "description": "Symbol U5 [nRF52833-QDXX]",
+                            "pos": {
+                                "x": 1.8542,
+                                "y": 0.9398
+                            },
+                            "uuid": "4581220c-6b80-44a1-b3fe-f22780e7b12e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Die Symbolbibliothek \"nordic-lib-kicad-npm\" wurde nicht unter \"D:\\Dev\\repos\\boardcraft\\tmp\\mcu-probe\\royalblue/lib/nordic-lib-kicad/symbols/nordic-lib-kicad-npm.kicad_sym\" gefunden",
+                    "items": [
+                        {
+                            "description": "Symbol U2 [nPM1300-QEXX]",
+                            "pos": {
+                                "x": 1.4859,
+                                "y": 0.9906
+                            },
+                            "uuid": "c5ab4340-54f4-44fe-a595-1ad823512311"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Symbol \"SolderJumper_2_Bridged\" stimmt nicht mit Kopie in Bibliothek \"Jumper\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol JP1 [SolderJumper_2_Bridged]",
+                            "pos": {
+                                "x": 2.2479,
+                                "y": 0.9398
+                            },
+                            "uuid": "d41cf84c-a86c-4f10-a6f3-60bfcca61f4c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"LED_Small\" stimmt nicht mit Kopie in Bibliothek \"Device\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol D1 [LED_Small]",
+                            "pos": {
+                                "x": 0.9398,
+                                "y": 1.1557
+                            },
+                            "uuid": "1c62ec3b-bdd9-4fb9-a55c-66226a9c045f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Die aktuelle Konfiguration enthält die Footprint-Bibliothek 'nordic-lib-kicad-nrf54-modules' nicht",
+                    "items": [
+                        {
+                            "description": "Symbol U1 [BM15x]",
+                            "pos": {
+                                "x": 1.3716,
+                                "y": 0.9017
+                            },
+                            "uuid": "3f1af632-f9ee-4944-8463-8a30834f2882"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "Die Symbolbibliothek \"nordic-lib-kicad-nrf54-modules\" wurde nicht unter \"D:\\Dev\\repos\\boardcraft\\tmp\\mcu-probe\\royalblue/lib/nordic-lib-kicad/symbols/nordic-lib-kicad-nrf54-modules.kicad_sym\" gefunden",
+                    "items": [
+                        {
+                            "description": "Symbol U1 [BM15x]",
+                            "pos": {
+                                "x": 1.3716,
+                                "y": 0.9017
+                            },
+                            "uuid": "3f1af632-f9ee-4944-8463-8a30834f2882"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                }
+            ]
+        },
+        {
+            "path": "/Debugger/",
+            "uuid_path": "/ba76ff89-c129-45ae-a3c9-97538370856c/bee6e003-c9d0-4aff-a9a9-7e1c876b28cb",
+            "violations": [
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol J8 Pin 1 [VCC, Power input, Line]",
+                            "pos": {
+                                "x": 2.2479,
+                                "y": 1.143
+                            },
+                            "uuid": "d2c5c84b-7761-48f3-8ceb-6134a2022f63"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                },
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol J8 Pin 5 [GND, Power input, Line]",
+                            "pos": {
+                                "x": 2.2479,
+                                "y": 1.3462
+                            },
+                            "uuid": "2d8bb14b-2721-48fa-8bd9-1188d4c03d49"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                }
+            ]
+        },
+        {
+            "path": "/nPM1300/",
+            "uuid_path": "/ba76ff89-c129-45ae-a3c9-97538370856c/79d06a01-15ae-4276-9cac-debde3b18a91",
+            "violations": [
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol U2 Pin 21 [VBUS, Power input, Line]",
+                            "pos": {
+                                "x": 1.1303,
+                                "y": 0.6604
+                            },
+                            "uuid": "8fa6e51e-e780-4ffb-b79b-1b6fdbf0423f"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                },
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol U2 Pin 19 [VBAT, Power input, Line]",
+                            "pos": {
+                                "x": 1.8415,
+                                "y": 1.2954
+                            },
+                            "uuid": "16899ae8-a843-4409-8b8f-fbdd1bcd2032"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                }
+            ]
+        },
+        {
+            "path": "/nRF54L15/",
+            "uuid_path": "/ba76ff89-c129-45ae-a3c9-97538370856c/b280f472-530c-47a8-bd61-35bd1befbf04",
+            "violations": [
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol U1 Pin B8 [VDD, Power input, Line]",
+                            "pos": {
+                                "x": 1.3716,
+                                "y": 0.5207
+                            },
+                            "uuid": "2d58c619-6874-4c5e-94ec-b54f99c5110c"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                }
+            ]
+        },
+        {
+            "path": "/Connectors/",
+            "uuid_path": "/ba76ff89-c129-45ae-a3c9-97538370856c/0a43c989-a862-4ff1-8fb5-5f7c93f777a1",
+            "violations": []
+        }
+    ],
+    "source": "RoyalBlue54L-Feather.kicad_sch"
+}

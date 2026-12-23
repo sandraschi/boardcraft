@@ -1,0 +1,9 @@
+{
+  "error_count": 147,
+  "parity_checked": true,
+  "parity_count": 147,
+  "report_path": "C:\\Users\\sandr\\AppData\\Local\\boardcraft\\runs\\demo-coldfire-01\\drc_report.json",
+  "skipped": false,
+  "unconnected_count": 0,
+  "warning_count": 50
+}

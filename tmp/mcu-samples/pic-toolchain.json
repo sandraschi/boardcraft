@@ -1,0 +1,8 @@
+{
+  "toolchain": {
+    "bspice": "C:\\Users\\sandr\\AppData\\Local\\BetterSPICE\\bspice.exe",
+    "easyeda_pro": "C:\\Users\\sandr\\AppData\\Local\\Programs\\easyeda-pro\\easyeda-pro.exe",
+    "kicad_cli": "C:\\Program Files\\KiCad\\10.0\\bin\\kicad-cli.exe",
+    "ngspice": null
+  }
+}
