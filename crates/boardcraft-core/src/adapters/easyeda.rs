@@ -66,8 +66,13 @@ fn windows_install() -> Option<String> {
 mod tests {
     use super::*;
 
+    /// Both tests set `EASYEDA_PRO_PATH`, which is process-wide, and the test
+    /// runner is parallel.
+    static ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
     #[test]
     fn missing_env_override_is_ignored() {
+        let _env = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         std::env::set_var("EASYEDA_PRO_PATH", r"Z:\no\such\easyeda-pro.exe");
         let p = resolve_exe_path();
         std::env::remove_var("EASYEDA_PRO_PATH");
@@ -76,6 +81,7 @@ mod tests {
 
     #[test]
     fn env_override_accepts_an_existing_file() {
+        let _env = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let dir = std::env::temp_dir().join("boardcraft-easyeda-probe");
         assert!(std::fs::create_dir_all(&dir).is_ok());
         let file = dir.join("easyeda-pro.exe");
