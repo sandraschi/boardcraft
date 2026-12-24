@@ -1,3 +1,42 @@
+# BoardCraft v0.6.0
+
+Changes since v0.5.1:
+
+- test(easyeda): serialise the two tests that set EASYEDA_PRO_PATH
+- build: take craft-biz-ui from its git tag, update zip and serde_json
+- docs: JLCPCB assembly export, rules and fields
+- feat(saschirob-pdu): LCSC/MPN on R1, R2, C1; live JLC export test
+- feat(jlc): JLCPCB assembly export with board-part rules
+- feat(easyeda-format): DXF board outline, placement JSON and CLI (step 2)
+- test(fixtures): KiCad stock demo demo_pic_programmer, part 2 of 2
+- test(fixtures): KiCad stock demo demo_pic_programmer, part 1 of 2
+- test(fixtures): KiCad stock demo demo_coldfire, part 5 of 5
+- test(fixtures): KiCad stock demo demo_coldfire, part 4 of 5
+- test(fixtures): KiCad stock demo demo_coldfire, part 3 of 5
+- test(fixtures): KiCad stock demo demo_coldfire, part 2 of 5
+- test(fixtures): KiCad stock demo demo_coldfire, part 1 of 5
+- docs: catalog, desk and new demo fixtures; attribution for the KiCad demos
+- feat(app): dashboard desk, catalog UI and translations
+- feat(mcp): catalog tools; seeds and tests for the PIC and ColdFire demos
+- feat(core): board-design catalog search/download and SVG-to-PNG plots
+- test(easyeda-format): fixtures for replay, paths, PCB extraction, project folder
+- feat(easyeda-format): clean-room .eprj3 PCB reader (outline, stackup, placements, 3D shell)
+- docs(prd): plan the EasyEDA lane for the next minor release
+- docs(easyeda-format): clean-room reader specification for step 1
+- fix(mcp): negotiate protocolVersion on initialize instead of hardcoding 2026-07-28
+
+## Install
+
+Download the per-user `boardcraft-0.6.0-setup.exe` (no admin rights, adds a
+Start Menu entry and an uninstaller) or the plain `.exe` files below.
+`SHA256SUMS.txt` lists the checksums. The owner's manual is attached as PDF
+(print, A5) and EPUB (phone, tablet, e-reader). The exes are unsigned:
+Windows SmartScreen may ask, choose "More info" then "Run anyway".
+
+---
+
+_Previous release notes, kept for reference (full history in CHANGELOG.md):_
+
 # BoardCraft v0.5.1
 
 Changes since v0.5.0:

@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.6.0 - 2026-12-24
+
+Changes since v0.5.1 (commit subjects, newest first):
+
+- test(easyeda): serialise the two tests that set EASYEDA_PRO_PATH
+- build: take craft-biz-ui from its git tag, update zip and serde_json
+- docs: JLCPCB assembly export, rules and fields
+- feat(saschirob-pdu): LCSC/MPN on R1, R2, C1; live JLC export test
+- feat(jlc): JLCPCB assembly export with board-part rules
+- feat(easyeda-format): DXF board outline, placement JSON and CLI (step 2)
+- test(fixtures): KiCad stock demo demo_pic_programmer, part 2 of 2
+- test(fixtures): KiCad stock demo demo_pic_programmer, part 1 of 2
+- test(fixtures): KiCad stock demo demo_coldfire, part 5 of 5
+- test(fixtures): KiCad stock demo demo_coldfire, part 4 of 5
+- test(fixtures): KiCad stock demo demo_coldfire, part 3 of 5
+- test(fixtures): KiCad stock demo demo_coldfire, part 2 of 5
+- test(fixtures): KiCad stock demo demo_coldfire, part 1 of 5
+- docs: catalog, desk and new demo fixtures; attribution for the KiCad demos
+- feat(app): dashboard desk, catalog UI and translations
+- feat(mcp): catalog tools; seeds and tests for the PIC and ColdFire demos
+- feat(core): board-design catalog search/download and SVG-to-PNG plots
+- test(easyeda-format): fixtures for replay, paths, PCB extraction, project folder
+- feat(easyeda-format): clean-room .eprj3 PCB reader (outline, stackup, placements, 3D shell)
+- docs(prd): plan the EasyEDA lane for the next minor release
+- docs(easyeda-format): clean-room reader specification for step 1
+- fix(mcp): negotiate protocolVersion on initialize instead of hardcoding 2026-07-28
+
 ## Unreleased
 
 - Added: JLCPCB assembly export, `jlc-export --project-id <id> [--manifest <assembly.toml>]` and MCP `boardcraft_jlc_export`. Runs after `fabrication_bom` passed and writes `jlc/gerbers.zip` (gerbers and drill only), `bom_jlc.csv` (Comment, Designator, Footprint, LCSC Part #) and `cpl_jlc.csv` (Designator, Mid X, Mid Y, Layer, Rotation) beside the fabrication pack, plus `report.json`. The BOM and CPL are written only when the board-part rules hold: every assembled part has an `LCSC` C-number and an `MPN`; every cable connector (`J`/`P` or a `Connector*` footprint) has `Mating`, `Contact_Side`, `Pin_1` and a dated `Mating_Checked`; placed and listed parts agree; and an optional MakerCraft assembly names the board once (`board=<pcb name>` in a note) and does not buy one of its parts loose (`LCSC=`/`MPN=` in a note). Every problem is listed. Optional `JLC_Rotation` field per part. Over MCP the manifest must lie under the automation read root.
