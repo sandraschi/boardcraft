@@ -1,0 +1,1773 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-19T05:13:51",
+    "ignored_checks": [
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "More than one name given to this bus or net",
+            "key": "multiple_net_names"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Footprint link issue",
+            "key": "footprint_link_issues"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.3",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/f5d7a48d-4587-4550-a504-c505ca11d375",
+            "violations": [
+                {
+                    "description": "Schaltplanpin IRQ-1 hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"IRQ-1\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.4605
+                            },
+                            "uuid": "75eb9645-5a81-4989-9823-606b13394f42"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Schaltplanpin IRQ-2 hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"IRQ-2\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.4859
+                            },
+                            "uuid": "cd29440f-8fd6-4da5-905c-a28975141f76"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Schaltplanpin IRQ-3 hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"IRQ-3\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.5113
+                            },
+                            "uuid": "1c1bd450-96fb-49fc-8b8a-9e832e03630f"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Schaltplanpin URTS1- hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"URTS1-\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.5494
+                            },
+                            "uuid": "66032c79-f192-4477-a0d4-03ee9923d9f7"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Schaltplanpin UCTS1- hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"UCTS1-\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.5748
+                            },
+                            "uuid": "8f82cb38-2b31-4d29-8fd8-c3f6ccd85eaa"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Schaltplanpin QSPI_DOUT hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"QSPI_DOUT\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.6129
+                            },
+                            "uuid": "1f9c105d-86ca-41dc-9648-2d28f516630d"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Schaltplanpin QSPI_DIN hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"QSPI_DIN\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.6383
+                            },
+                            "uuid": "833e6751-dbad-4aaa-bfc2-a67ad863c8d6"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Schaltplanpin QSPI_CS1 hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"QSPI_CS1\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.6637
+                            },
+                            "uuid": "57e77c87-dfbd-44d1-a2f1-f4391ab7a42b"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Schaltplanpin QSPI_CS2 hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"QSPI_CS2\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.6891
+                            },
+                            "uuid": "5dd38b53-9813-4806-959b-088fc96119f3"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Schaltplanpin QSPI_SCLK hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"QSPI_SCLK\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.7145
+                            },
+                            "uuid": "f556dd60-5fa8-4dc0-b213-7f58c69f892d"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Schaltplanpin GLCK2 hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"GLCK2\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.7399
+                            },
+                            "uuid": "3b3ddbf9-1f53-467d-aa9d-a138d36d11bb"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0121 [+3.3V]",
+                            "pos": {
+                                "x": 0.2159,
+                                "y": 0.7493
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004623840e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0141 [+3.3V]",
+                            "pos": {
+                                "x": 0.2667,
+                                "y": 2.5273
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046238078"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0140 [GND]",
+                            "pos": {
+                                "x": 0.2794,
+                                "y": 2.3114
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046238a4e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0125 [GND]",
+                            "pos": {
+                                "x": 0.3175,
+                                "y": 0.8636
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046238409"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0145 [GND]",
+                            "pos": {
+                                "x": 0.4572,
+                                "y": 2.6797
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000462380d3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0126 [GND]",
+                            "pos": {
+                                "x": 0.4826,
+                                "y": 0.9017
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004623848e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0139 [GND]",
+                            "pos": {
+                                "x": 0.4826,
+                                "y": 2.2987
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046238a48"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0108 [GND]",
+                            "pos": {
+                                "x": 0.5334,
+                                "y": 0.4191
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461baf82"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0114 [GND]",
+                            "pos": {
+                                "x": 0.5334,
+                                "y": 0.508
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461bb68e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0127 [GND]",
+                            "pos": {
+                                "x": 0.5842,
+                                "y": 0.9525
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000465451f6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"VDD\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0128 [VDD]",
+                            "pos": {
+                                "x": 0.5842,
+                                "y": 1.0287
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046238539"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0135 [GND]",
+                            "pos": {
+                                "x": 0.5842,
+                                "y": 1.4478
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000462385ba"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GNDA\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0147 [GNDA]",
+                            "pos": {
+                                "x": 0.6604,
+                                "y": 2.6924
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000462380eb"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"VDD\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0103 [VDD]",
+                            "pos": {
+                                "x": 0.7239,
+                                "y": 0.2667
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461bb660"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GNDA\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0148 [GNDA]",
+                            "pos": {
+                                "x": 0.7366,
+                                "y": 2.6924
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000462382a4"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0118 [+3.3V]",
+                            "pos": {
+                                "x": 0.7493,
+                                "y": 0.6096
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000462384a7"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"VDD\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0104 [VDD]",
+                            "pos": {
+                                "x": 0.7747,
+                                "y": 0.2667
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461bb662"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"PWR_FLAG\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #FLG0101 [PWR_FLAG]",
+                            "pos": {
+                                "x": 0.8001,
+                                "y": 2.6797
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652af2f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"VCC\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0142 [VCC]",
+                            "pos": {
+                                "x": 0.9779,
+                                "y": 2.5273
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652af7e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0143 [+3.3V]",
+                            "pos": {
+                                "x": 1.016,
+                                "y": 2.5273
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046161d18"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"VDD\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0132 [VDD]",
+                            "pos": {
+                                "x": 1.0541,
+                                "y": 1.27
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461be125"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"VDD\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0144 [VDD]",
+                            "pos": {
+                                "x": 1.0668,
+                                "y": 2.5273
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461baea3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0124 [GND]",
+                            "pos": {
+                                "x": 1.1049,
+                                "y": 0.8509
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461be2b7"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"VDD\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0133 [VDD]",
+                            "pos": {
+                                "x": 1.2065,
+                                "y": 1.27
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461be128"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"VDD\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0120 [VDD]",
+                            "pos": {
+                                "x": 1.2827,
+                                "y": 0.6985
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461bb525"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"VDD\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0122 [VDD]",
+                            "pos": {
+                                "x": 1.3335,
+                                "y": 0.762
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461be524"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GNDA\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0136 [GNDA]",
+                            "pos": {
+                                "x": 1.3589,
+                                "y": 1.7653
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046602eca"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0123 [GND]",
+                            "pos": {
+                                "x": 1.4224,
+                                "y": 0.8001
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461bb690"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GNDA\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0137 [GNDA]",
+                            "pos": {
+                                "x": 1.5494,
+                                "y": 1.8034
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046555ab9"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0115 [GND]",
+                            "pos": {
+                                "x": 1.5621,
+                                "y": 0.5588
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461be20a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0105 [+3.3V]",
+                            "pos": {
+                                "x": 1.5875,
+                                "y": 0.2921
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461be318"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0111 [GND]",
+                            "pos": {
+                                "x": 1.7145,
+                                "y": 0.4699
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461be36c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0112 [GND]",
+                            "pos": {
+                                "x": 1.8034,
+                                "y": 0.4699
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461be37e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0146 [GND]",
+                            "pos": {
+                                "x": 1.9939,
+                                "y": 2.6797
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046161d48"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"PWR_FLAG\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #FLG0102 [PWR_FLAG]",
+                            "pos": {
+                                "x": 2.032,
+                                "y": 2.6797
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652ae72"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"VDD\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0109 [VDD]",
+                            "pos": {
+                                "x": 2.1336,
+                                "y": 0.4191
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461bb60d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0138 [GND]",
+                            "pos": {
+                                "x": 2.1336,
+                                "y": 1.9177
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046238531"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0110 [+3.3V]",
+                            "pos": {
+                                "x": 2.9972,
+                                "y": 0.4318
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046237f59"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0130 [+3.3V]",
+                            "pos": {
+                                "x": 3.1623,
+                                "y": 1.1938
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461bb93f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0131 [GND]",
+                            "pos": {
+                                "x": 3.2004,
+                                "y": 1.2192
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461baf13"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0116 [GND]",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 0.5969
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046237f11"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0102 [+3.3V]",
+                            "pos": {
+                                "x": 3.3782,
+                                "y": 0.254
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046237e18"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0106 [GND]",
+                            "pos": {
+                                "x": 3.3782,
+                                "y": 0.3683
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046237e07"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0117 [GND]",
+                            "pos": {
+                                "x": 3.3782,
+                                "y": 0.5969
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046237f0e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0129 [GND]",
+                            "pos": {
+                                "x": 3.4544,
+                                "y": 1.1176
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461baf37"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0107 [+3.3V]",
+                            "pos": {
+                                "x": 3.5179,
+                                "y": 0.3683
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046554fd2"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0113 [GND]",
+                            "pos": {
+                                "x": 3.5179,
+                                "y": 0.4953
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046554fcd"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"VDD\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0119 [VDD]",
+                            "pos": {
+                                "x": 3.5179,
+                                "y": 0.6731
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461bb7ad"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0134 [GND]",
+                            "pos": {
+                                "x": 3.5814,
+                                "y": 1.3208
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000461bb8c6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0101 [+3.3V]",
+                            "pos": {
+                                "x": 3.6703,
+                                "y": 0.1651
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046237e86"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0212 [GND]",
+                            "pos": {
+                                "x": 0.3937,
+                                "y": 0.6858
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b392"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0225 [GND]",
+                            "pos": {
+                                "x": 0.3937,
+                                "y": 1.3589
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b4c9"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0242 [GND]",
+                            "pos": {
+                                "x": 0.3937,
+                                "y": 2.032
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b4db"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0207 [GND]",
+                            "pos": {
+                                "x": 0.4445,
+                                "y": 0.4318
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b4aa"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0221 [GND]",
+                            "pos": {
+                                "x": 0.4445,
+                                "y": 1.1049
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b4cc"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0250 [GND]",
+                            "pos": {
+                                "x": 0.5715,
+                                "y": 2.1336
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652bb1a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0216 [GND]",
+                            "pos": {
+                                "x": 0.5969,
+                                "y": 0.9398
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b389"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0234 [GND]",
+                            "pos": {
+                                "x": 0.5969,
+                                "y": 1.6129
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b4c8"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0210 [GND]",
+                            "pos": {
+                                "x": 0.6096,
+                                "y": 0.6096
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b49a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0224 [GND]",
+                            "pos": {
+                                "x": 0.6096,
+                                "y": 1.2827
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b4cb"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0205 [+3.3V]",
+                            "pos": {
+                                "x": 0.6223,
+                                "y": 0.4064
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652bbf3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0220 [+3.3V]",
+                            "pos": {
+                                "x": 0.6223,
+                                "y": 1.0922
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652bbfe"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0238 [GND]",
+                            "pos": {
+                                "x": 0.6731,
+                                "y": 1.778
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b4de"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0253 [GND]",
+                            "pos": {
+                                "x": 0.8382,
+                                "y": 2.286
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b4da"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0241 [GND]",
+                            "pos": {
+                                "x": 0.8509,
+                                "y": 1.9558
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b4dd"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0237 [+3.3V]",
+                            "pos": {
+                                "x": 0.8636,
+                                "y": 1.7653
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652bc04"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0214 [GND]",
+                            "pos": {
+                                "x": 1.2192,
+                                "y": 0.889
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b9d6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0254 [GND]",
+                            "pos": {
+                                "x": 1.2192,
+                                "y": 2.6289
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652de09"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0229 [GND]",
+                            "pos": {
+                                "x": 1.2319,
+                                "y": 1.5494
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b9cd"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0252 [GND]",
+                            "pos": {
+                                "x": 1.4732,
+                                "y": 2.2352
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b9bf"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0217 [GND]",
+                            "pos": {
+                                "x": 1.7272,
+                                "y": 1.0033
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b136"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0203 [+3.3V]",
+                            "pos": {
+                                "x": 1.7526,
+                                "y": 0.3429
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046546cad"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0208 [GND]",
+                            "pos": {
+                                "x": 1.7526,
+                                "y": 0.4699
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046546ca5"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0204 [+3.3V]",
+                            "pos": {
+                                "x": 1.905,
+                                "y": 0.3429
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b12e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0243 [+3.3V]",
+                            "pos": {
+                                "x": 2.3368,
+                                "y": 2.0828
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652bf88"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0209 [GND]",
+                            "pos": {
+                                "x": 2.3495,
+                                "y": 0.508
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b1e8"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0211 [GND]",
+                            "pos": {
+                                "x": 2.3495,
+                                "y": 0.6477
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b1ed"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0213 [GND]",
+                            "pos": {
+                                "x": 2.3495,
+                                "y": 0.7874
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b1ee"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0215 [GND]",
+                            "pos": {
+                                "x": 2.3495,
+                                "y": 0.9271
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652b1f0"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0227 [GND]",
+                            "pos": {
+                                "x": 2.3622,
+                                "y": 1.4605
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000465307da"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0235 [GND]",
+                            "pos": {
+                                "x": 2.3622,
+                                "y": 1.6891
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004653080f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0244 [+3.3V]",
+                            "pos": {
+                                "x": 2.3876,
+                                "y": 2.0828
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652bf8b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0245 [+3.3V]",
+                            "pos": {
+                                "x": 2.4384,
+                                "y": 2.0828
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652bf8c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0230 [GND]",
+                            "pos": {
+                                "x": 2.4638,
+                                "y": 1.6002
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000465306ea"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0246 [+3.3V]",
+                            "pos": {
+                                "x": 2.4892,
+                                "y": 2.0828
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652bf8d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0231 [GND]",
+                            "pos": {
+                                "x": 2.6035,
+                                "y": 1.6002
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000465306b2"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0232 [GND]",
+                            "pos": {
+                                "x": 2.7051,
+                                "y": 1.6002
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046530706"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0251 [GND]",
+                            "pos": {
+                                "x": 2.7178,
+                                "y": 2.1971
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004654006d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0240 [GND]",
+                            "pos": {
+                                "x": 2.7305,
+                                "y": 1.9177
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046540007"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0239 [+3.3V]",
+                            "pos": {
+                                "x": 2.8575,
+                                "y": 1.8923
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004653fff7"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0201 [+3.3V]",
+                            "pos": {
+                                "x": 3.0226,
+                                "y": 0.2921
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652a9f1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0236 [GND]",
+                            "pos": {
+                                "x": 3.0734,
+                                "y": 1.7399
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046530574"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0247 [GND]",
+                            "pos": {
+                                "x": 3.1242,
+                                "y": 2.0828
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004653fff3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0222 [+3.3V]",
+                            "pos": {
+                                "x": 3.2131,
+                                "y": 1.1176
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652a6b1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0206 [GND]",
+                            "pos": {
+                                "x": 3.2258,
+                                "y": 0.4064
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652a9b5"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0226 [+3.3V]",
+                            "pos": {
+                                "x": 3.3147,
+                                "y": 1.4351
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004653065b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0233 [GND]",
+                            "pos": {
+                                "x": 3.3147,
+                                "y": 1.6002
+                            },
+                            "uuid": "00000000-0000-0000-0000-000046530616"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0202 [GND]",
+                            "pos": {
+                                "x": 3.3782,
+                                "y": 0.3048
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652a9eb"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0218 [GND]",
+                            "pos": {
+                                "x": 3.4417,
+                                "y": 1.0414
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652a67a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GNDA\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0219 [GNDA]",
+                            "pos": {
+                                "x": 3.4417,
+                                "y": 1.0668
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004652a71a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0223 [GND]",
+                            "pos": {
+                                "x": 3.4417,
+                                "y": 1.1303
+                            },
+                            "uuid": "00000000-0000-0000-0000-000048d5174c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0249 [GND]",
+                            "pos": {
+                                "x": 3.4798,
+                                "y": 2.1082
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000465401b2"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"GND\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0228 [GND]",
+                            "pos": {
+                                "x": 3.5814,
+                                "y": 1.4732
+                            },
+                            "uuid": "00000000-0000-0000-0000-00004653063a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                },
+                {
+                    "description": "Symbol \"+3.3V\" stimmt nicht mit Kopie in Bibliothek \"power\" überein",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR0248 [+3.3V]",
+                            "pos": {
+                                "x": 3.7719,
+                                "y": 2.0828
+                            },
+                            "uuid": "00000000-0000-0000-0000-0000465401bf"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_mismatch"
+                }
+            ]
+        },
+        {
+            "path": "/xilinx/",
+            "uuid_path": "/f5d7a48d-4587-4550-a504-c505ca11d375/00000000-0000-0000-0000-000047d80204",
+            "violations": []
+        },
+        {
+            "path": "/inout_user/",
+            "uuid_path": "/f5d7a48d-4587-4550-a504-c505ca11d375/00000000-0000-0000-0000-000047d80202",
+            "violations": []
+        }
+    ],
+    "source": "kit-dev-coldfire-xilinx_5213.kicad_sch"
+}

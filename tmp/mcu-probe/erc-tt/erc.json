@@ -1,0 +1,985 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-19T04:47:04",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.3",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/20adca1d-43a1-4784-9682-8b7dd1c7d330",
+            "violations": [
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol J15 Pin S1 [SHIELD, Power input, Line]",
+                            "pos": {
+                                "x": 1.2446,
+                                "y": 0.7112
+                            },
+                            "uuid": "f436592b-e570-4557-9142-7b9e0702cf3e"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                },
+                {
+                    "description": "Input Power pin not driven by any Output Power pins",
+                    "items": [
+                        {
+                            "description": "Symbol J15 Pin A4_B9 [VBUS, Power input, Line]",
+                            "pos": {
+                                "x": 1.4478,
+                                "y": 0.3556
+                            },
+                            "uuid": "9ee023cb-3aed-4758-95b0-7a0104990f6b"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "power_pin_not_driven"
+                },
+                {
+                    "description": "Pins vom Typ Power output und Power output sind verbunden",
+                    "items": [
+                        {
+                            "description": "Symbol #FLG03 Pin 1 [pwr, Power output, Line]",
+                            "pos": {
+                                "x": 2.3495,
+                                "y": 0.3302
+                            },
+                            "uuid": "b08626ba-a2a0-4ae2-9f89-e7e7b443ed2f"
+                        },
+                        {
+                            "description": "Symbol U2 Pin 2 [VO, Power output, Line]",
+                            "pos": {
+                                "x": 2.2479,
+                                "y": 0.3429
+                            },
+                            "uuid": "6a566e88-39ac-4f5a-9fef-9647271540b7"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pins vom Typ Power output und Power output sind verbunden",
+                    "items": [
+                        {
+                            "description": "Symbol #FLG04 Pin 1 [pwr, Power output, Line]",
+                            "pos": {
+                                "x": 2.3622,
+                                "y": 0.6985
+                            },
+                            "uuid": "2976ef34-f98d-4f76-8fef-579a6386074b"
+                        },
+                        {
+                            "description": "Symbol U3 Pin 5 [VOUT, Power output, Line]",
+                            "pos": {
+                                "x": 2.2606,
+                                "y": 0.7112
+                            },
+                            "uuid": "98c12f88-e5a8-4a4f-a33b-4f88c1591153"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_to_pin"
+                },
+                {
+                    "description": "Pin not connected",
+                    "items": [
+                        {
+                            "description": "Symbol J16 Pin 1 [1, Passive, Line]",
+                            "pos": {
+                                "x": 2.8194,
+                                "y": 0.4572
+                            },
+                            "uuid": "d7579a9e-d8da-4eac-a58d-bd48598a2ddd"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_connected"
+                },
+                {
+                    "description": "Pin not connected",
+                    "items": [
+                        {
+                            "description": "Symbol J18 Pin 1 [1, Passive, Line]",
+                            "pos": {
+                                "x": 2.8194,
+                                "y": 0.4826
+                            },
+                            "uuid": "6fb774a4-579b-4ab7-8c5b-6d2bb3547002"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "pin_not_connected"
+                },
+                {
+                    "description": "Footprint \"SOIC-8_5.23x5.23mm_P1.27mm\" nicht in Bibliothek \"Package_SO\" gefunden.",
+                    "items": [
+                        {
+                            "description": "Symbol U7 [W25Q32JVSS]",
+                            "pos": {
+                                "x": 1.27,
+                                "y": 2.0574
+                            },
+                            "uuid": "fe2d4d7c-d926-4c23-ab7b-60ff65d9ccee"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0762 mm",
+                            "pos": {
+                                "x": 2.26695,
+                                "y": 1.0795
+                            },
+                            "uuid": "c12ff67c-e587-41ec-85f7-d01fd3f74d09"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0762 mm",
+                            "pos": {
+                                "x": 2.26695,
+                                "y": 1.1303
+                            },
+                            "uuid": "3c3c34fd-4e33-419f-8965-e54687008394"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0762 mm",
+                            "pos": {
+                                "x": 2.26695,
+                                "y": 1.1557
+                            },
+                            "uuid": "c1501c02-de1a-43ef-9ef8-c64c193ed44f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0762 mm",
+                            "pos": {
+                                "x": 2.26695,
+                                "y": 1.1811
+                            },
+                            "uuid": "848ce52e-9108-4346-9281-e8091336cb2c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0762 mm",
+                            "pos": {
+                                "x": 2.26695,
+                                "y": 1.2065
+                            },
+                            "uuid": "bb38221a-b3b3-4487-905a-d93c1eec5d99"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0762 mm",
+                            "pos": {
+                                "x": 2.26695,
+                                "y": 1.2319
+                            },
+                            "uuid": "8acff59e-033d-4579-b443-b3c96d21ab72"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0762 mm",
+                            "pos": {
+                                "x": 2.26695,
+                                "y": 1.2573
+                            },
+                            "uuid": "e79293ea-7b00-4a0a-a0b8-c67686a432c4"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0762 mm",
+                            "pos": {
+                                "x": 2.26695,
+                                "y": 1.2827
+                            },
+                            "uuid": "cd275bbc-60fb-4db0-ac2f-855739382f92"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0762 mm",
+                            "pos": {
+                                "x": 2.26695,
+                                "y": 1.3081
+                            },
+                            "uuid": "ac2d8995-f02d-4db8-84dc-fd67b708c28a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0762 mm",
+                            "pos": {
+                                "x": 2.26695,
+                                "y": 1.3335
+                            },
+                            "uuid": "f8f65db7-99ff-4962-85a2-5fcb55ca90a1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0762 mm",
+                            "pos": {
+                                "x": 2.26695,
+                                "y": 1.3589
+                            },
+                            "uuid": "847a25ac-42bb-4890-aa1a-0e5579ff4694"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0762 mm",
+                            "pos": {
+                                "x": 2.26695,
+                                "y": 1.3843
+                            },
+                            "uuid": "643082ab-578d-4ae0-8722-ef0c424b81f6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0762 mm",
+                            "pos": {
+                                "x": 2.26695,
+                                "y": 1.4097
+                            },
+                            "uuid": "acce050d-9fbf-4ccf-a6b7-e6c21fbb01be"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0762 mm",
+                            "pos": {
+                                "x": 2.26695,
+                                "y": 1.4351
+                            },
+                            "uuid": "148ecf25-6149-4eeb-88e2-7a0f0f3380ba"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0762 mm",
+                            "pos": {
+                                "x": 2.26695,
+                                "y": 1.4605
+                            },
+                            "uuid": "7f4e011d-dd43-445d-8260-64851ca4dfca"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0762 mm",
+                            "pos": {
+                                "x": 2.26695,
+                                "y": 1.4859
+                            },
+                            "uuid": "63d6e887-749f-4c34-bb62-b0195ac44195"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0762 mm",
+                            "pos": {
+                                "x": 2.26695,
+                                "y": 1.5113
+                            },
+                            "uuid": "fad6b56f-e25a-47be-89d3-6e52e0470da2"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Vertikale Verbindung, Länge 0.0254 mm",
+                            "pos": {
+                                "x": 2.47015,
+                                "y": 1.5875
+                            },
+                            "uuid": "ab44b535-003c-4d4c-b440-d38ee5719ce4"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Vertikale Verbindung, Länge 0.0254 mm",
+                            "pos": {
+                                "x": 2.49555,
+                                "y": 1.5875
+                            },
+                            "uuid": "858a750b-1c01-40a4-bec5-bb204034e2e2"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Symbol J7 Pin 1 [Pin_1, Passive, Line]",
+                            "pos": {
+                                "x": 2.49555,
+                                "y": 1.6129
+                            },
+                            "uuid": "36fa5816-a700-4d76-a88a-b1c67bae823a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0508 mm",
+                            "pos": {
+                                "x": 2.64795,
+                                "y": 1.0541
+                            },
+                            "uuid": "c88c6833-c8f3-4fd8-a01e-089c2aac760c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0508 mm",
+                            "pos": {
+                                "x": 2.64795,
+                                "y": 1.0795
+                            },
+                            "uuid": "de7a4e18-3547-4521-81a2-7d7b35360f0e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0508 mm",
+                            "pos": {
+                                "x": 2.64795,
+                                "y": 1.1303
+                            },
+                            "uuid": "64a3c594-295b-425b-b578-cf86be5b09c0"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0508 mm",
+                            "pos": {
+                                "x": 2.64795,
+                                "y": 1.1557
+                            },
+                            "uuid": "a36f7f43-a378-4fe4-a1e4-393347b1b090"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0508 mm",
+                            "pos": {
+                                "x": 2.64795,
+                                "y": 1.1811
+                            },
+                            "uuid": "45d95afa-ac80-4d76-8705-57d72b797a65"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0508 mm",
+                            "pos": {
+                                "x": 2.64795,
+                                "y": 1.2065
+                            },
+                            "uuid": "6fcdf594-5607-4718-8ad0-4db1b13871cc"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0508 mm",
+                            "pos": {
+                                "x": 2.64795,
+                                "y": 1.2319
+                            },
+                            "uuid": "ff041fad-deac-4628-a650-a96f3dda566e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0508 mm",
+                            "pos": {
+                                "x": 2.64795,
+                                "y": 1.2573
+                            },
+                            "uuid": "df975db8-27f0-447e-839f-b6bedee47900"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0508 mm",
+                            "pos": {
+                                "x": 2.64795,
+                                "y": 1.2827
+                            },
+                            "uuid": "38b38266-72f6-4a7b-8a8c-e0ba5e6c01e1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0508 mm",
+                            "pos": {
+                                "x": 2.64795,
+                                "y": 1.3081
+                            },
+                            "uuid": "2279016a-58c8-489b-811f-7030b29d6306"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0508 mm",
+                            "pos": {
+                                "x": 2.64795,
+                                "y": 1.3335
+                            },
+                            "uuid": "919a797f-61c3-4390-bf35-de8eebf2e10c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0508 mm",
+                            "pos": {
+                                "x": 2.64795,
+                                "y": 1.3589
+                            },
+                            "uuid": "683a9070-4709-4cb1-888a-4f0c52f4f97e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0508 mm",
+                            "pos": {
+                                "x": 2.64795,
+                                "y": 1.3843
+                            },
+                            "uuid": "caa0c25e-0768-418c-89e2-2293a6b9453a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0508 mm",
+                            "pos": {
+                                "x": 2.64795,
+                                "y": 1.4097
+                            },
+                            "uuid": "23716fc9-e6f4-4ea8-99d5-2f21cf08957f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0508 mm",
+                            "pos": {
+                                "x": 2.64795,
+                                "y": 1.4351
+                            },
+                            "uuid": "42926775-995f-4b13-8894-16e872a2fa33"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0508 mm",
+                            "pos": {
+                                "x": 2.64795,
+                                "y": 1.4605
+                            },
+                            "uuid": "70cd6e24-bf4f-4dcb-bb88-f0741283fc4b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0508 mm",
+                            "pos": {
+                                "x": 2.64795,
+                                "y": 1.5113
+                            },
+                            "uuid": "40ec4b4c-2cc5-4267-a02c-4c737a11733f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0508 mm",
+                            "pos": {
+                                "x": 2.64795,
+                                "y": 1.5367
+                            },
+                            "uuid": "6aa5544f-d725-44e2-af31-35cf102e9e72"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Vertikale Verbindung, Länge 0.0254 mm",
+                            "pos": {
+                                "x": 2.69875,
+                                "y": 1.0287
+                            },
+                            "uuid": "751d570e-f3f4-429d-8170-dfc70f38fd49"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Symbol #PWR054 Versteckter Pin 1 [+3V3, Power input, Line]",
+                            "pos": {
+                                "x": 2.69875,
+                                "y": 1.0287
+                            },
+                            "uuid": "f73374a7-4f74-4a97-a391-92d193afced1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Vertikale Verbindung, Länge 0.0254 mm",
+                            "pos": {
+                                "x": 2.69875,
+                                "y": 1.0541
+                            },
+                            "uuid": "2c40535e-60c7-4eb4-a53c-094225739f17"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Vertikale Verbindung, Länge 0.0254 mm",
+                            "pos": {
+                                "x": 2.69875,
+                                "y": 1.0795
+                            },
+                            "uuid": "3c10a030-09ee-42bf-8b86-8f0f3fc4a3b7"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontale Verbindung, Länge 0.0508 mm",
+                            "pos": {
+                                "x": 2.69875,
+                                "y": 1.1049
+                            },
+                            "uuid": "5cf7c5ac-5204-4b49-a845-ed1ffe07bc4a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Footprint \"SOIC-8_5.23x5.23mm_P1.27mm\" nicht in Bibliothek \"Package_SO\" gefunden.",
+                    "items": [
+                        {
+                            "description": "Symbol U5 [W25Q32JVSS]",
+                            "pos": {
+                                "x": 0.508,
+                                "y": 1.8034
+                            },
+                            "uuid": "9e5e3d26-9843-4423-a5f6-61def8e7a4b3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                }
+            ]
+        },
+        {
+            "path": "/RP2040/",
+            "uuid_path": "/20adca1d-43a1-4784-9682-8b7dd1c7d330/5384e408-8f0c-411c-b558-df35c2e889ec",
+            "violations": [
+                {
+                    "description": "QSPI_SS und BOOT_MODE sind jeweils mit dem gleichen Teil verbunden. QSPI_SS wird in der Netzliste benutzt",
+                    "items": [
+                        {
+                            "description": "Bezeichner \"QSPI_SS\"",
+                            "pos": {
+                                "x": 0.3556,
+                                "y": 0.7112
+                            },
+                            "uuid": "0215c7ed-eb18-40e9-926e-98cd38d42697"
+                        },
+                        {
+                            "description": "Hierarchischer Bezeichner \"BOOT_MODE\"",
+                            "pos": {
+                                "x": 0.3302,
+                                "y": 0.3048
+                            },
+                            "uuid": "31fa2a6a-0d2a-412b-b9af-cf277aca382c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "multiple_net_names"
+                },
+                {
+                    "description": "Labels are similar (lower/upper case difference only)",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Bezeichner \"BOOT_MODE\"",
+                            "pos": {
+                                "x": 0.3302,
+                                "y": 0.3048
+                            },
+                            "uuid": "31fa2a6a-0d2a-412b-b9af-cf277aca382c"
+                        },
+                        {
+                            "description": "Globaler Bezeichner \"boot_mode\"",
+                            "pos": {
+                                "x": 2.26695,
+                                "y": 1.0795
+                            },
+                            "uuid": "2244b687-f688-4b36-bc98-439d35516df2"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "similar_labels"
+                },
+                {
+                    "description": "Labels are similar (lower/upper case difference only)",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Bezeichner \"BOOT_MODE\"",
+                            "pos": {
+                                "x": 0.3302,
+                                "y": 0.3048
+                            },
+                            "uuid": "31fa2a6a-0d2a-412b-b9af-cf277aca382c"
+                        },
+                        {
+                            "description": "Globaler Bezeichner \"boot_mode\"",
+                            "pos": {
+                                "x": 0.5588,
+                                "y": 1.8288
+                            },
+                            "uuid": "265e25e2-f84c-4a53-9d62-d142e588109f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "similar_labels"
+                },
+                {
+                    "description": "Labels are similar (lower/upper case difference only)",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Bezeichner \"USB_D+\"",
+                            "pos": {
+                                "x": 0.8128,
+                                "y": 0.6096
+                            },
+                            "uuid": "67f41501-d3aa-4541-9d42-647fd9b92cd3"
+                        },
+                        {
+                            "description": "Globaler Bezeichner \"usb_d+\"",
+                            "pos": {
+                                "x": 2.69875,
+                                "y": 1.5113
+                            },
+                            "uuid": "1689288f-3535-470c-9446-c1f0d244ba7b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "similar_labels"
+                },
+                {
+                    "description": "Labels are similar (lower/upper case difference only)",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Bezeichner \"USB_D+\"",
+                            "pos": {
+                                "x": 0.8128,
+                                "y": 0.6096
+                            },
+                            "uuid": "67f41501-d3aa-4541-9d42-647fd9b92cd3"
+                        },
+                        {
+                            "description": "Globaler Bezeichner \"usb_d+\"",
+                            "pos": {
+                                "x": 1.4986,
+                                "y": 0.5334
+                            },
+                            "uuid": "c49fe2bf-c3ca-4cfd-87cd-4726345515cd"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "similar_labels"
+                },
+                {
+                    "description": "Labels are similar (lower/upper case difference only)",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Bezeichner \"USB_D-\"",
+                            "pos": {
+                                "x": 0.8128,
+                                "y": 0.635
+                            },
+                            "uuid": "a103c2e3-17bd-4563-8110-1b99f0173149"
+                        },
+                        {
+                            "description": "Globaler Bezeichner \"usb_d-\"",
+                            "pos": {
+                                "x": 1.4986,
+                                "y": 0.508
+                            },
+                            "uuid": "8ff20814-3192-41d3-9e37-4627c183689b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "similar_labels"
+                },
+                {
+                    "description": "Labels are similar (lower/upper case difference only)",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Bezeichner \"USB_D-\"",
+                            "pos": {
+                                "x": 0.8128,
+                                "y": 0.635
+                            },
+                            "uuid": "a103c2e3-17bd-4563-8110-1b99f0173149"
+                        },
+                        {
+                            "description": "Globaler Bezeichner \"usb_d-\"",
+                            "pos": {
+                                "x": 2.69875,
+                                "y": 1.5367
+                            },
+                            "uuid": "ae5763c1-beec-493d-b6a6-00f2f26aaa6c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "similar_labels"
+                }
+            ]
+        }
+    ],
+    "source": "tinytapeout-demo.kicad_sch"
+}

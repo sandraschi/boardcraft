@@ -1,0 +1,7 @@
+{
+  "errors": 12,
+  "first_error": "E_FLOATING_NET: Net S1/N@81,36 (S1/U202 pin C1+, S1/C205 pin 1) has no DC path to ground.",
+  "log_path": "C:\\Users\\sandr\\AppData\\Local\\boardcraft\\runs\\demo-coldfire-01\\bspice.exe-20261219-040026.log",
+  "valid": false,
+  "warnings": 29
+}

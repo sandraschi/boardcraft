@@ -1,0 +1,211 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-19T05:15:51",
+    "ignored_checks": [
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "More than one name given to this bus or net",
+            "key": "multiple_net_names"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Footprint link issue",
+            "key": "footprint_link_issues"
+        }
+    ],
+    "included_severities": [
+        "error"
+    ],
+    "kicad_version": "10.0.3",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/f5d7a48d-4587-4550-a504-c505ca11d375",
+            "violations": [
+                {
+                    "description": "Schaltplanpin IRQ-1 hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"IRQ-1\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.4605
+                            },
+                            "uuid": "75eb9645-5a81-4989-9823-606b13394f42"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Schaltplanpin IRQ-2 hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"IRQ-2\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.4859
+                            },
+                            "uuid": "cd29440f-8fd6-4da5-905c-a28975141f76"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Schaltplanpin IRQ-3 hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"IRQ-3\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.5113
+                            },
+                            "uuid": "1c1bd450-96fb-49fc-8b8a-9e832e03630f"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Schaltplanpin URTS1- hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"URTS1-\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.5494
+                            },
+                            "uuid": "66032c79-f192-4477-a0d4-03ee9923d9f7"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Schaltplanpin UCTS1- hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"UCTS1-\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.5748
+                            },
+                            "uuid": "8f82cb38-2b31-4d29-8fd8-c3f6ccd85eaa"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Schaltplanpin QSPI_DOUT hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"QSPI_DOUT\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.6129
+                            },
+                            "uuid": "1f9c105d-86ca-41dc-9648-2d28f516630d"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Schaltplanpin QSPI_DIN hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"QSPI_DIN\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.6383
+                            },
+                            "uuid": "833e6751-dbad-4aaa-bfc2-a67ad863c8d6"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Schaltplanpin QSPI_CS1 hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"QSPI_CS1\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.6637
+                            },
+                            "uuid": "57e77c87-dfbd-44d1-a2f1-f4391ab7a42b"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Schaltplanpin QSPI_CS2 hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"QSPI_CS2\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.6891
+                            },
+                            "uuid": "5dd38b53-9813-4806-959b-088fc96119f3"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Schaltplanpin QSPI_SCLK hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"QSPI_SCLK\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.7145
+                            },
+                            "uuid": "f556dd60-5fa8-4dc0-b213-7f58c69f892d"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                },
+                {
+                    "description": "Schaltplanpin GLCK2 hat keinen entsprechenden hierarchischen Bezeichner im Schaltplanblatt",
+                    "items": [
+                        {
+                            "description": "Hierarchischer Schaltplanpin \"GLCK2\"",
+                            "pos": {
+                                "x": 3.3274,
+                                "y": 1.7399
+                            },
+                            "uuid": "3b3ddbf9-1f53-467d-aa9d-a138d36d11bb"
+                        }
+                    ],
+                    "severity": "error",
+                    "type": "hier_label_mismatch"
+                }
+            ]
+        },
+        {
+            "path": "/xilinx/",
+            "uuid_path": "/f5d7a48d-4587-4550-a504-c505ca11d375/00000000-0000-0000-0000-000047d80204",
+            "violations": []
+        },
+        {
+            "path": "/inout_user/",
+            "uuid_path": "/f5d7a48d-4587-4550-a504-c505ca11d375/00000000-0000-0000-0000-000047d80202",
+            "violations": []
+        }
+    ],
+    "source": "kit-dev-coldfire-xilinx_5213.kicad_sch"
+}
