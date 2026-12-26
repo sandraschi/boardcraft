@@ -1,5 +1,13 @@
 # BoardCraft
 
+**Check a KiCad board before you order it.** BoardCraft runs the electrical rule check, the design rule check and a SPICE simulation, then exports Gerbers and the parts list. Each step has to pass before the next one opens.
+
+**[Download for Windows](https://github.com/sandraschi/boardcraft/releases/latest)** (free, open source, no account; the `setup.exe` needs no admin rights)
+
+![Simulation page: waveforms of a rectifier circuit with a time cursor, and the pass result with its limits below](assets/simulation_dark.png)
+
+*The built-in rectifier demo, v0.3.2. KiCad and BetterSPICE have to be installed.*
+
 ![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)
 ![Rust 1.90+](https://img.shields.io/badge/rust-1.90%2B-orange?logo=rust)
 ![Tier](https://img.shields.io/badge/tier-3-green)
