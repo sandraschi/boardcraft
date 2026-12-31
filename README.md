@@ -14,7 +14,7 @@
 
 **Simulate before you route** - a pure-Rust ArtCraft workstation that orchestrates **KiCad** (headless CLI, fleet-aligned with `kicad-mcp`) and **BetterSPICE** (`bspice`) behind one gate pipeline and one MCP server. Pairs with **MakerCraft** on the physical bench.
 
-> **Owner's Manual (Read on iPhone / Tablet / Desktop)**: Download the [**EPUB 3 e-book**](https://github.com/sandraschi/boardcraft/releases/download/v0.6.0/boardcraft-manual-v0.6.0.epub) (Apple Books, Kindle, Kobo, Calibre) or the [**Print-Ready A5 PDF**](https://github.com/sandraschi/boardcraft/releases/download/v0.6.0/boardcraft-manual-v0.6.0.pdf) ([source files](docs/booklet/)).
+> **User Guide & Owner's Manual**: Start with the task-oriented [**User Guide**](docs/guide/index.md), or download the offline [**EPUB 3 e-book**](https://github.com/sandraschi/boardcraft/releases/download/v0.6.0/boardcraft-manual-v0.6.0.epub) (Apple Books, Kindle, Kobo, Calibre) or [**Print-Ready A5 PDF**](https://github.com/sandraschi/boardcraft/releases/download/v0.6.0/boardcraft-manual-v0.6.0.pdf) ([source files](docs/booklet/)).
 
 ## Documentation (multilevel)
 
