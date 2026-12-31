@@ -264,6 +264,11 @@ pub fn menu_bar(
                 actions.shortcuts = true;
                 ui.close();
             }
+            if ui.button("User Guide...").clicked() {
+                let url = boardcraft_user_guide_url();
+                ui.ctx().open_url(egui::OpenUrl::new_tab(url));
+                ui.close();
+            }
             ui.separator();
             if ui.button(l.t("Getting Started...")).clicked() {
                 actions.help_topic = Some(HelpTopic::GetStarted);
@@ -329,6 +334,25 @@ pub fn sidebar(ui: &mut egui::Ui, workbench: &mut Workbench, l: AppLocale) {
             *workbench = *wb;
         }
     }
+}
+
+fn boardcraft_user_guide_url() -> String {
+    if let Ok(exe) = std::env::current_exe() {
+        let mut dir = exe.parent();
+        for _ in 0..4 {
+            if let Some(d) = dir {
+                let candidate = d.join("docs").join("guide").join("index.md");
+                if candidate.is_file() {
+                    let normalized = candidate.to_string_lossy().replace('\\', "/");
+                    return format!("file:///{normalized}");
+                }
+                dir = d.parent();
+            } else {
+                break;
+            }
+        }
+    }
+    "https://github.com/sandraschi/boardcraft/blob/master/docs/guide/index.md".to_string()
 }
 
 #[cfg(test)]
